@@ -510,7 +510,8 @@ function nomeMusica() {
   const x = (D.suoni || []).find(s => s.id === S.musica);
   return x ? x.nome.replace(/^musica-[a-z]+-/, "").replace(/-/g, " ") : "musica scelta";
 }
-function avviso(t) { const a = $("#avviso"); a.textContent = t; a.style.display = "block"; clearTimeout(a._t); a._t = setTimeout(() => a.style.display = "none", 2800); }
+function avviso(t, resta) { const a = $("#avviso"); a.textContent = t; a.style.display = "block"; clearTimeout(a._t);
+  if (!resta) a._t = setTimeout(() => { if (staccata) avviso(STACCATA, true); else a.style.display = "none"; }, 2800); }
 function metti(chiave, v) { const [a, b] = chiave.split("."); if (b) S[a][b] = v; else S[a] = v; }
 
 // clic: tutto passa da qui (la pagina si ridisegna, il telefono mostra la scelta)
@@ -577,8 +578,11 @@ function corpo() {
           titoli:S.titoli, sott:S.sott, fisso:S.fisso};
 }
 $("#salva").onclick = async () => {
-  const r = await fetch("/salva", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corpo())});
-  if (r.ok) avviso("Salvato. Ora in chat scrivi: monta questo video"); else avviso((await r.json()).errore || "Non sono riuscito a salvare");
+  let r;
+  try { r = await fetch("/salva", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corpo())}); }
+  catch (e) { return stacca(); }   // mai più un Salva che fallisce in silenzio
+  if (r.ok) avviso("Salvato. Ora in chat scrivi: monta questo video");
+  else avviso((await r.json().catch(() => ({}))).errore || "Non sono riuscito a salvare");
 };
 
 // i 3 stili salvati
@@ -592,8 +596,10 @@ $("#slots").addEventListener("click", async e => {
   if (t.dataset.usa) { const s = D.slot[+t.dataset.usa]; if (!s) return; prendi(s.scelte); disegna(); base(); avviso("Ho ripreso " + s.nome); return; }
   if (t.dataset.salvaslot) { const n = +t.dataset.salvaslot; const nome = prompt("Come lo chiami?", D.slot[n]?.nome || "Il mio stile " + (n + 1));
     if (nome === null) return;
-    const r = await fetch("/slot", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({n, nome, scelte:JSON.parse(JSON.stringify(S))})});
-    if (r.ok) { D.slot = await r.json(); disegnaSlot(); avviso("Salvato come " + nome); } }
+    let r;
+    try { r = await fetch("/slot", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({n, nome, scelte:JSON.parse(JSON.stringify(S))})}); }
+    catch (e) { return stacca(); }
+    if (r.ok) { D.slot = await r.json(); disegnaSlot(); avviso("Salvato come " + nome); } else avviso("Non sono riuscito a salvare"); }
 });
 function prendi(sc) {   // rimette nella pagina delle scelte salvate
   for (const k of ["stile", "modello", "colore", "sottotitoli", "velocita", "chiusura", "parola", "ricevi", "durata", "punti", "testo_fisso", "note"]) if (sc[k] != null) S[k] = sc[k];
@@ -603,8 +609,16 @@ function prendi(sc) {   // rimette nella pagina delle scelte salvate
   if (S.stile && !stileDi(S.stile)) { S.stile = null; S.modello = null; }
 }
 
-setInterval(() => fetch("/ping", {method:"POST", body:"{}"}).catch(() => {}), 5000);
-fetch("/ping", {method:"POST", body:"{}"}).catch(() => {});
+const STACCATA = "La pagina si è staccata: scrivi in chat apri la pagina";
+let staccata = false;
+function stacca() { staccata = true; avviso(STACCATA, true); }   // lo studio non risponde più: lo si dice, sempre
+function riattacca() { if (staccata) { staccata = false; $("#avviso").style.display = "none"; } }
+async function ping() { try { const r = await fetch("/ping", {method:"POST", body:"{}"}); if (r.ok) riattacca(); else stacca(); } catch (e) { stacca(); } }
+setInterval(ping, 5000);
+ping();
+// Chrome rallenta i timer delle schede in secondo piano: al ritorno sulla scheda si avvisa subito lo studio
+document.addEventListener("visibilitychange", () => { if (!document.hidden) ping(); });
+$("#vid").addEventListener("error", ping);   // il video non arriva: lo studio c'è ancora?
 fetch("/dati").then(r => r.json()).then(d => {
   D = d; R = d.ritocchi;
   // i font, tutti dal computer: il browser li scarica solo quando servono

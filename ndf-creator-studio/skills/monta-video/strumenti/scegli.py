@@ -43,6 +43,9 @@ import sottotitoli  # noqa: E402
 import ritocchi  # noqa: E402
 
 PAGINA = os.path.join(STUDIO, "pagina", "scegli.html")
+# Senza notizie dalla pagina per tanto si spegne. Prima erano 40 secondi, ma Chrome rallenta i timer delle schede in
+# secondo piano (un ping al minuto o meno): il server si spegneva con la pagina ancora aperta e il telefono restava nero.
+SPEGNI_DOPO = 2 * 60 * 60
 PAGINA_EFFETTI = os.path.join(STUDIO, "pagina", "effetti.html")   # gli effetti: il cliente accende quelli che gli piacciono
 TIPI = {".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4", ".mp4": "video/mp4", ".ttf": "font/ttf",
         ".jpg": "image/jpeg", ".png": "image/png"}
@@ -474,10 +477,10 @@ def main():
     if "--non-aprire" not in sys.argv:
         webbrowser.open(url)
 
-    def guardiano():  # si spegne quando la pagina è chiusa da un po' (un ricaricamento non conta)
+    def guardiano():  # si spegne quando la pagina è chiusa da 2 ore (un ricaricamento o una scheda dietro non contano)
         while True:
             time.sleep(5)
-            if Pagina.ultimo_ping and time.time() - Pagina.ultimo_ping > 40:
+            if Pagina.ultimo_ping and time.time() - Pagina.ultimo_ping > SPEGNI_DOPO:
                 print("PAGINA CHIUSA", flush=True)
                 server.shutdown()
                 return

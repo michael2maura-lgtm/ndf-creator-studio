@@ -66,7 +66,8 @@ h1 i{font-family:"Instrument Serif",serif;font-style:italic;text-transform:none;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let D, accesi = new Set();
-function avviso(t) { const a = $("#avviso"); a.textContent = t; a.style.display = "block"; clearTimeout(a._t); a._t = setTimeout(() => a.style.display = "none", 2600); }
+function avviso(t, resta) { const a = $("#avviso"); a.textContent = t; a.style.display = "block"; clearTimeout(a._t);
+  if (!resta) a._t = setTimeout(() => { if (staccata) avviso(STACCATA, true); else a.style.display = "none"; }, 2600); }
 function riass() { $("#riass").textContent = accesi.size ? accesi.size + " effetti" : "Nessuno: lo studio non mette effetti"; }
 function disegna() {
   $("#lista").innerHTML = D.gruppi.map(g => {
@@ -90,14 +91,24 @@ document.addEventListener("click", e => {
 });
 // ogni scelta si salva da sola dopo un attimo: chi dimentica "Salva gli effetti" non perde niente
 let tSalva = null;
-const salvaDaSolo = () => { clearTimeout(tSalva); tSalva = setTimeout(() => fetch("/salva-effetti", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({effetti:[...accesi]})}).catch(() => {}), 600); };
+const salvaDaSolo = () => { clearTimeout(tSalva); tSalva = setTimeout(() => fetch("/salva-effetti", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({effetti:[...accesi]})}).then(r => { if (!r.ok) avviso("Non sono riuscito a salvare"); }).catch(stacca), 600); };
 $("#tutti").onclick = () => { D.effetti.forEach(e => accesi.add(e.chiave)); disegna(); salvaDaSolo(); };
 $("#nessuno").onclick = () => { accesi.clear(); disegna(); salvaDaSolo(); };
 $("#salva").onclick = async () => {
-  const r = await fetch("/salva-effetti", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({effetti:[...accesi]})});
+  let r;
+  try { r = await fetch("/salva-effetti", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({effetti:[...accesi]})}); }
+  catch (e) { return stacca(); }
   avviso(r.ok ? "Salvati. Lo studio userà solo questi, dove servono." : "Non sono riuscito a salvare");
 };
-setInterval(() => fetch("/ping", {method:"POST", body:"{}"}).catch(() => {}), 5000);
+const STACCATA = "La pagina si è staccata: scrivi in chat apri la pagina";
+let staccata = false;
+function stacca() { staccata = true; avviso(STACCATA, true); }   // lo studio non risponde più: lo si dice, sempre
+function riattacca() { if (staccata) { staccata = false; $("#avviso").style.display = "none"; } }
+async function ping() { try { const r = await fetch("/ping", {method:"POST", body:"{}"}); if (r.ok) riattacca(); else stacca(); } catch (e) { stacca(); } }
+setInterval(ping, 5000);
+ping();
+// Chrome rallenta i timer delle schede in secondo piano: al ritorno sulla scheda si avvisa subito lo studio
+document.addEventListener("visibilitychange", () => { if (!document.hidden) ping(); });
 fetch("/dati").then(r => r.json()).then(d => {
   D = d;
   const sc = d.scelte || {};
