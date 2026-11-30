@@ -77,6 +77,8 @@ import effetti_parole
 import effetti_liste
 import effetti_sfondi
 import effetti_confronto
+import effetti_domanda
+FORMATI = {"confronto": effetti_confronto, "domanda": effetti_domanda}   # i format con un layout tutto loro
 import effetti_sopra
 import effetti_chiaro
 import effetti_piu
@@ -2765,8 +2767,8 @@ def costruisci(cart, piano, stile, cart_stile, parole, faccia, D, zone_html=""):
         y_sub = int(max(cima - 260, 290))
         if stile.get("testo_fisso"):   # il testo fisso sta in alto (235-305 px): le scritte di Energia scendono sotto
             y_sub = max(y_sub, 400)
-    if stile.get("layout") == "confronto":   # format Confronto: due metà, persona scontornata, sottotitoli sopra la testa
-        y_sub = effetti_confronto.prepara(r, cart, piano, stile, faccia, D)
+    if stile.get("layout") in FORMATI:   # Confronto, Domanda e risposta: il loro fondo e dove vanno i sottotitoli
+        y_sub = FORMATI[stile["layout"]].prepara(r, cart, piano, stile, faccia, D)
     r.sposta, r.y_sub = sposta, y_sub
     ap = piano.get("apertura")
     # effetti accesi: quelli scelti nella pagina, se no quelli dello stile (stile.json "effetti"), se no tutti
@@ -2806,11 +2808,12 @@ def costruisci(cart, piano, stile, cart_stile, parole, faccia, D, zone_html=""):
                           f'del tempo: se il gesto conta, spostalo dove le mani sono giù')
     for e in sorted(piano.get("elementi", []), key=lambda x: x["da"] if "da" in x else x["quando"] if "quando" in x else x["voci"][0][-1] if x.get("voci") else 0):
         tipo = e["tipo"]
-        if tipo in effetti_confronto.TIPI:   # i pezzi del format Confronto: non sono effetti da scegliere
-            if stile.get("layout") == "confronto":
-                effetti_confronto.TIPI[tipo](r, e, faccia)
+        di_formato = next((k for k, m in FORMATI.items() if tipo in m.TIPI), None)
+        if di_formato:   # i pezzi di un format (Confronto, Domanda e risposta): non sono effetti da scegliere
+            if stile.get("layout") == di_formato:
+                FORMATI[di_formato].TIPI[tipo](r, e, faccia)
             else:
-                print(f'NOTA: "{tipo}" è del format Confronto, qui lo salto')
+                print(f'NOTA: "{tipo}" è del format {di_formato}, qui lo salto')
             continue
         prima = len(r.corpo)
         con_numeri = tipo == "fondo" and any(x.get("tipo") == "numeri" and x.get("da", 0) < e.get("a", 0) and e.get("da", 0) < x.get("a", 0)
