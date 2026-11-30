@@ -222,7 +222,7 @@ function telefono(src, tipo, etichetta, sopra, voce, daCapo) {   // voce: si sen
 function base(etichetta) {   // il video di partenza con le scritte che cambiano con le scelte
   const sm = S.stile && stileDi(S.stile);
   // mentre scegli il font dei titoli (passo 3) il video è quello senza scritte: sopra c'è solo "ecco il tuo titolo" (Michael, 16/11/2026)
-  telefono(mioVideo || (sm && sm.telefono && aperto !== 3 ? "/file/telefono-" + sm.chiave : D.telefono ? "/file/telefono" : ""), "video", etichetta || (mioVideo ? "Il tuo video" : sm && sm.modello ? sm.nome.replace(/^Stile /, "") + " · le tue scelte" : "Esempio"), true, true);
+  telefono(mioVideo || (sm && sm.telefono && aperto !== 3 ? "/file/telefono-" + sm.chiave : D.telefono ? "/file/telefono" : ""), "video", etichetta || (mioVideo ? "Il tuo video" : sm && sm.modello ? sm.nome.replace(/^Stile /, "") + (sm.pieno ? "" : " · le tue scelte") : "Esempio"), !(sm && sm.pieno && !mioVideo), !(sm && sm.pieno && !mioVideo));   // i format con il reel montato com'è: niente scritte sopra, muto
   disegnaSopra();
 }
 function luce(c) { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return "#" + v.map(x => Math.min(255, Math.round(x + (255 - x) * 0.3)).toString(16).padStart(2, "0")).join(""); }

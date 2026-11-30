@@ -40,5 +40,6 @@
     "zoom"
   ],
   "modello": true,
-  "ordine": 9
+  "ordine": 9,
+  "telefono_pieno": true
 }
