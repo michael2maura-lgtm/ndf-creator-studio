@@ -213,7 +213,7 @@ let voceSpenta = false;   // il tasto altoparlante: se l'utente la spegne, resta
 function voceIcona() { $("#voce").textContent = $("#vid").muted ? "🔇" : "🔊"; }
 function telefono(src, tipo, etichetta, sopra, voce, daCapo) {   // voce: si sente (il clic del cliente la permette); daCapo: riparte dall'inizio
   const v = $("#vid"), im = $("#img");
-  v.muted = !voce || voceSpenta; $("#voce").hidden = !voce || tipo === "img"; voceIcona();
+  v.muted = true; $("#voce").hidden = true;   // il telefono è sempre muto: basta vedere lo stile (Michael, 2026-11-30)
   if (tipo === "img") { v.hidden = true; v.pause(); im.hidden = false; im.src = src; }
   else { im.hidden = true; v.hidden = false; if (v.getAttribute("src") !== src) { v.src = src; v.play().catch(() => { v.muted = true; voceIcona(); v.play().catch(() => {}); }); } else if (daCapo) { v.currentTime = 0; v.play().catch(() => {}); } else if (v.paused) v.play().catch(() => {}); }
   $("#etich").textContent = etichetta;
