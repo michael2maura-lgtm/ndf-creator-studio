@@ -143,15 +143,19 @@ def lavagna(r, e, faccia):
             L.scrivi(tit, 80, 200, misura(tit, 96, 600), da + 0.05)
             L.sottolinea(82, 315, 320, da + 0.4)
         n = max(1, len(voci))
-        w = 960 // n
+        testi = [f"{k + 1} {v['testo']}" for k, v in enumerate(voci)]
+        # ogni gradino largo quanto la sua scritta (Michael, 2026-11-30: "Claude monta" usciva dalla scala)
+        pesi = [max(len(x), 6) for x in testi]
+        larghi = [round(960 * p / sum(pesi)) for p in pesi]
+        x0 = 60
         for k, v in enumerate(voci):
             t = _t(v, da)
-            x0, y0 = 60 + k * w, 760 - k * 120
+            w, y0 = larghi[k], 760 - k * 120
             L.tratto(f"M{x0} {y0} L{x0 + w} {y0}" + (f" L{x0 + w} {y0 - 120}" if k < n - 1 else ""), t - 0.05)
-            testo = f"{k + 1} {v['testo']}"
-            L.scrivi(testo, x0 + 20, y0 - 80, misura(testo, 72, w + 60), t, acc if k == n // 2 else GESSO)
+            L.scrivi(testi[k], x0 + 14, y0 - 80, misura(testi[k], 72, w - 40), t, acc if k == n // 2 else GESSO)
             if v.get("segno"):
                 L.segno(v["segno"], x0 + w - 60, y0 - 160, _t(v, t) + 0.6)
+            x0 += w
     elif schema == "processo":
         if tit:
             L.scrivi(tit, 80, 200, misura(tit, 96, 600), da + 0.05)
