@@ -1,7 +1,7 @@
 {
-  "nome": "Stile Diviso forte",
+  "nome": "Stile Schermo diviso",
   "motore": "grafica",
-  "descrizione": "Schermo diviso che spiega: in alto un titolo grosso e un disegno per ogni frase, una riga di sottotitoli, tu sotto in una cornice.",
+  "descrizione": "Per spiegare come si fa: in alto un titolo grosso e un disegno per ogni frase, una riga di sottotitoli, tu sotto in una cornice.",
   "colori": {
     "accento": "#E86530",
     "accento_luce": "#FF8A4C",
@@ -73,7 +73,7 @@
     ]
   },
   "modello": true,
-  "ordine": 5.5,
+  "ordine": 6.5,
   "riquadro": true,
   "forte": true,
   "stacchi": false,

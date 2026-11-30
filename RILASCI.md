@@ -6,6 +6,7 @@ Regole decise con Michael il 25/11/2026, per far finire i problemi quotidiani de
 Finché la base non è stabile (installazione, aggiornamenti, disco, render) **non si aggiungono funzioni nuove**:
 niente modelli, effetti o pagine nuove. Si correggono solo problemi veri dei clienti e si lavora sulla base.
 Lo stop finisce quando Michael lo decide.
+**Tolto da Michael il 2026-11-30 per i format nuovi** (piano `stili-e-format`): si fa un format alla volta, ognuno con il robot verde.
 
 ## Ogni versione passa dal robot di prova
 1. Il lavoro si fa su un ramo che non è `main` (per esempio `prova-…`) e si manda su GitHub.

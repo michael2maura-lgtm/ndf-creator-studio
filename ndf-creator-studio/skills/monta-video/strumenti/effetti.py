@@ -133,7 +133,7 @@ CATALOGO = {
                    "descrizione": "Cartellini scuri legati con un filo giallo alla tua testa o alla spalla: ti seguono quando ti muovi."},
     "scritte": {"nome": "Parole giganti dietro", "gruppo": "Parole forti", "per": "Tutti ne parlano, un tema che torna",
                 "descrizione": "La stanza si scurisce e dietro di te scorrono righe di parole enormi che cambiano sulla frase dopo."},
-    "broll": {"nome": "B-roll", "gruppo": "Mostrare qualcosa", "per": "Una cosa che si può far vedere: soldi, ufficio, sveglia",
+    "broll": {"nome": "B-roll", "gruppo": "Mostrare qualcosa", "per": "Una cosa che si può far vedere: soldi, ufficio, sveglia. Prima ti chiedo le tue foto e i tuoi video",
               "descrizione": "Per un attimo il video stacca su una clip o una foto vera a tutto schermo, poi torna su di te."},
     "numeri": {"nome": "Passi numerati", "gruppo": "Elenchi", "per": "Un metodo, primo secondo terzo (modello Energia)",
                "descrizione": "Ti stacca su un fondo nuovo e i passi entrano numerati, ognuno con il suo disegno."},
@@ -207,14 +207,16 @@ CATALOGO = {
 # Doppioni: restano nel motore (lo Stile NDF Grafica pronto li usa, sono il suo aspetto) ma la pagina non li mostra,
 # perché c'è la versione uguale al Creator Studio: passi -> checklist, contatore -> contachilometri / numero gigante,
 # targhette -> pillole, chat -> prompt, telefono -> telefono 3D.
-NASCOSTI = {"passi", "contatore", "targhette", "chat", "telefono", "broll", "numeri", "intervista", "carta", "prove", "prova", "miste"}
+NASCOSTI = {"passi", "contatore", "targhette", "chat", "telefono", "numeri", "intervista", "carta", "prove", "prova", "miste"}
 # Effetti nostri, né di Cecilia né del Creator Studio (Michael, 21/11: "tutti quelli nostri li togli"): la pagina non
 # li mostra più. Quelli che fanno parte di un modello pronto restano nel motore (vedi DEL_MODELLO), gli altri non li usa nessuno.
 NASCOSTI |= {"titolo", "gigante", "bianconero", "targhetta", "mappa", "barrate", "forte", "fondo", "pila", "schermata",
-             "numeri", "evidenza", "scheda", "broll", "spunte", "frase", "intervista", "carta", "prove", "prova", "miste"}
+             "numeri", "evidenza", "scheda", "spunte", "frase", "intervista", "carta", "prove", "prova", "miste"}
 
 # Pezzi di un modello, non effetti da scegliere: la pagina Effetti non li mostra e il motore li usa sempre quando
 # sono nello stile.json del modello (Michael, 17/11: il B-roll è il modello "Con immagini", non un effetto).
+# Il B-roll torna un effetto da scegliere (Michael, 2026-11-30: "Con immagini" non è più un modello): resta anche qui
+# perché chi aveva salvato "Con immagini" continua ad averlo da solo.
 DEL_MODELLO = {"broll", "numeri", "intervista", "carta", "prove", "prova", "miste"}
 DEL_MODELLO |= {"titolo", "gigante", "evidenza", "scheda", "fondo", "forte", "pila", "schermata", "frase", "spunte"}   # Impact, Chiaro, Energia, Primo piano, Con immagini   # numeri: i passi di Energia, sempre con il loro "fondo"
 

@@ -1,5 +1,5 @@
 {
- "nome": "Stile Pulito",
+ "nome": "Stile Davanti alla camera",
  "motore": "grafica",
  "colori": {
   "accento": "#E86530",
@@ -32,7 +32,7 @@
   "click": "../../suoni/stili/click.mp3",
   "sfumatura": "../../suoni/stili/sfumatura.mp3"
  },
- "descrizione": "Solo tu che parli: tagli netti, sottotitoli, uno zoom leggero e la sfumatura di luce quando cambi argomento. Nient'altro.",
+ "descrizione": "Tu che parli, a mezzo busto: tagli netti, sottotitoli, uno zoom leggero e la sfumatura di luce quando cambi argomento. Sotto scegli quanta grafica: poca, la giusta o tanta.",
  "sottotitoli_nome": "b-semplici",
  "effetti": [
   "zoom"
@@ -42,5 +42,6 @@
  "mirino": false,
  "zoom_tagli_da": 5,
  "modello": true,
- "ordine": 1
+ "ordine": 1,
+ "grafica": "poca"
 }

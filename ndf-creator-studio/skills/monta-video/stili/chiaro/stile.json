@@ -1,5 +1,5 @@
 {
- "nome": "Stile Chiaro",
+ "nome": "Stile Davanti alla camera, grafica la giusta",
  "motore": "grafica",
  "colori": {
   "accento": "#E86530",
@@ -43,5 +43,7 @@
  "mirino": false,
  "zoom_tagli_da": 3,
  "modello": true,
- "ordine": 2
+ "ordine": 2,
+ "dentro": "pulito",
+ "grafica": "la giusta"
 }

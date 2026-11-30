@@ -46,5 +46,6 @@
  "zoom_tagli_da": 2,
  "modello": true,
  "ordine": 4,
- "broll_finestra": true
+ "broll_finestra": true,
+ "nascosto": true
 }

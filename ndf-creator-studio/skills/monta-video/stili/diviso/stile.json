@@ -85,5 +85,6 @@
     ]
   },
   "modello": true,
-  "ordine": 5
+  "ordine": 5,
+  "nascosto": true
 }

@@ -1,5 +1,5 @@
 {
- "nome": "Stile Energia",
+ "nome": "Stile Davanti alla camera, grafica tanta",
  "motore": "grafica",
  "colori": {
   "accento": "#E86530",
@@ -53,5 +53,7 @@
  "zoom_tagli_da": 3,
  "modello": true,
  "sott_sopra": true,
- "ordine": 3
+ "ordine": 3,
+ "dentro": "pulito",
+ "grafica": "tanta"
 }

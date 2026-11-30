@@ -32,8 +32,14 @@ def tutti():
     return out
 
 
+VECCHI = {"pulito": "pulito", "chiaro": "chiaro", "energia": "energia", "diviso forte": "diviso-forte",
+          "diviso": "diviso-forte", "con immagini": "pulito"}   # i nomi di prima (Michael, 2026-11-30)
+
+
 def trova(nome, stili):
     n = nome.lower().replace("stile ", "").strip()
+    if n in VECCHI and VECCHI[n] in stili:
+        return VECCHI[n]
     for k, (st, _, _) in stili.items():
         if n in (k, st.get("nome", "").lower().replace("stile ", "").strip()):
             return k
@@ -50,12 +56,14 @@ def main():
         ordine = sorted(stili, key=lambda k: (k != sc.get("stile"), stili[k][1], stili[k][0].get("ordine", 50), k))
         for k in ordine:
             st, mio, _ = stili[k]
+            if st.get("nascosto") and k != sc.get("stile"):   # tolti dalla pagina: si usano ancora per nome
+                continue
             fonte = st.get("fonte") or {}
             da = ", ".join(fonte.get("esempi") or ([fonte["esempio"]] if fonte.get("esempio") else []))
             print(f'{"* " if k == sc.get("stile") else "  "}{st.get("nome", k).replace("Stile ", "")}  ({k})'
                   f'  {"tuo" if mio else "modello"}{"  da: " + da if da else ""}')
         if not sc.get("stile"):
-            print("Nessuno di default: si usa quello scelto in chat, se no il modello consigliato (Chiaro).")
+            print("Nessuno di default: si usa quello scelto in chat, se no il modello consigliato (Davanti alla camera, grafica la giusta).")
     elif sys.argv[1] == "usa" and len(sys.argv) > 2:
         k = trova(sys.argv[2], stili)
         if not k:
