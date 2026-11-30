@@ -32,6 +32,7 @@ import vsl_grafica as vg  # noqa: E402
 
 # misurate sulle VSL di riferimento di Michael (-16,5 e -16,6 LUFS): -16 integrati, picco vero sotto -1 dBTP
 OBIETTIVO_LUFS, PICCO_DB = -16.0, -1.0
+PEZZO_S = 60   # il video finale si crea a pezzi di un minuto (memoria), poi si uniscono
 ACCENTO = "#E86530"
 
 
@@ -450,14 +451,36 @@ def main():
     if detto:
         print("Audio: voce, " + ", ".join(detto))
     pronto = volume_web(mix, os.path.join(cart, "audio-finale.wav"))
-    ingressi, filtro = grafo(grafiche, faccia, subs)
-    script = os.path.join(cart, "montaggio.txt")
-    with open(script, "w", encoding="utf-8") as f:
-        f.write(filtro)
+    # a pezzi di un minuto: tutta la VSL in un filtro solo riempie la memoria (10 minuti e 73 grafiche: il Mac ferma
+    # ffmpeg). Ogni pezzo ha solo le sue grafiche, con i tempi veri (-copyts); alla fine si uniscono senza ricodificare.
     print(f"Creo il video ({dur / 60:.1f} minuti, {len(grafiche)} grafiche)...")
-    esegui([FFMPEG, "-v", "error", "-y", "-i", video, *ingressi, "-i", pronto,
-            "-filter_complex_script", script, "-map", "[v]", "-map", f"{ingressi.count('-i') + 1}:a", *finale_codec(),
-            "-r", vg.FPS_TESTO, "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", dest])
+    n_tot = round(dur * vg.FPS)
+    passo_f = round(PEZZO_S * vg.FPS)
+    tagli_f = list(range(0, n_tot, passo_f)) + [n_tot]
+    if len(tagli_f) > 2 and tagli_f[-1] - tagli_f[-2] < vg.FPS * 10:   # niente pezzo finale di pochi secondi
+        tagli_f.pop(-2)
+    cart_p = os.path.join(cart, "pezzi")
+    os.makedirs(cart_p, exist_ok=True)
+    lista = os.path.join(cart_p, "lista.txt")
+    with open(lista, "w", encoding="utf-8") as fl:
+        for k, (f0, f1) in enumerate(zip(tagli_f, tagli_f[1:])):
+            t0, t1 = f0 / vg.FPS, f1 / vg.FPS
+            attive = [x for x in grafiche if x["g"]["da"] < t1 + 0.05 and x["g"]["a"] > t0 - 0.05]
+            ingressi, filtro = grafo(attive, faccia, subs)
+            script = os.path.join(cart_p, f"montaggio-{k:02d}.txt")
+            with open(script, "w", encoding="utf-8") as f:
+                f.write(filtro + f";[v]setpts=PTS-{t0:.6f}/TB[vv]")
+            pz = os.path.join(cart_p, f"pezzo-{k:02d}.mp4")
+            esegui([FFMPEG, "-v", "error", "-y", "-ss", f"{t0:.6f}", "-copyts", "-i", video, *ingressi,
+                    "-filter_complex_script", script, "-map", "[vv]", "-frames:v", str(f1 - f0), *finale_codec(),
+                    "-r", vg.FPS_TESTO, "-an", pz])
+            fl.write(f"file '{os.path.basename(pz)}'\n")
+            print(f"  pezzo {k + 1}/{len(tagli_f) - 1} fatto ({len(attive)} grafiche)", flush=True)
+    esegui([FFMPEG, "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lista, "-i", pronto,
+            "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+            "-shortest", "-movflags", "+faststart", dest])
+    import shutil
+    shutil.rmtree(cart_p, ignore_errors=True)
     os.remove(mix)
     os.remove(pronto)
     scrivi(os.path.join(cart, "ultimo.json"), {"video": dest, "versione": v})

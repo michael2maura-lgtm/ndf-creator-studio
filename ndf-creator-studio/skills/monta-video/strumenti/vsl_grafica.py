@@ -15,6 +15,11 @@ Grafiche (in vsl.json, tempi in secondi del video tagliato, parole da testo.txt)
       la persona resta in un riquadro a destra (lo mette vsl_monta.py nel buco lasciato dalla grafica); "persona":
       "grande" / "media" / "piccola" / false, se manca si sceglie da sola (grande fino a 3 numeri)
 
+  {"tipo": "testimonianza", "da": 300.0, "a": 306.5, "nome": "Paola", "tempo": "in 2 mesi",
+   "risultati": [["-4 kg", "sulla bilancia", 301.8], ["-8 cm", "di vita", 303.1]], "foto": "<file dei materiali>"}
+      il risultato di una cliente quando la persona lo racconta: scheda bianca con foto tonda (senza foto, l'iniziale),
+      nome, tempo, risultati che compaiono quando vengono detti (2-3 al massimo); persona nel riquadro a destra
+
 Il disegno è nostro (Pillow), ispirato solo ai video finiti di riferimento.
 """
 import math
@@ -231,9 +236,12 @@ class Numeri(Grafica):
         self.acc = rgb(acc)
         self.voci = [(v, t - g["da"]) for v, t in g["voci"]]
         self.f_num = _font(FONT, 110)
-        self.f_voce = _font(FONT_2, 46)
         self.f_tit = _font(FONT, 64)
         n = max(g.get("totale", 0), len(g["voci"]))
+        # con tanti numeri le etichette si stringono: la parola più lunga deve stare nel suo posto, mai accavallata
+        passo = min(380, 1060 // max(n, 1))
+        lunga = max((ImageFont.truetype(FONT_2, 46).getlength(w) for v, _ in g["voci"] for w in v.split()), default=1)
+        self.f_voce = _font(FONT_2, max(28, min(46, int(46 * (passo - 24) / lunga))))
         scelta = g.get("persona", "grande" if n <= 3 else "media" if n <= 5 else "piccola")
         self.buco = PERSONA[scelta] if scelta else None   # qui sotto vsl_monta.py mette la persona
         self.copre = True              # schermo pieno: niente sottotitoli sopra
@@ -286,7 +294,7 @@ class Numeri(Grafica):
                     fatto += len(testo) + 1
                     if vis:
                         x_r = cx - self.f_voce.getlength(testo) / 2
-                        d.text((x_r, cy + lato / 2 + 60 + j * 52), vis, font=self.f_voce, fill=(255, 255, 255, 255), anchor="lm")
+                        d.text((x_r, cy + lato / 2 + 60 + j * (self.f_voce.size + 6)), vis, font=self.f_voce, fill=(255, 255, 255, 255), anchor="lm")
         k = entrata_uscita(t, self.dur)
         if k < 1:
             im.putalpha(im.getchannel("A").point(lambda v: int(v * k)))
@@ -531,8 +539,87 @@ class Lampo(Grafica):
         return im
 
 
+# ------------------------------------------------------------------ testimonianza
+class Testimonianza(Grafica):
+    """Il risultato di una cliente, quando la persona lo racconta: una scheda bianca con la foto tonda (dai materiali
+    del cliente; senza foto, l'iniziale nel colore del brand), il nome, il tempo e i risultati che compaiono uno alla
+    volta quando vengono detti, in grande nel colore del brand. La persona resta nel riquadro a destra."""
+    copre = True
+
+    def __init__(self, g, acc):
+        self.g = g
+        self.dur = g["a"] - g["da"]
+        self.acc = rgb(acc)
+        self.buco = PERSONA[g.get("persona", "media")] if g.get("persona", "media") else None
+        self.fondo = fondo_brand(self.acc, self.buco)
+        self.ris = [(v, et, t - g["da"]) for v, et, t in g["risultati"]]
+        self.f_nome = _font(FONT, 78)
+        self.f_tempo = _font(FONT_2, 36)
+        self.f_val = _font(FONT, 96)
+        self.f_et = _font(FONT_2, 34)
+        self.scheda = (150, 230, 1270, 850)
+        self.foto = None
+        if g.get("foto") and os.path.isfile(g["foto"]):   # foto tonda dai materiali del cliente
+            f = Image.open(g["foto"]).convert("RGB")
+            lato = min(f.size)
+            f = f.crop(((f.width - lato) // 2, 0, (f.width - lato) // 2 + lato, lato)).resize((190, 190))
+            m = Image.new("L", (190, 190), 0)
+            ImageDraw.Draw(m).ellipse([0, 0, 189, 189], fill=255)
+            f.putalpha(m)
+            self.foto = f
+
+    def suoni(self, g):
+        return [(t, "pop.wav") for _, _, t in g["risultati"] if t > g["da"]]
+
+    def __call__(self, t):
+        im = self.fondo.copy()
+        apri_buco(im, self.buco, t, self.dur)
+        x0, y0, x1, y1 = self.scheda
+        ks = esce_morbido((t - 0.1) / 0.45)
+        if ks > 0:
+            dy = (1 - ks) * 40
+            om = Image.new("RGBA", im.size, (0, 0, 0, 0))
+            ImageDraw.Draw(om).rounded_rectangle([x0 + 8, y0 + 18 + dy, x1 + 8, y1 + 18 + dy], 36, fill=(0, 0, 0, int(120 * ks)))
+            im.alpha_composite(om.filter(ImageFilter.GaussianBlur(20)))
+            d = ImageDraw.Draw(im)
+            d.rounded_rectangle([x0, y0 + dy, x1, y1 + dy], 36, fill=(252, 252, 253, int(255 * ks)))
+            # foto tonda o iniziale
+            cx, cy = x0 + 160, y0 + 160 + dy
+            d.ellipse([cx - 103, cy - 103, cx + 103, cy + 103], fill=self.acc + (int(255 * ks),))
+            if self.foto and ks > 0.95:
+                im.alpha_composite(self.foto, (int(cx - 95), int(cy - 95)))
+            elif not self.foto:
+                d.text((cx, cy + 4), self.g["nome"][:1].upper(), font=_font(FONT, 110), fill=(255, 255, 255, int(255 * ks)), anchor="mm")
+            d = ImageDraw.Draw(im)
+            nome = scritto(self.g["nome"], (t - 0.35) / 0.3)
+            d.text((x0 + 300, y0 + 125 + dy), nome, font=self.f_nome, fill=(18, 18, 24, int(255 * ks)), anchor="lm")
+            kt = esce_morbido((t - 0.6) / 0.3)
+            if kt > 0 and self.g.get("tempo"):
+                tempo = self.g["tempo"].upper()
+                w = self.f_tempo.getlength(tempo)
+                d.rounded_rectangle([x0 + 300, y0 + 180 + dy, x0 + 300 + w + 44, y0 + 236 + dy], 28,
+                                    fill=mescola((255, 255, 255), self.acc, 0.16) + (int(255 * kt),))
+                d.text((x0 + 322, y0 + 208 + dy), tempo, font=self.f_tempo, fill=self.acc + (int(255 * kt),), anchor="lm")
+            d.line([x0 + 60, y0 + 320 + dy, x1 - 60, y0 + 320 + dy], fill=(225, 225, 232, int(255 * ks)), width=3)
+            n = max(len(self.ris), 1)
+            passo = (x1 - x0 - 120) / n
+            for i, (val, et, tv) in enumerate(self.ris):
+                dt = t - tv
+                if dt < 0:
+                    continue
+                s = rimbalzo(dt / 0.4)
+                cxv = x0 + 60 + passo * i + passo / 2
+                f = _font(FONT, max(10, int((96 if n <= 2 else 80) * s)))
+                d.text((cxv, y0 + 440 + dy), val, font=f, fill=self.acc + (255,), anchor="mm")
+                ke = esce_morbido((dt - 0.2) / 0.3)
+                if ke > 0:
+                    d.text((cxv, y0 + 525 + dy), et, font=self.f_et, fill=(90, 90, 100, int(255 * ke)), anchor="mm")
+        return sfuma(im, entrata_uscita(t, self.dur))
+
+
 TIPI = {"riquadro": Riquadro, "numeri": Numeri, "clip": Clip, "barra": Barra, "frase": Frase,
-        "contatore": Contatore, "chiusura": Chiusura, "lampo": Lampo}
+        "contatore": Contatore, "chiusura": Chiusura, "lampo": Lampo,
+        "testimonianza": Testimonianza}
 
 
 def grafica(g, acc):

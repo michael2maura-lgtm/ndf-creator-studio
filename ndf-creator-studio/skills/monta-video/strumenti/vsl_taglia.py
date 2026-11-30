@@ -214,6 +214,63 @@ def scrivi_testo(cart, parole):
         f.write("\n".join(righe) + "\n")
 
 
+def salva_parole(cart):
+    """Dopo stringi.py: una parola detta piano (un numero, "un", "per") può finire sotto la soglia delle pause ed
+    essere tolta. Nelle VSL ogni parola conta (sulla prova intera era sparito "150" in "altri 150 euro"): ogni parola
+    che Whisper ha sentito dentro una ripresa scelta, se è coperta per meno di metà, si rimette nel taglio.
+    Le parole con tempi assurdi (più di 1,2 s) non si toccano: lì Whisper ha sbagliato i tempi, non la voce."""
+    scelti_f = os.path.join(cart, "tagli-scelti.json")
+    if not os.path.exists(scelti_f):
+        return 0
+    scelti = leggi(scelti_f)
+    tagli = leggi(os.path.join(cart, "tagli.json"))
+    parole = [w for f in leggi(os.path.join(cart, "parole_grezze.json")) for w in f["parole"]]
+    # la voce vera, a passi di 20 ms: Whisper allunga le parole dentro le pause, si rimette solo dove c'è voce
+    import wave
+    import numpy as np
+    with wave.open(os.path.join(cart, "audio.wav")) as w_:
+        sr, ch = w_.getframerate(), w_.getnchannels()
+        aud = np.frombuffer(w_.readframes(w_.getnframes()), np.int16).astype(np.float32) / 32768
+    if ch > 1:
+        aud = aud.reshape(-1, ch).mean(1)
+    passo = sr // 50
+    n = len(aud) // passo
+    db = 20 * np.log10(np.sqrt((aud[:n * passo].reshape(n, passo) ** 2).mean(1)) + 1e-9)
+    soglia = float(np.percentile(db[db > -60], 80)) - 22 if (db > -60).any() else -45
+    rimesse, nuovi = 0, []
+    for s in scelti:
+        pezzi = [[t["da"], t["a"], t] for t in tagli if t["da"] >= s["da"] - 0.01 and t["a"] <= s["a"] + 0.01]
+        if not pezzi:
+            continue
+        for w in parole:
+            if not (s["da"] <= w["da"] and w["a"] <= s["a"]) or not 0 < w["a"] - w["da"] <= 1.2:
+                continue
+            coperto = sum(max(0.0, min(b, w["a"]) - max(a, w["da"])) for a, b, _ in pezzi)
+            if coperto < 0.5 * (w["a"] - w["da"]):
+                i0, i1 = int(w["da"] * 50), int(w["a"] * 50) + 1
+                forti = [i0 + k for k, v in enumerate(db[i0:i1]) if v > soglia and
+                         not any(a <= (i0 + k) / 50 <= b for a, b, _ in pezzi)]
+                if len(forti) < 3:   # meno di 60 ms di voce fuori dal taglio: era solo pausa
+                    continue
+                pezzi.append([max(s["da"], forti[0] / 50 - 0.06), min(s["a"], forti[-1] / 50 + 0.08), pezzi[0][2]])
+                rimesse += 1
+        pezzi.sort(key=lambda p: p[0])
+        uniti = []
+        for a, b, t in pezzi:
+            if uniti and a <= uniti[-1][1] + 0.08:
+                uniti[-1][1] = max(uniti[-1][1], b)
+            else:
+                uniti.append([a, b, t])
+        for k, (a, b, t) in enumerate(uniti):
+            nuovi.append(dict(t, id=s["id"] if len(uniti) == 1 else f"{s['id']}-{k + 1}", da=round(a, 3), a=round(b, 3)))
+    if rimesse:
+        scrivi(os.path.join(cart, "tagli.json"), nuovi)
+        st = os.stat(scelti_f)   # stessa ora della scelta: stringi.py non deve scambiarlo per una scelta nuova di Claude
+        os.utime(os.path.join(cart, "tagli.json"), (st.st_atime, st.st_mtime))
+        print(f"Parole rimesse nel taglio (dette piano, la stretta le aveva tolte): {rimesse}")
+    return rimesse
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -226,6 +283,7 @@ def main():
     if "--senza-stringere" not in sys.argv:
         subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "stringi.py"), nome,
                         *[f for f in ("--respiri", "--voce-originale") if f in sys.argv]], check=True)
+        salva_parole(cart)
     tagli = leggi(os.path.join(cart, "tagli.json"))
     if not tagli:
         sys.exit("tagli.json è vuoto")
