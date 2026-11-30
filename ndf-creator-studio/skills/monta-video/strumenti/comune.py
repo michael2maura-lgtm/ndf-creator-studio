@@ -145,7 +145,7 @@ def con_le_scelte(nome_stile, stile):
     if sc.get("velocita"):
         nuovo["velocita"] = sc["velocita"]
     g = sc.get("grafica") if sc.get("grafica") in GRAFICA else GRAFICA_VECCHI.get(sc.get("stile"))
-    if g:   # Talking head: quanto spesso mettere gli effetti scelti (Michael, 2026-11-30)
+    if g and STILI_TOLTI.get(nome_stile, nome_stile) == "pulito":   # solo Talking head: quanto spesso mettere gli effetti scelti (Michael, 2026-11-30)
         nuovo["grafica"] = g
     if sc.get("effetti") is not None:  # None = quelli dello stile; [] = nessuno (li piazza Claude dove servono)
         nuovo["effetti_scelti"] = sc["effetti"]

@@ -76,6 +76,7 @@ import effetti_carte
 import effetti_parole
 import effetti_liste
 import effetti_sfondi
+import effetti_confronto
 import effetti_sopra
 import effetti_chiaro
 import effetti_piu
@@ -2764,6 +2765,8 @@ def costruisci(cart, piano, stile, cart_stile, parole, faccia, D, zone_html=""):
         y_sub = int(max(cima - 260, 290))
         if stile.get("testo_fisso"):   # il testo fisso sta in alto (235-305 px): le scritte di Energia scendono sotto
             y_sub = max(y_sub, 400)
+    if stile.get("layout") == "confronto":   # format Confronto: due metà, persona scontornata, sottotitoli sopra la testa
+        y_sub = effetti_confronto.prepara(r, cart, piano, stile, faccia, D)
     r.sposta, r.y_sub = sposta, y_sub
     ap = piano.get("apertura")
     # effetti accesi: quelli scelti nella pagina, se no quelli dello stile (stile.json "effetti"), se no tutti
@@ -2803,6 +2806,12 @@ def costruisci(cart, piano, stile, cart_stile, parole, faccia, D, zone_html=""):
                           f'del tempo: se il gesto conta, spostalo dove le mani sono giù')
     for e in sorted(piano.get("elementi", []), key=lambda x: x["da"] if "da" in x else x["quando"] if "quando" in x else x["voci"][0][-1] if x.get("voci") else 0):
         tipo = e["tipo"]
+        if tipo in effetti_confronto.TIPI:   # i pezzi del format Confronto: non sono effetti da scegliere
+            if stile.get("layout") == "confronto":
+                effetti_confronto.TIPI[tipo](r, e, faccia)
+            else:
+                print(f'NOTA: "{tipo}" è del format Confronto, qui lo salto')
+            continue
         prima = len(r.corpo)
         con_numeri = tipo == "fondo" and any(x.get("tipo") == "numeri" and x.get("da", 0) < e.get("a", 0) and e.get("da", 0) < x.get("a", 0)
                                              for x in piano.get("elementi", []))   # il fondo dei passi di Energia va con loro
@@ -2923,6 +2932,8 @@ def costruisci(cart, piano, stile, cart_stile, parole, faccia, D, zone_html=""):
                 and fine is not None and fine - inizio >= 1.6):
             r.corpo[prima] = f'<div class="resp" data-da="{inizio:.3f}" data-a="{fine:.3f}">' + r.corpo[prima]
             r.corpo[-1] += "</div>"
+    if stile.get("layout") == "confronto":
+        effetti_confronto.allarga_tutto(r)
     r.tl.append(JS_RESPIRO)
     for t in piano.get("transizioni", []):   # cambi di argomento scelti da Claude
         r.transizione(t)
