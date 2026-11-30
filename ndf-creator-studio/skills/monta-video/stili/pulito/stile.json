@@ -32,7 +32,7 @@
   "click": "../../suoni/stili/click.mp3",
   "sfumatura": "../../suoni/stili/sfumatura.mp3"
  },
- "descrizione": "Tu che parli in camera, da vicino o a mezzo busto: tagli netti, sottotitoli, uno zoom leggero e la sfumatura di luce quando cambi argomento. Sotto scegli quanta grafica: poca, la giusta o tanta.",
+ "descrizione": "Tu che parli in camera: tagli netti, sottotitoli, uno zoom leggero e la sfumatura di luce quando cambi argomento. Sopra metti tu gli effetti che vuoi, e scegli quanto spesso: poca, la giusta o tanta grafica.",
  "sottotitoli_nome": "b-semplici",
  "effetti": [
   "zoom"
@@ -42,6 +42,5 @@
  "mirino": false,
  "zoom_tagli_da": 5,
  "modello": true,
- "ordine": 1,
- "grafica": "poca"
+ "ordine": 1
 }

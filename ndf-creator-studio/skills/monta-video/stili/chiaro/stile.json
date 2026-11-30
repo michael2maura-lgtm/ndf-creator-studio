@@ -1,5 +1,5 @@
 {
- "nome": "Stile Talking head, grafica la giusta",
+ "nome": "Stile Chiaro",
  "motore": "grafica",
  "colori": {
   "accento": "#E86530",
@@ -44,6 +44,5 @@
  "zoom_tagli_da": 3,
  "modello": true,
  "ordine": 2,
- "dentro": "pulito",
- "grafica": "la giusta"
+ "nascosto": true
 }

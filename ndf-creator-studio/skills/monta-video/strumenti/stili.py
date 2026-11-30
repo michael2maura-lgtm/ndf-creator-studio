@@ -32,7 +32,7 @@ def tutti():
     return out
 
 
-VECCHI = {"pulito": "pulito", "chiaro": "chiaro", "energia": "energia", "diviso forte": "diviso-forte",
+VECCHI = {"pulito": "pulito", "chiaro": "pulito", "energia": "pulito", "talking head": "pulito", "diviso forte": "diviso-forte",
           "diviso": "diviso-forte", "con immagini": "pulito", "primo piano": "pulito",
           "davanti alla camera": "pulito"}   # i nomi di prima (Michael, 2026-11-30)
 

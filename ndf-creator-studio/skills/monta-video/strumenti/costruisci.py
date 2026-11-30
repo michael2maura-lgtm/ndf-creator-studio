@@ -119,6 +119,17 @@ def effetti_dimenticati(piano, stile):
     if not scelti or piano.get("effetti_saltati"):
         return
     usati = {effetti.chiave_di(e) for e in piano.get("elementi", []) if "tipo" in e}
+    g = stile.get("grafica")
+    if g:   # Quanta grafica: quanti effetti scelti ci sono, rispetto alla durata (si dice, non blocca)
+        from comune import GRAFICA, GRAFICA_FRASE
+        quanti = [e for e in piano.get("elementi", []) if "tipo" in e and effetti.chiave_di(e) in scelti]
+        dur = max([float(e.get("a", 0) or 0) for e in piano.get("elementi", [])] + [1.0])
+        lo, hi = GRAFICA[g]
+        serve_min = 0 if g == "poca" else int(dur // (hi + 2))
+        serve_max = int(dur // lo) + 1
+        print(f"QUANTA GRAFICA {g}: {len(quanti)} effetti scelti nel piano su circa {dur:.0f} s; il cliente vuole "
+              f"{GRAFICA_FRASE[g]} (tra {serve_min} e {serve_max})"
+              + ("" if serve_min <= len(quanti) <= serve_max else ": SISTEMA IL PIANO prima di andare avanti"), flush=True)
     if usati & set(scelti):
         fuori = [effetti.CATALOGO[k]["nome"] for k in scelti if k not in usati]
         print(f"EFFETTI SCELTI DAL CLIENTE: usati {len(usati & set(scelti))} su {len(scelti)}"
@@ -126,7 +137,7 @@ def effetti_dimenticati(piano, stile):
         return
     nomi = ", ".join(f'{effetti.CATALOGO[k]["nome"]} ("{k}")' for k in scelti)
     sys.exit(f"EFFETTI DIMENTICATI: il cliente ha acceso nella pagina {len(scelti)} effetti ({nomi}) e il piano non ne usa "
-             "nessuno. Valgono anche con Pulito e Luce: mettine qualcuno (uno ogni 6-10 s, sulle frasi in cui c'entrano, "
+             "nessuno. Valgono anche con Talking head e Luce: mettine quanti ne chiede \"grafica\" (poca: uno ogni 15 s; la giusta: 8-10 s; tanta: 4-5 s), sulle frasi in cui c'entrano, "
              "formato in cima al loro file) e rilancia. Se davvero nessuno c'entra, scrivi nel piano "
              '"effetti_saltati": "il perché" e di\' all\'utente in una riga quali hai saltato e perché.')
 
@@ -141,6 +152,10 @@ def stile_del_piano(cart, piano):
         scelto = leggi(SCELTE).get("stile")
     except (OSError, ValueError):
         scelto = None
+    from comune import STILI_TOLTI
+    if scelto in STILI_TOLTI:   # modello tolto (Michael, 2026-11-30): si monta nel format nuovo
+        print(f"STILE: {scelto} non c'è più, monto in {STILI_TOLTI[scelto]} (dillo al cliente in una riga)", flush=True)
+        scelto = STILI_TOLTI[scelto]
     nome = piano.get("stile")
     if not nome:
         nome = scelto or "pulito"

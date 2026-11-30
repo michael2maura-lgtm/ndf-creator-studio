@@ -1,10 +1,12 @@
-# Stile Pulito
+# Stile Talking head (era Pulito)
 
 Il modello più semplice (Michael, 2026-11-14): tutta l'attenzione sulla persona. Motore: strumenti/grafica.py.
 
 - Di serie nel video ci sono solo: tagli netti, sottotitoli, zoom leggero, colore sistemato, sfumatura di luce.
 - **Prima guarda scelte.json "effetti"**: se il cliente ha acceso degli effetti nella pagina, quelli si mettono SEMPRE
-  (anche se questo stile di serie non ha grafiche): pochi, uno ogni 6-10 secondi, sulle frasi in cui c'entrano, e
+  (anche se questo stile di serie non ha grafiche), quanti ne chiede la scelta "Quanta grafica" (SCELTE DEL CLIENTE:
+  poca = il gancio e poi al massimo uno ogni 15 secondi, la giusta = uno ogni 8-10 secondi, tanta = qualcosa ogni 4-5
+  secondi; costruisci.py stampa QUANTA GRAFICA e dice se il piano è fuori misura), sulle frasi in cui c'entrano, e
   usandone di diversi tra quelli accesi, non sempre lo stesso. Se il piano non ne usa nessuno, costruisci.py si ferma.
   Il resto del video resta pulito.
 - Se il cliente non ha acceso niente: nessuna grafica (niente pop-up, pillole, numeri, telefono, scene, titolo

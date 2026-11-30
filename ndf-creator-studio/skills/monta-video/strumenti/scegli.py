@@ -109,7 +109,6 @@ def raccogli():
             stili.append({"chiave": k, "modello": bool(st.get("modello")), "nome": st.get("nome", k), "descrizione": st.get("descrizione", ""), "mio": base == DATI and not os.path.isdir(os.path.join(STUDIO, "stili", k)),   # una copia di uno stile pronto non è "tuo"
                           "effetti": st.get("effetti"), "transizione": st.get("transizione", "bande" if motore == "grafica" else None),
                           "grafiche": motore == "grafica", "anteprima": ha_anteprima, "telefono": ha_telefono, "ordine": st.get("ordine", 50),
-                          "dentro": st.get("dentro"), "grafica": st.get("grafica"),   # Talking head: Chiaro ed Energia sono la sua grafica "la giusta" e "tanta"
                           "diviso": st.get("layout") == "diviso",
                           "di_serie": di_serie,
                           "momenti": [{"chiave": m, "titolo": MOMENTI[m][0], "quando": MOMENTI[m][1],
@@ -220,7 +219,7 @@ def raccogli():
                             for m, v in sc.get("suoni", {}).items()},
                   "sottotitoli": sc.get("sottotitoli"), "effetti": sc.get("effetti"), "colore": sc.get("colore"), "velocita": sc.get("velocita"),
                   "transizione": sc.get("transizione"), "diviso": sc.get("diviso"),
-                  **{k: sc[k] for k in ("modello", "accento", "chiusura", "parola", "ricevi", "durata", "punti", "testo_fisso", "note",
+                  **{k: sc[k] for k in ("modello", "grafica", "accento", "chiusura", "parola", "ricevi", "durata", "punti", "testo_fisso", "note",
                                          "titoli", "sott", "fisso") if k in sc},
                   "musica": sc.get("musica") if sc.get("musica") in ("nessuna", "modello") else
                   per_percorso.get(os.path.realpath(sc["musica"])) if sc.get("musica") else None}
@@ -254,6 +253,8 @@ def extra(corpo):
     out = {}
     if corpo.get("modello") in ("pulito", "energia", "glow", "scene", "impact", "diviso", "ads", "animato"):
         out["modello"] = corpo["modello"]
+    if corpo.get("grafica") in ("poca", "la giusta", "tanta"):   # quanto spesso mettere gli effetti scelti (Talking head)
+        out["grafica"] = corpo["grafica"]
     acc = str(corpo.get("accento") or "").strip()
     if re.fullmatch(r"#?[0-9A-Fa-f]{6}", acc):
         out["accento"] = "#" + acc.lstrip("#").upper()

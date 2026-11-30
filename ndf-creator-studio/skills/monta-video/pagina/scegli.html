@@ -191,7 +191,7 @@ const VELOCITA = [{v:1, nome:"Normale"}, {v:null, nome:"Svelta (consigliata)"}, 
 const OMBRE_N = [["leggera","Leggera"],["nera","Nera"],["bianca","Bianca"],["colore","Il tuo colore"],["nessuna","Nessuna"]];
 const TIT_BASE = {fam:"Archivo", peso:900};   // il titolo di prova quando non scegli un font: quello degli stili pronti
 
-let D, R, S = {modello:null, stile:null, colore:null, accento:"#E86530", sottotitoli:"b-semplici", musica:null, velocita:null,
+let D, R, S = {modello:null, stile:null, grafica:"la giusta", colore:null, accento:"#E86530", sottotitoli:"b-semplici", musica:null, velocita:null,
             chiusura:"niente", parola:"", ricevi:"", durata:90, punti:[], testo_fisso:"", note:"",
             titoli:{font:null, grandezza:100, grassetto:null, corsivo:false, maiuscolo:null, ombra:null},
             sott:{font:null, font_k:null, maiuscolo:null, grassetto:null, corsivo:false, ombra:null, testo:null, evidenza:null, riquadro:null},
@@ -200,12 +200,12 @@ let aperto = 1, mioVideo = null, replicaAperta = false;
 
 const stileDi = k => D.stili.find(s => s.chiave === k);
 const miei = () => D.stili.filter(s => s.mio);
-const modelli = () => D.stili.filter(s => s.modello && !s.dentro);   // Chiaro ed Energia stanno dentro Talking head (la grafica)
-const capo = k => { const s = stileDi(k); return s && s.dentro ? s.dentro : k; };   // la carta accesa: il format, qualunque grafica
-const GRAFICHE = k => D.stili.filter(s => s.chiave === k || s.dentro === k).filter(s => s.grafica);
-const ORD_GRAF = ["poca", "la giusta", "tanta"];
-const VECCHI = {diviso: "diviso-forte", immagini: "pulito", "primo-piano": "pulito"};
-const NOMI_VECCHI = {diviso: "Diviso", immagini: "Con immagini", "primo-piano": "Primo piano"};   // modelli tolti (Michael, 2026-11-30): chi li aveva salvati passa al format nuovo   // i modelli pronti, rifatti uno alla volta (stile.json "modello": true)
+const modelli = () => D.stili.filter(s => s.modello);
+// "Quanta grafica" (Michael, 2026-11-30): non cambia modello, dice solo quanto spesso lo studio mette gli effetti scelti
+const GRAFICA = [["poca", "Poca", "Il gancio, poi un effetto ogni 15 secondi al massimo"], ["la giusta", "La giusta", "Un effetto ogni 8-10 secondi"], ["tanta", "Tanta", "Qualcosa ogni 4-5 secondi"]];
+const VECCHI = {diviso: "diviso-forte", immagini: "pulito", "primo-piano": "pulito", chiaro: "pulito", energia: "pulito"};
+const NOMI_VECCHI = {diviso: "Diviso", immagini: "Con immagini", "primo-piano": "Primo piano", chiaro: "Chiaro", energia: "Energia"};
+const GRAFICA_VECCHI = {chiaro: "la giusta", energia: "tanta"};   // modelli tolti (Michael, 2026-11-30): chi li aveva salvati passa al format nuovo   // i modelli pronti, rifatti uno alla volta (stile.json "modello": true)
 const F = k => R.font.find(f => f.chiave === k);
 const sottDi = () => D.sottotitoli.find(v => v.chiave === S.sottotitoli) || D.sottotitoli[0];
 
@@ -427,12 +427,12 @@ function disegna() {
   const x = sottDi(), t = S.titoli, s = S.sott;
   const html = [
    passo(1, "Il modello", st ? st.nome.replace(/^Stile /, "") : "Da scegliere", `<p class="spieg">Come viene montato il video. Il look che scegli sotto vale per tutti i modelli.</p>
-     <div class="carte">${modelli().map(m => `<button class="carta ${m.anteprima ? "" : "senza"} ${capo(S.stile) === m.chiave ? "si" : ""}" data-mio="${m.chiave}">
+     <div class="carte">${modelli().map(m => `<button class="carta ${m.anteprima ? "" : "senza"} ${S.stile === m.chiave ? "si" : ""}" data-mio="${m.chiave}">
        ${m.anteprima ? `<img class="mini" src="/file/anteprima-${m.chiave}-jpg" alt="">` : ""}
        <div class="n">${esc(m.nome.replace(/^Stile /, ""))}</div><div class="d">${esc(m.descrizione)}</div></button>`).join("")}
        <button class="carta rep" data-replica="1"><div class="mini rep">↻</div><div class="n">Replica un reel</div><div class="d">Hai visto un reel che ti piace? Mandamelo: ne faccio il tuo stile.</div></button></div>
-     ${S.stile && GRAFICHE(capo(S.stile)).length > 1 ? scelte("Quanta grafica", "stile", S.stile,
-       GRAFICHE(capo(S.stile)).sort((x, y) => ORD_GRAF.indexOf(x.grafica) - ORD_GRAF.indexOf(y.grafica)).map(g => [g.chiave, g.grafica.charAt(0).toUpperCase() + g.grafica.slice(1)])) : ""}
+     ${S.stile === "pulito" ? scelte("Quanta grafica", "grafica", S.grafica, GRAFICA.map(([v, n]) => [v, n]))
+       + `<p class="spieg" style="margin:6px 0 0">${GRAFICA.find(g => g[0] === S.grafica)[2]}, con gli effetti che scegli tu nella scheda <b>Effetti</b>.</p>` : ""}
      ${replicaAperta ? `<div class="replica"><b>Mandami il reel in chat</b>
        <div class="passi"><div class="p"><i>1</i><span><b>Copia il link</b> del reel che ti piace (o salva il video sul computer).</span></div>
        <div class="p"><i>2</i><span><b>Incollalo a Claude</b> in chat, dopo la frase qui sotto.</span></div>
@@ -527,12 +527,10 @@ document.addEventListener("click", e => {
   if (t.classList.contains("testa")) { const n = +t.closest(".passo").dataset.n, prima = aperto; aperto = aperto === n ? 0 : n; disegna();
     const sm = S.stile && stileDi(S.stile); if (sm && sm.telefono && (prima === 3) !== (aperto === 3)) base();   // entra o esce dal passo 3: cambia il video
     return; }
-  if (t.dataset.set === "stile") { S.stile = JSON.parse(t.dataset.v); S.modello = S.stile; const s = stileDi(S.stile); if (s && s.di_serie && s.di_serie.sottotitoli) S.sottotitoli = s.di_serie.sottotitoli;
-    disegna(); base(); return; }   // la grafica di Talking head: poca (pulito), la giusta (chiaro), tanta (energia)
   if (t.dataset.set) { metti(t.dataset.set, JSON.parse(t.dataset.v)); disegna(); base(); return; }
   if (t.dataset.replica) { replicaAperta = !replicaAperta; disegna(); return; }
   if (t.dataset.copia) { navigator.clipboard.writeText(t.dataset.copia).then(() => avviso("Frase copiata: incollala in chat con il link"), () => avviso("Scrivi in chat: Replica questo reel")); return; }
-  if (t.dataset.mio) { S.stile = capo(S.stile) === t.dataset.mio ? null : t.dataset.mio; S.modello = S.stile ? (stileDi(S.stile).mio ? "mio" : S.stile) : null; const s = stileDi(S.stile); if (s && s.di_serie && s.di_serie.sottotitoli) S.sottotitoli = s.di_serie.sottotitoli;   // i sottotitoli del modello: poi si cambiano al passo 4
+  if (t.dataset.mio) { S.stile = S.stile === t.dataset.mio ? null : t.dataset.mio; S.modello = S.stile ? (stileDi(S.stile).mio ? "mio" : S.stile) : null; const s = stileDi(S.stile); if (s && s.di_serie && s.di_serie.sottotitoli) S.sottotitoli = s.di_serie.sottotitoli;   // i sottotitoli del modello: poi si cambiano al passo 4
     disegna(); base(); return; }   // come nella pagina di riferimento: il modello si disegna in diretta sul video, e ogni scelta cambia lì sopra
   if ("look" in t.dataset) { S.colore = t.dataset.look || null; disegna(); if (S.colore) telefono(`/file/look-${S.colore}`, "img", "Il look del video", false); else base(); return; }
   if (t.dataset.sott) { S.sottotitoli = t.dataset.sott; disegna(); base("Sottotitoli " + sottDi().nome); return; }
@@ -582,7 +580,7 @@ $("#file").onchange = e => { const f = e.target.files[0]; if (!f) return; mioVid
 $("#torna").onclick = () => { mioVideo = null; $("#torna").hidden = true; base(); togliMio(); fetch("/video-togli", {method: "POST"}).catch(() => {}); };
 
 function corpo() {
-  return {stile:S.stile, modello:S.modello, colore:S.colore, sottotitoli:S.sottotitoli, velocita:S.velocita, musica:S.musica, suoni:{},
+  return {stile:S.stile, modello:S.modello, grafica:S.grafica, colore:S.colore, sottotitoli:S.sottotitoli, velocita:S.velocita, musica:S.musica, suoni:{},
           chiusura:S.chiusura, parola:S.parola, ricevi:S.ricevi, durata:S.durata, punti:S.punti, testo_fisso:S.testo_fisso, note:S.note,
           titoli:S.titoli, sott:S.sott, fisso:S.fisso};
 }
@@ -611,11 +609,12 @@ $("#slots").addEventListener("click", async e => {
     if (r.ok) { D.slot = await r.json(); disegnaSlot(); avviso("Salvato come " + nome); } else avviso("Non sono riuscito a salvare"); }
 });
 function prendi(sc) {   // rimette nella pagina delle scelte salvate
-  for (const k of ["stile", "modello", "colore", "sottotitoli", "velocita", "chiusura", "parola", "ricevi", "durata", "punti", "testo_fisso", "note"]) if (sc[k] != null) S[k] = sc[k];
+  for (const k of ["stile", "modello", "grafica", "colore", "sottotitoli", "velocita", "chiusura", "parola", "ricevi", "durata", "punti", "testo_fisso", "note"]) if (sc[k] != null) S[k] = sc[k];
   for (const k of ["titoli", "sott", "fisso"]) if (sc[k]) Object.assign(S[k], sc[k]);
   if (sc.accento) S.accento = sc.accento;
   S.musica = sc.musica || null;   // null = dal tono del video, "modello", "nessuna" o l'id di un brano
   if (VECCHI[S.stile]) { avviso(NOMI_VECCHI[S.stile] + " non c'è più: ti ho messo " + stileDi(VECCHI[S.stile]).nome.replace(/^Stile /, "") + (S.stile === "immagini" ? ". Le immagini ora sono l'effetto B-roll" : ""), true);
+    if (GRAFICA_VECCHI[S.stile]) S.grafica = GRAFICA_VECCHI[S.stile];
     S.stile = VECCHI[S.stile]; S.modello = S.stile; }
   if (S.stile && !stileDi(S.stile)) { S.stile = null; S.modello = null; }
 }

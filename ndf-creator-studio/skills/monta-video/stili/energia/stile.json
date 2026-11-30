@@ -1,5 +1,5 @@
 {
- "nome": "Stile Talking head, grafica tanta",
+ "nome": "Stile Energia",
  "motore": "grafica",
  "colori": {
   "accento": "#E86530",
@@ -54,6 +54,5 @@
  "modello": true,
  "sott_sopra": true,
  "ordine": 3,
- "dentro": "pulito",
- "grafica": "tanta"
+ "nascosto": true
 }
