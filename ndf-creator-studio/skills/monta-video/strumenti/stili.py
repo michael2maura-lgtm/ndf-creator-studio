@@ -33,7 +33,8 @@ def tutti():
 
 
 VECCHI = {"pulito": "pulito", "chiaro": "chiaro", "energia": "energia", "diviso forte": "diviso-forte",
-          "diviso": "diviso-forte", "con immagini": "pulito"}   # i nomi di prima (Michael, 2026-11-30)
+          "diviso": "diviso-forte", "con immagini": "pulito", "primo piano": "pulito",
+          "davanti alla camera": "pulito"}   # i nomi di prima (Michael, 2026-11-30)
 
 
 def trova(nome, stili):
@@ -63,7 +64,7 @@ def main():
             print(f'{"* " if k == sc.get("stile") else "  "}{st.get("nome", k).replace("Stile ", "")}  ({k})'
                   f'  {"tuo" if mio else "modello"}{"  da: " + da if da else ""}')
         if not sc.get("stile"):
-            print("Nessuno di default: si usa quello scelto in chat, se no il modello consigliato (Davanti alla camera, grafica la giusta).")
+            print("Nessuno di default: si usa quello scelto in chat, se no il modello consigliato (Talking head, grafica la giusta).")
     elif sys.argv[1] == "usa" and len(sys.argv) > 2:
         k = trova(sys.argv[2], stili)
         if not k:

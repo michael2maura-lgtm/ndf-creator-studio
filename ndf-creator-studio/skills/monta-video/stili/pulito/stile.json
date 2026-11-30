@@ -1,5 +1,5 @@
 {
- "nome": "Stile Davanti alla camera",
+ "nome": "Stile Talking head",
  "motore": "grafica",
  "colori": {
   "accento": "#E86530",
@@ -32,7 +32,7 @@
   "click": "../../suoni/stili/click.mp3",
   "sfumatura": "../../suoni/stili/sfumatura.mp3"
  },
- "descrizione": "Tu che parli, a mezzo busto: tagli netti, sottotitoli, uno zoom leggero e la sfumatura di luce quando cambi argomento. Sotto scegli quanta grafica: poca, la giusta o tanta.",
+ "descrizione": "Tu che parli in camera, da vicino o a mezzo busto: tagli netti, sottotitoli, uno zoom leggero e la sfumatura di luce quando cambi argomento. Sotto scegli quanta grafica: poca, la giusta o tanta.",
  "sottotitoli_nome": "b-semplici",
  "effetti": [
   "zoom"

@@ -109,7 +109,7 @@ def raccogli():
             stili.append({"chiave": k, "modello": bool(st.get("modello")), "nome": st.get("nome", k), "descrizione": st.get("descrizione", ""), "mio": base == DATI and not os.path.isdir(os.path.join(STUDIO, "stili", k)),   # una copia di uno stile pronto non è "tuo"
                           "effetti": st.get("effetti"), "transizione": st.get("transizione", "bande" if motore == "grafica" else None),
                           "grafiche": motore == "grafica", "anteprima": ha_anteprima, "telefono": ha_telefono, "ordine": st.get("ordine", 50),
-                          "dentro": st.get("dentro"), "grafica": st.get("grafica"),   # Davanti alla camera: Chiaro ed Energia sono la sua grafica "la giusta" e "tanta"
+                          "dentro": st.get("dentro"), "grafica": st.get("grafica"),   # Talking head: Chiaro ed Energia sono la sua grafica "la giusta" e "tanta"
                           "diviso": st.get("layout") == "diviso",
                           "di_serie": di_serie,
                           "momenti": [{"chiave": m, "titolo": MOMENTI[m][0], "quando": MOMENTI[m][1],

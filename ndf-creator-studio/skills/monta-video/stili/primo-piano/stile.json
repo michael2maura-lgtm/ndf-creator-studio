@@ -43,5 +43,6 @@
  "mirino": false,
  "zoom_tagli_da": 2,
  "modello": true,
- "ordine": 6
+ "ordine": 6,
+ "nascosto": true
 }

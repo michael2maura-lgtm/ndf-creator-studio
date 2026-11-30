@@ -101,7 +101,7 @@ Una pagina o un montaggio che resta fermo senza motivo: rilancia il controllo pr
 ## I passaggi, sempre in quest'ordine
 1. `PY STUDIO/strumenti/prepara.py "<video>" NOME --nomi "<nomi detti nel video>"`
    Stampa `SCELTE DEL CLIENTE: ...`: scrivilo SUBITO al cliente in una riga semplice, prima di andare avanti
-   ("Monto in Davanti alla camera, con i sottotitoli Semplici e i tuoi 5 effetti: ..."; se non c'è uno stile salvato, diglielo).
+   ("Monto in Talking head, con i sottotitoli Semplici e i tuoi 5 effetti: ..."; se non c'è uno stile salvato, diglielo).
    Se vuole altro, si cambia ora. Poi leggi `trascrizione.txt` e guarda `foglio.jpg`.
 2. Scrivi `tagli.json` seguendo `regole/taglio.md`, poi `PY STUDIO/strumenti/taglia.py NOME`. Tu scegli QUALI frasi
    tenere; le pause le toglie da solo (`stringi.py`, dentro taglia.py): il reel non si ferma mai. `--respiri` solo se
@@ -121,7 +121,7 @@ Una pagina o un montaggio che resta fermo senza motivo: rilancia il controllo pr
    persona; zoom, transizioni, suoni degli oggetti, musica. **Parlato** (spiega un concetto, annuncio semplice):
    sottotitoli, titoli e finale, niente musica. Se l'utente lo dice, vale quello.
    **La musica la scegli dal tono del video** se il video ha la musica (non i video Parlato né gli stili senza
-   musica, come Davanti alla camera con grafica poca) e la riga SCELTE DEL CLIENTE dice "musica: dal tono del video"
+   musica, come Talking head con grafica poca) e la riga SCELTE DEL CLIENTE dice "musica: dal tono del video"
    (se dice "quella del modello", "nessuna" o il nome di un brano, vale quello e non scegli niente):
    `PY STUDIO/strumenti/musiche.py scegli <tono>` e nel piano `"musica": "<il percorso che stampa>"`. Toni:
    `calma` (storia personale, racconto, riflessione), `positiva` (consigli, spiegazioni, presentazioni),
@@ -216,12 +216,12 @@ Una pagina o un montaggio che resta fermo senza motivo: rilancia il controllo pr
    prima dello stesso video va in "Versioni vecchie") e sposta la clip montata in "1 - Clip da montare/Già montate".
    Di' in una riga: "Il video, la copertina e la didascalia sono in 2 - Video finiti."
 
-I format che il cliente vede al passo 1 (Michael, 2026-11-30): **Davanti alla camera** con la sua scelta "Quanta
+I format che il cliente vede al passo 1 (Michael, 2026-11-30): **Talking head** con la sua scelta "Quanta
 grafica" (poca = `pulito`, la giusta = `chiaro`, tanta = `energia`: in stile.json Chiaro ed Energia hanno `"dentro": "pulito"`),
-**Primo piano** (`primo-piano`), **Schermo diviso** (`diviso-forte`, per gli how to e i tutorial). Diviso e Con immagini sono
-tolti ("nascosto": true): chi li aveva salvati passa a Schermo diviso e a Davanti alla camera, e le immagini ora sono
-l'effetto **B-roll**. Se il cliente scrive i nomi vecchi in chat, usa la chiave giusta e diglielo in una riga
-("Chiaro ora si chiama Davanti alla camera, grafica la giusta"). Come sono fatti dentro: **Pulito** (`pulito`: solo la persona, tagli netti, sottotitoli, zoom leggero, sfumatura di luce sui cambi di argomento; niente grafiche, titoli, musica: vedi il suo stile.md) ed **Energia** (`energia`: tutto il testo sopra la testa, parole giganti e targhe inclinate a due colori, elenchi che si costruiscono, sfondi nuovi dietro la persona staccata, disegni animati sulle parole che si possono disegnare, l'orbita dei reel; elementi in `strumenti/effetti_sopra.py`, regole nel suo stile.md). In Energia l'inventiva è il format: ogni parola che si può far vedere diventa un disegno o una grafica. **Chiaro** (`chiaro`: il livello di mezzo, va bene per tutti: titolo sul gancio con la parola chiave in corsivo, poi una grafica ogni 7-8 secondi tra parola chiave elegante e scheda numerata sotto il mento; zoom ogni pochi secondi, sfumatura sui cambi di argomento; elementi in `strumenti/effetti_chiaro.py`, regole nel suo stile.md). Se l'utente non sa quale scegliere, consiglia Davanti alla camera con grafica la giusta (`chiaro`).
+e **Schermo diviso** (`diviso-forte`, per gli how to e i tutorial). Diviso, Con immagini e Primo piano sono
+tolti ("nascosto": true): chi li aveva salvati passa a Schermo diviso e a Talking head (da Primo piano tiene i suoi
+sottotitoli), e le immagini ora sono l'effetto **B-roll**. Se il cliente scrive i nomi vecchi in chat, usa la chiave giusta e diglielo in una riga
+("Chiaro ora si chiama Talking head, grafica la giusta"). Come sono fatti dentro: **Pulito** (`pulito`: solo la persona, tagli netti, sottotitoli, zoom leggero, sfumatura di luce sui cambi di argomento; niente grafiche, titoli, musica: vedi il suo stile.md) ed **Energia** (`energia`: tutto il testo sopra la testa, parole giganti e targhe inclinate a due colori, elenchi che si costruiscono, sfondi nuovi dietro la persona staccata, disegni animati sulle parole che si possono disegnare, l'orbita dei reel; elementi in `strumenti/effetti_sopra.py`, regole nel suo stile.md). In Energia l'inventiva è il format: ogni parola che si può far vedere diventa un disegno o una grafica. **Chiaro** (`chiaro`: il livello di mezzo, va bene per tutti: titolo sul gancio con la parola chiave in corsivo, poi una grafica ogni 7-8 secondi tra parola chiave elegante e scheda numerata sotto il mento; zoom ogni pochi secondi, sfumatura sui cambi di argomento; elementi in `strumenti/effetti_chiaro.py`, regole nel suo stile.md). Se l'utente non sa quale scegliere, consiglia Talking head con grafica la giusta (`chiaro`).
 Stili pronti, cinque: **Glow** (`glow`: Impact semplice, sfumatura e pop-up, per i contenuti organici), **Scene** (tu che parli e tra una frase e l'altra la scena giusta: clip e foto nella finestra,
 lavagna, lavagna bianca a schede "bianca"; niente omini), **Impact** (`ndf-grafica`, lo stile Notech dei reel di esempio 01 e 04: grafiche sopra la persona e, per numeri e prima/dopo, le scene animate "scena" della pasta; poche per un video
 semplice, con la sfumatura come passaggio, tante per un video d'impatto) **Diviso** (pannello in alto, persona sotto; tolto dalla pagina) e **Schermo diviso** (`diviso-forte`, era Diviso forte: titolo grosso in alto e un disegno per ogni frase, la persona in una cornice, sempre fisso; quando usare ogni disegno in `stili/diviso-forte/stile.md`; le foto vere degli oggetti nominati le scegli e le scarichi da solo, senza chiedere).
