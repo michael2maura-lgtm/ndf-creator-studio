@@ -79,7 +79,9 @@ import effetti_sfondi
 import effetti_confronto
 import effetti_domanda
 import effetti_lavagna
-FORMATI = {"confronto": effetti_confronto, "domanda": effetti_domanda, "lavagna": effetti_lavagna}   # i format con un layout tutto loro
+import effetti_colonne
+FORMATI = {"confronto": effetti_confronto, "domanda": effetti_domanda, "lavagna": effetti_lavagna,
+           "colonne": effetti_colonne}   # i format con un layout tutto loro
 import effetti_sopra
 import effetti_chiaro
 import effetti_piu

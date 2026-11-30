@@ -1,0 +1,45 @@
+{
+  "nome": "Stile Colonne",
+  "motore": "grafica",
+  "descrizione": "Per i consigli \"per questo usa questo\": in alto il problema e la soluzione, sotto una riga alla volta che sale, come un feed. Tu nel tuo video.",
+  "colori": {
+    "accento": "#E86530",
+    "accento_luce": "#FF8A4C",
+    "testo": "#F9F7F4",
+    "scuro": "#140E0A",
+    "banda": "#4A2412"
+  },
+  "font": {
+    "titoli": {
+      "file": "../../font/ArchivoBlack-Regular.ttf",
+      "famiglia": "Archivo Black",
+      "peso": 400,
+      "larghezza": 100
+    },
+    "mono": {
+      "file": "../../font/JetBrainsMono.ttf",
+      "famiglia": "JetBrains Mono"
+    }
+  },
+  "suoni": {
+    "transizione": "../../suoni/stili/transizione.mp3",
+    "impatto": "../../suoni/stili/impatto.mp3",
+    "glitch": "../../suoni/stili/glitch.mp3",
+    "pop": "../../suoni/stili/pop.mp3",
+    "tastiera": "../../suoni/stili/tastiera.mp3",
+    "ding": "../../suoni/stili/ding.mp3",
+    "livello": "../../suoni/stili/livello.mp3",
+    "click": "../../suoni/stili/click.mp3"
+  },
+  "sottotitoli_nome": "b-semplici",
+  "transizione": "taglio",
+  "mirino": false,
+  "finale": false,
+  "layout": "colonne",
+  "effetti": [
+    "zoom"
+  ],
+  "modello": true,
+  "ordine": 10,
+  "telefono_pieno": true
+}
