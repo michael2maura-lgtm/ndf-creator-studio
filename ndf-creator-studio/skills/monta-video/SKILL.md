@@ -300,16 +300,19 @@ pagina (scheda Effetti): il cliente accende quelli che gli piacciono, dove mette
 
 ## Il brand (in chat, una volta sola)
 Si fa in chat, mai con una pagina. Parte da solo la prima volta (manca il colore in `DATI/profilo.json`) o quando
-l'utente dice "facciamo il mio brand", "cambia i miei colori", "cambia il mio logo". Strumento: `PY STUDIO/strumenti/brand.py`.
+l'utente dice "facciamo il mio brand", "cambia i miei colori", "cambia il mio logo", "cambia il mio font". Strumento: `PY STUDIO/strumenti/brand.py`.
 1. Una domanda sola: "Hai già il tuo brand? Allegalo qui, oppure mandami il logo e il link della tua landing o del tuo
    Instagram. Se non hai niente, ti faccio io qualche domanda." Quello che arriva vale tutto:
    - un brand già fatto (anche con Claude, un PDF, un file, delle immagini): lo leggi e prendi colori, font, tono, frasi;
    - il logo: `brand.py colori LOGO` dà i colori vivi più presenti;
    - la landing o il sito: leggi la pagina (testi, colori, font usati) e prendi tono, frasi sue e colori;
    - Instagram: dalla pagina pubblica nome, riga sotto il nome e foto profilo.
-2. Chiedi SOLO quello che manca, una domanda per messaggio e al massimo tre: di solito il tono ("come parli ai tuoi
-   clienti?") e le frasi che non vuoi dire mai. Mai chiedere codici di colore o nomi di font, né la parola da commentare
-   (cambia a ogni video: vedi `chiusura`).
+2. Chiedi SOLO quello che manca, una domanda per messaggio: di solito il tono ("come parli ai tuoi clienti?") e le
+   frasi che non vuoi dire mai. Se il cliente non ha mandato niente (niente brand, logo, sito o Instagram) le domande
+   sono di più, fino a sei, perché il brand deve bastare per sempre (Michael, 2026-12-01): cosa fa e per chi, il tono,
+   le frasi mai, i colori che sente suoi ("che colori usi di solito?"), lo stile delle scritte ("le vuoi eleganti,
+   moderne o decise?": da qui scegli tu il font dei titoli). Mai chiedere codici di colore o nomi di font, né la
+   parola da commentare (cambia a ogni video: vedi `chiusura`).
 3. Scegli tu: UN colore che accende titoli e parole importanti (quello più acceso del brand, non lo scuro); il font
    dei titoli e quello del testo tra quelli dello studio (`brand.py font`), il più simile a quelli del brand (un font
    che lo studio non ha: `prendi_font.py`, se no il più simile).
@@ -322,7 +325,8 @@ l'utente dice "facciamo il mio brand", "cambia i miei colori", "cambia il mio lo
    ora ogni video esce con il tuo brand."
 Da lì in poi non si chiede più: il colore lo prende `comune.con_le_scelte` in ogni stile, le parole speciali entrano da
 sole in `prepara.py` e `parole.py` (tu aggiungi con --nomi solo i nomi di QUEL video). Ogni volta che scrivi titoli, scritte o la chiusura di un reel, rileggi `DATI/brand.md`:
-tono e parole del cliente, mai le frasi della lista "mai". I font scelti nella pagina Stile vincono su quelli del brand.
+tono e parole del cliente, mai le frasi della lista "mai". Il font dei titoli è sempre quello del brand: la pagina
+Stile non lo fa più scegliere (Michael, 2026-12-01). Per cambiarlo, il cliente rifà il brand in chat ("cambia il mio font").
 
 ## Copiare lo stile di un reel ("replica questo reel", "voglio uno stile come questo")
 L'utente manda un link, un file o descrive un aspetto: quello è il brief. Non lo avvicini allo stile più simile che

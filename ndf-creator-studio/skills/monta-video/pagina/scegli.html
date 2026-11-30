@@ -200,6 +200,7 @@ let aperto = 1, mioVideo = null, replicaAperta = false;
 
 const stileDi = k => D.stili.find(s => s.chiave === k);
 const miei = () => D.stili.filter(s => s.mio);
+const PASSO_TITOLI = -1;   // il passo del font dei titoli è stato tolto: i titoli usano il font del brand
 const modelli = () => D.stili.filter(s => s.modello);
 // "Quanta grafica" (Michael, 2026-11-30): non cambia modello, dice solo quanto spesso lo studio mette gli effetti scelti
 const GRAFICA = [["poca", "Poca", "Il gancio, poi un effetto ogni 15 secondi al massimo"], ["la giusta", "La giusta", "Un effetto ogni 8-10 secondi"], ["tanta", "Tanta", "Qualcosa ogni 4-5 secondi"]];
@@ -222,7 +223,7 @@ function telefono(src, tipo, etichetta, sopra, voce, daCapo) {   // voce: si sen
 function base(etichetta) {   // il video di partenza con le scritte che cambiano con le scelte
   const sm = S.stile && stileDi(S.stile);
   // mentre scegli il font dei titoli (passo 3) il video è quello senza scritte: sopra c'è solo "ecco il tuo titolo" (Michael, 16/11/2026)
-  telefono(mioVideo || (sm && sm.telefono && aperto !== 3 ? "/file/telefono-" + sm.chiave : D.telefono ? "/file/telefono" : ""), "video", etichetta || (mioVideo ? "Il tuo video" : sm && sm.modello ? sm.nome.replace(/^Stile /, "") + (sm.pieno ? "" : " · le tue scelte") : "Esempio"), !(sm && sm.pieno && !mioVideo), !(sm && sm.pieno && !mioVideo));   // i format con il reel montato com'è: niente scritte sopra, muto
+  telefono(mioVideo || (sm && sm.telefono && aperto !== PASSO_TITOLI ? "/file/telefono-" + sm.chiave : D.telefono ? "/file/telefono" : ""), "video", etichetta || (mioVideo ? "Il tuo video" : sm && sm.modello ? sm.nome.replace(/^Stile /, "") + (sm.pieno ? "" : " · le tue scelte") : "Esempio"), !(sm && sm.pieno && !mioVideo), !(sm && sm.pieno && !mioVideo));   // i format con il reel montato com'è: niente scritte sopra, muto
   disegnaSopra();
 }
 function luce(c) { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return "#" + v.map(x => Math.min(255, Math.round(x + (255 - x) * 0.3)).toString(16).padStart(2, "0")).join(""); }
@@ -309,7 +310,7 @@ const rigaSopra = (testo, y) => testo ? `<div style="position:absolute;left:40px
 let mossaQuale = "";
 function mosseModello(t) {
   const m = !mioVideo && MOSSE[S.stile], box = $("#modvivo"), stm = m && stileDi(S.stile);
-  if (stm && stm.telefono && aperto === 3) { if (mossaQuale) { box.innerHTML = ""; mossaQuale = ""; } return false; }   // passo 3: video senza scritte
+  if (stm && stm.telefono && aperto === PASSO_TITOLI) { if (mossaQuale) { box.innerHTML = ""; mossaQuale = ""; } return false; }   // passo 3: video senza scritte
   if (stm && stm.telefono) {   // il video è già il reel montato del modello: qui solo dove i sottotitoli si tolgono
     if (mossaQuale) { box.innerHTML = ""; mossaQuale = ""; }
     return (m.vuoti || []).some(([a, b]) => a <= t && t < b);
@@ -339,7 +340,7 @@ function mosseModello(t) {
 function sfumaVivo(t) {
   const m = !mioVideo && MOSSE[S.stile], st = m && stileDi(S.stile), box = $("#sfuvivo"), v = $("#vid");
   let o = 0;
-  if (st && st.telefono && aperto === 3) { box.style.opacity = 0; v.style.transform = v.style.filter = ""; return; }
+  if (st && st.telefono && aperto === PASSO_TITOLI) { box.style.opacity = 0; v.style.transform = v.style.filter = ""; return; }
   if (st && st.telefono) { box.style.opacity = 0; v.style.transform = v.style.filter = ""; return; }   // già nel reel montato
   if (m && st && st.transizione === "sfumatura") for (const T of (m.transizioni || [])) {
     const d = t - T;
@@ -374,9 +375,9 @@ function aTempo() {
     });
   }
   sfumaVivo(t);
-  const solo = mosseModello(t) || (aperto === 3 && !mioVideo);   // passo 3: sul telefono solo il titolo di prova, niente sottotitoli
+  const solo = mosseModello(t) || (aperto === PASSO_TITOLI && !mioVideo);   // passo 3: sul telefono solo il titolo di prova, niente sottotitoli
   $("#sott").style.visibility = solo ? "hidden" : "";   // come nel reel: la riga si toglie sotto la mossa
-  $("#tit").hidden = aperto !== 3;   // il titolo di prova solo al passo 3 (lì il video del modello è quello senza scritte)
+  $("#tit").hidden = aperto !== PASSO_TITOLI;   // il titolo di prova solo al passo 3 (lì il video del modello è quello senza scritte)
   fitTit();
   const fine = $("#fine");
   fine.hidden = S.chiusura === "niente" || aperto !== 5;   // la chiusura solo mentre la scegli (Michael, 15/11/2026)
@@ -391,7 +392,7 @@ function disegnaSopra() {
   fx.style.fontFamily = `'${f ? f.nome : TIT_BASE.fam}'`;
   fx.style.color = S.fisso.testo || "#fff";
   fx.style.background = S.fisso.sfondo === "nessuno" ? "transparent" : (S.fisso.sfondo || "rgba(12,12,14,.72)");
-  $("#tit").hidden = aperto !== 3;   // il titolo di prova solo mentre scegli il font dei titoli (il Pulito non ne ha)
+  $("#tit").hidden = aperto !== PASSO_TITOLI;   // il titolo di prova solo mentre scegli il font dei titoli (il Pulito non ne ha)
   const fine = $("#fine");
   fine.innerHTML = S.chiusura === "commenta" ? `<span>Commenta${S.ricevi ? `<small>per ricevere ${esc(S.ricevi)}</small>` : ""}</span><b>${esc(S.parola || "INFO")}</b>`
                  : S.chiusura === "segui" ? `<span>@il_tuo_profilo</span><b>Segui</b>` : `<span>Scopri di più</span><b>Clicca qui sotto</b>`;
@@ -445,15 +446,7 @@ function disegna() {
    passo(2, "Il look del video", look ? look.nome : "Naturale", `<p class="spieg">Come esce il colore del tuo girato. La pelle resta naturale. Il colore del tuo brand lo usiamo già: ce l'hai detto all'inizio.</p>
      <div class="carte">${[{chiave:null, nome:"Naturale", per:"Com'è girato"}].concat(D.colori).map(c => `<button class="carta ${S.colore === c.chiave ? "si" : ""}" data-look="${c.chiave ?? ""}">
        ${c.anteprima ? `<img class="mini" src="/file/look-${c.chiave}" alt="">` : `<div class="mini"></div>`}<div class="n">${esc(c.nome)}</div><div class="d">${esc(c.per)}</div></button>`).join("")}</div>`),
-   passo(3, "Il font dei titoli", nomeFont(t.font, "Quello del modello"),
-     blocco("Scegli il tuo font", fonts(R.titoli, t.font, "titoli.font", "Il tuo titolo", "Del modello")
-       + `<div class="riga" style="margin:14px 0 0"><b>Grandezza di titoli e grafiche</b><input type="range" min="70" max="140" step="5" value="${t.grandezza}" data-num="titoli.grandezza"><b id="gr-val">${t.grandezza}%</b></div>`)
-     + blocco("Le lettere dei titoli", `<p class="spieg">L'ombra fa staccare il titolo dal video quando dietro c'è qualcosa dello stesso colore.</p>`
-       + scelte("Grassetto", "titoli.grassetto", t.grassetto, [[null,"Come il font"],[true,"Sì"],[false,"No"]])
-       + scelte("Corsivo", "titoli.corsivo", t.corsivo, [[false,"No"],[true,"Sì"]])
-       + scelte("Maiuscolo", "titoli.maiuscolo", t.maiuscolo, [[null,"Come lo scrivo"],["su","Tutto maiuscolo"],["giu","Tutto minuscolo"]])
-       + scelte("Ombra", "titoli.ombra", t.ombra, [[null,"Del modello"]].concat(OMBRE_N)))),
-   passo(4, "I sottotitoli", x.nome + (s.font ? ", " + nomeFont(s.font) : ""),
+   passo(3, "I sottotitoli", x.nome + (s.font ? ", " + nomeFont(s.font) : ""),
      blocco("Lo stile", `<div class="riga" style="margin:0">${D.sottotitoli.filter(v => v.base).map(bottoneSott).join("")}</div>
        <p class="spieg" style="margin:10px 0 0">${esc(x.descrizione)}</p>
        <p class="blocco-t2">Gli altri nostri</p><div class="riga" style="margin:0">${D.sottotitoli.filter(v => !v.base).map(bottoneSott).join("")}</div>`)
@@ -468,7 +461,7 @@ function disegna() {
        + colori("Testo", "sott.testo", s.testo, [[null,"Dello stile"],["#FFFFFF","Bianco"],["#111111","Nero"],["#FFD84D","Giallo"],[S.accento,"Il tuo colore"]])
        + colori("Parole in evidenza", "sott.evidenza", s.evidenza, [[null,"Dello stile"],[S.accento,"Il tuo colore"],["#FFFFFF","Bianco"],["#FFD84D","Giallo"],["#111111","Nero"]])
        + (x.riquadro ? colori("Riquadro", "sott.riquadro", s.riquadro, [[null,"Scuro"],[S.accento,"Il tuo colore"],["#FFFFFF","Chiaro"],["#000000","Nero"]]) : ""))),
-   passo(5, "Chiusura, durata e musica", CHIUSURE.find(c => c.k === S.chiusura).nome + ", " + (S.durata < 120 ? S.durata + " secondi" : S.durata / 60 + " minuti") + ", " + nomeMusica(),
+   passo(4, "Chiusura, durata e musica", CHIUSURE.find(c => c.k === S.chiusura).nome + ", " + (S.durata < 120 ? S.durata + " secondi" : S.durata / 60 + " minuti") + ", " + nomeMusica(),
      blocco("La chiusura", `<div class="riga" style="margin:0">${CHIUSURE.map(c => `<button class="chip ${S.chiusura === c.k ? "si" : ""}" data-chi="${c.k}" title="${c.d}">${c.nome}</button>`).join("")}</div>
        <div ${S.chiusura === "commenta" ? "" : "hidden"} style="margin-top:12px"><p class="spieg" style="margin:0 0 6px">La parola da commentare</p><input type="text" id="parola" value="${esc(S.parola)}" maxlength="20" placeholder="INFO" style="max-width:220px"><p class="spieg" style="margin:12px 0 6px">Cosa riceve chi commenta (si legge: per ricevere…)</p><input type="text" id="ricevi" value="${esc(S.ricevi)}" maxlength="40" placeholder="la guida gratuita" style="max-width:320px"></div>`)
      + blocco("La durata massima", `<p class="spieg">Se il video è più lungo, lo studio lo taglia tenendo ritmo e significato.</p><div class="riga" style="margin:0">${DURATE.map(d => `<button class="chip ${S.durata === d ? "si" : ""}" data-dur="${d}">${d < 120 ? d + " secondi" : d / 60 + " minuti"}</button>`).join("")}</div>`)
@@ -478,12 +471,12 @@ function disegna() {
          <button class="chip ${S.musica === "nessuna" ? "si" : ""}" data-mus="nessuna">Nessuna, la metto io su Instagram</button></div></div>
        ${musicheLibere()}
        <div class="riga nome"><span class="cosa">Velocità</span><div>${VELOCITA.map(v => `<button class="chip ${S.velocita === v.v ? "si" : ""}" data-vel="${v.v}">${v.nome}</button>`).join("")}</div></div>`)),
-   passo(6, "Un testo fisso per tutto il reel", S.testo_fisso || "Nessuno",
+   passo(5, "Un testo fisso per tutto il reel", S.testo_fisso || "Nessuno",
      blocco("La scritta fissa", `<p class="spieg">Una scritta che resta in alto dall'inizio alla fine: il nome della tua rubrica o il tema del video.</p>
        <input type="text" id="fisso-t" value="${esc(S.testo_fisso)}" maxlength="40" placeholder="Per esempio 3 errori che fai nei reel">`)
      + blocco("I colori", colori("Testo", "fisso.testo", S.fisso.testo, [[null,"Bianco"],["#111111","Nero"],[S.accento,"Il tuo colore"],["#FFD84D","Giallo"]])
        + colori("Sfondino", "fisso.sfondo", S.fisso.sfondo, [[null,"Scuro"],[S.accento,"Il tuo colore"],["#F4EDE0","Chiaro"],["#FFFFFF","Bianco"],["nessuno","Nessuno"]]))),
-   passo(7, "Le tue note per il montaggio", S.note ? "Scritte" : "Facoltative",
+   passo(6, "Le tue note per il montaggio", S.note ? "Scritte" : "Facoltative",
      blocco("Scrivi qui", `<p class="spieg">Scrivi con parole tue quello che vuoi in più: una scritta in grande, una frase da togliere, una foto da mostrare. Le note valgono più delle scelte sopra.</p>
        <textarea id="note" placeholder="Per esempio: quando dico tre errori fai la lista con i tre errori">${esc(S.note)}</textarea>`)),
   ].join("");
@@ -493,7 +486,7 @@ function disegna() {
 
 function riassunto() {
   const st = stileDi(S.stile);
-  $("#riass").textContent = [st ? st.nome.replace(/^Stile /, "") : null, "Titoli " + nomeFont(S.titoli.font, "del modello"),
+  $("#riass").textContent = [st ? st.nome.replace(/^Stile /, "") : null, "Titoli " + nomeFont(S.titoli.font, "del brand"),
     "Sottotitoli " + sottDi().nome, CHIUSURE.find(c => c.k === S.chiusura).nome + (S.chiusura === "commenta" ? " " + S.parola : ""), "max " + S.durata + "s"].filter(Boolean).join(" · ");
 }
 const TONI_MUSICA = [["calma","Calme","storie e racconti"],["positiva","Positive","consigli e spiegazioni"],["morbida","Morbide","bellezza e benessere"],["carica","Cariche","sport e motivazione"],["energica","Energiche","annunci, ritmo alto"]];
@@ -525,7 +518,7 @@ function metti(chiave, v) { const [a, b] = chiave.split("."); if (b) S[a][b] = v
 document.addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t) return;
   if (t.classList.contains("testa")) { const n = +t.closest(".passo").dataset.n, prima = aperto; aperto = aperto === n ? 0 : n; disegna();
-    const sm = S.stile && stileDi(S.stile); if (sm && sm.telefono && (prima === 3) !== (aperto === 3)) base();   // entra o esce dal passo 3: cambia il video
+    const sm = S.stile && stileDi(S.stile); if (sm && sm.telefono && (prima === PASSO_TITOLI) !== (aperto === PASSO_TITOLI)) base();   // entra o esce dal passo 3: cambia il video
     return; }
   if (t.dataset.set) { metti(t.dataset.set, JSON.parse(t.dataset.v)); disegna(); base(); return; }
   if (t.dataset.replica) { replicaAperta = !replicaAperta; disegna(); return; }
