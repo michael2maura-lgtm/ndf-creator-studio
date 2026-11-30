@@ -78,7 +78,8 @@ import effetti_liste
 import effetti_sfondi
 import effetti_confronto
 import effetti_domanda
-FORMATI = {"confronto": effetti_confronto, "domanda": effetti_domanda}   # i format con un layout tutto loro
+import effetti_lavagna
+FORMATI = {"confronto": effetti_confronto, "domanda": effetti_domanda, "lavagna": effetti_lavagna}   # i format con un layout tutto loro
 import effetti_sopra
 import effetti_chiaro
 import effetti_piu
@@ -181,6 +182,8 @@ def accorcia(e):
     """Un effetto non resta mai fermo a lungo sullo schermo: dura al massimo 4 s, oppure fino all'ultima cosa che
     succede dentro (l'ultima voce, il tocco, il totale) più 0,9 s; mai meno di 1,6 s. Più a lungo sembra una foto."""
     if e.get("tipo") in TEMPI_LUNGHI or not isinstance(e.get("da"), (int, float)) or not isinstance(e.get("a"), (int, float)):
+        return
+    if any(e.get("tipo") in m.TIPI for m in FORMATI.values()):   # i pezzi di un format durano quanto dice il piano
         return
     da, tempi = e["da"], []
 
