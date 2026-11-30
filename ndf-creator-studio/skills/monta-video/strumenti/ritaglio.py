@@ -7,9 +7,10 @@ Legge lavori/<lavoro>/tagliato.mp4 e scrive lavori/<lavoro>/<nome>.webm (1080x19
 fotogrammi del tagliato a partire da --da) e controllo/<nome>.jpg (tre momenti ritagliati su un fondo a scacchi).
 --duro  bordi pieni, senza mezze trasparenze (per mettere la persona su uno sfondo nuovo).
 
-Modello: RobustVideoMatting resnet50 (pubblico, ~107 MB nella casa dello studio, modelli/). Lento: circa un secondo per
-fotogramma, quindi mezzo minuto per ogni secondo di video. Va lanciato in sottofondo, e solo sui pezzi che servono.
-La memoria del modello si riparte a ogni taglio (segmenti.json), così un taglio non si porta dietro il ritaglio di prima.
+Modello: MODNet (licenza Apache 2.0, ~26 MB nella casa dello studio, modelli/), un fotogramma alla volta. Prima c'era
+RobustVideoMatting, che ha la licenza GPL e andava a metà velocità (Michael, 2026-11-30: provato sullo stesso video,
+qualità uguale). Circa mezzo secondo a fotogramma su un Mac M1, quindi un quarto d'ora per ogni minuto di video:
+va lanciato in sottofondo, e solo sui pezzi che servono.
 """
 import os
 import subprocess
@@ -18,22 +19,47 @@ import time
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from comune import FFMPEG, MODELLI, cartella_lavoro, durata, girato, leggi  # noqa: E402
+from comune import FFMPEG, MODELLI, cartella_lavoro, durata, girato  # noqa: E402
 
-MODELLO = os.path.join(MODELLI, "rvm_resnet50_fp32.onnx")
-URL = "https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_resnet50_fp32.onnx"
+MODELLO = os.path.join(MODELLI, "modnet.onnx")
+# versione fissata del file su Hugging Face, con la sua impronta: si usa solo se è proprio quello
+URL = "https://huggingface.co/Xenova/modnet/resolve/fa2fa546052fba4c08921230a26cc69a333fca12/onnx/model.onnx"
+SHA256 = "07c308cf0fc7e6e8b2065a12ed7fc07e1de8febb7dc7839d7b7f15dd66584df9"
 W, H, FPS = 1080, 1920, 30
-RISCALDA = 12      # giri sul primo fotogramma (e dopo ogni taglio) prima di tenere il risultato: il modello si assesta
-RIDUZIONE = 0.3    # quanto il modello rimpicciolisce l'immagine per capire la sagoma (più basso = più veloce, meno fine)
+MW, MH = 512, 896   # la misura che vede il modello: 9:16 circa, multipli di 32
+SEC_FOT = 0.5       # secondi a fotogramma su un Mac M1 (misurato il 2026-11-30): per dire quanto ci vuole
+
+
+def giusto(p):
+    import hashlib
+    try:
+        with open(p, "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest() == SHA256
+    except OSError:
+        return False
 
 
 def prepara_modello():
-    if not os.path.exists(MODELLO) or os.path.getsize(MODELLO) < 50_000_000:
+    if not giusto(MODELLO):
         os.makedirs(MODELLI, exist_ok=True)
-        print("Scarico il modello del ritaglio (circa 107 MB, una volta sola)...", flush=True)
-        subprocess.run(["curl", "-sfL", URL, "-o", MODELLO], check=True)
+        print("Scarico il modello del ritaglio (circa 26 MB, una volta sola)...", flush=True)
+        subprocess.run(["curl", "-sfL", URL, "-o", MODELLO + ".parziale"], check=True)
+        if not giusto(MODELLO + ".parziale"):
+            os.remove(MODELLO + ".parziale")
+            sys.exit("Il modello del ritaglio scaricato non è quello giusto: riprova più tardi.")
+        os.replace(MODELLO + ".parziale", MODELLO)
     import onnxruntime as ort
     return ort.InferenceSession(MODELLO, providers=["CPUExecutionProvider"])
+
+
+def alfa_di(sess, rgb):
+    """La sagoma della persona (0-1, grande come il fotogramma) in un fotogramma RGB 1080x1920."""
+    import numpy as np
+    from PIL import Image
+    piccola = np.asarray(Image.fromarray(rgb).resize((MW, MH), Image.BILINEAR), np.float32) / 255
+    m = sess.run(None, {"input": ((piccola - 0.5) / 0.5).transpose(2, 0, 1)[None]})[0][0, 0]
+    grande = Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8)).resize((rgb.shape[1], rgb.shape[0]), Image.BILINEAR)
+    return np.asarray(grande, np.float32) / 255
 
 
 def pulisci(a, duro):
@@ -60,23 +86,14 @@ def ritaglia(cart, da, a, nome="ritaglio", duro=False):
     if os.path.exists(uscita) and os.path.getmtime(uscita) > os.path.getmtime(sorgente):
         return uscita
     n_fot = int(round((a - da) * FPS))
-    # i tagli del video, in fotogrammi dall'inizio del pezzo
-    tagli = set()
-    if os.path.exists(os.path.join(cart, "segmenti.json")):
-        tagli = {round(s["inizio"] * FPS) - round(da * FPS) for s in leggi(os.path.join(cart, "segmenti.json"))}
-        tagli = {t for t in tagli if 0 < t < n_fot}
-
     sess = prepara_modello()
-    print(f"Ritaglio {a - da:.1f} secondi ({n_fot} fotogrammi): circa {n_fot * 1.1 / 60:.0f} minuti...", flush=True)
+    print(f"Ritaglio {a - da:.1f} secondi ({n_fot} fotogrammi): circa {max(1, round(n_fot * SEC_FOT / 60))} minuti...", flush=True)
     leggi_v = subprocess.Popen([FFMPEG, "-v", "error", "-ss", f"{da:.3f}", "-i", sorgente, "-t", f"{a - da:.3f}",
                                 "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS}",
                                 "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     scrivi_v = subprocess.Popen([FFMPEG, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}",
                                  "-r", str(FPS), "-i", "-", "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-crf", "28",
                                  "-b:v", "0", "-auto-alt-ref", "0", "-row-mt", "1", uscita], stdin=subprocess.PIPE)
-    zero = np.zeros((1, 1, 1, 1), np.float32)
-    rid = np.array([RIDUZIONE], np.float32)
-    stato = [zero] * 4
     campioni, inizio = {}, time.time()
     quando = {int(n_fot * x) for x in (0.15, 0.5, 0.85)}
     for i in range(n_fot):
@@ -84,15 +101,7 @@ def ritaglia(cart, da, a, nome="ritaglio", duro=False):
         if len(buf) < W * H * 3:
             break
         rgb = np.frombuffer(buf, np.uint8).reshape(H, W, 3)
-        src = (rgb.astype(np.float32) / 255).transpose(2, 0, 1)[None]
-        giri = RISCALDA if i == 0 or i in tagli else 1
-        if i in tagli:
-            stato = [zero] * 4
-        for _ in range(giri):
-            _, pha, *nuovo = sess.run(None, {"src": src, "r1i": stato[0], "r2i": stato[1], "r3i": stato[2],
-                                             "r4i": stato[3], "downsample_ratio": rid})
-            stato = nuovo
-        alfa = pulisci(pha[0, 0], duro)
+        alfa = pulisci(alfa_di(sess, rgb), duro)
         rgba = np.dstack([rgb, (alfa * 255).astype(np.uint8)])
         scrivi_v.stdin.write(rgba.tobytes())
         if i in quando:
@@ -124,26 +133,16 @@ def ritaglia(cart, da, a, nome="ritaglio", duro=False):
 
 
 def fotogramma(cart, t, duro=True):
-    """Un solo fotogramma ritagliato al secondo t (per l'adesivo): immagine RGBA di PIL. Il modello si scalda sui
-    fotogrammi del mezzo secondo prima, così la sagoma è stabile come nel video."""
+    """Un solo fotogramma ritagliato al secondo t (per l'adesivo): immagine RGBA di PIL."""
     import numpy as np
     from PIL import Image
     sess = prepara_modello()
-    da = max(0.0, t - 0.4)
-    n = max(1, int(round((t - da) * FPS)) + 1)
-    r = subprocess.run([FFMPEG, "-v", "error", "-ss", f"{da:.3f}", "-i", girato(cart), "-frames:v", str(n),
+    r = subprocess.run([FFMPEG, "-v", "error", "-ss", f"{max(0.0, t):.3f}", "-i", girato(cart), "-frames:v", "1",
                         "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}", "-f", "rawvideo",
                         "-pix_fmt", "rgb24", "-"], capture_output=True)
-    quadri = np.frombuffer(r.stdout, np.uint8).reshape(-1, H, W, 3)
-    zero = np.zeros((1, 1, 1, 1), np.float32)
-    stato, pha = [zero] * 4, None
-    for i, rgb in enumerate(quadri):
-        src = (rgb.astype(np.float32) / 255).transpose(2, 0, 1)[None]
-        for _ in range(RISCALDA if i == 0 else 1):
-            _, pha, *stato = sess.run(None, {"src": src, "r1i": stato[0], "r2i": stato[1], "r3i": stato[2],
-                                             "r4i": stato[3], "downsample_ratio": np.array([RIDUZIONE], np.float32)})
-    alfa = pulisci(pha[0, 0], duro)
-    return Image.fromarray(np.dstack([quadri[-1], (alfa * 255).astype(np.uint8)]), "RGBA")
+    rgb = np.frombuffer(r.stdout, np.uint8).reshape(-1, H, W, 3)[-1]
+    alfa = pulisci(alfa_di(sess, rgb), duro)
+    return Image.fromarray(np.dstack([rgb, (alfa * 255).astype(np.uint8)]), "RGBA")
 
 
 def main():

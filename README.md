@@ -91,3 +91,4 @@ Poi apri Claude Code e scrivi **/monta-video installa NDF Creator Studio**.
 ---
 NDF Creator Studio · Michael Maura, Networker del Futuro. Font inclusi con licenza SIL Open Font License.
 Suoni e clip gratuiti scaricati da Mixkit, Pixabay e Pexels secondo le loro licenze.
+Modello per scontornare la persona: MODNet (Zhanghan Ke e altri, licenza Apache 2.0), scaricato al primo uso.

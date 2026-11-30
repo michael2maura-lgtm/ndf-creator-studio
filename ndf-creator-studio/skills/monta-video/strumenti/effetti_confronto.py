@@ -93,7 +93,7 @@ def prepara(r, cart, piano, stile, faccia, D):
         if v and tt:
             vittorie.append((max(tt) + 0.35, v))
     r.cf_vittorie = sorted(vittorie)
-    sec = (D * 30 * 1.1) / 60
+    sec = (D * 30 * rit.SEC_FOT) / 60
     print(f"CONFRONTO: scontorno tutto il video ({D:.0f} s): circa {max(1, round(sec))} minuti su un Mac M1 "
           f"(dillo al cliente prima, se non l'hai già fatto)", flush=True)
     p = rit.ritaglia(os.path.dirname(r.reel), 0, D, "confronto-persona")

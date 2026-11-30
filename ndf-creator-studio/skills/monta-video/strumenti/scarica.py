@@ -5,10 +5,10 @@ Uso:  PY strumenti/scarica.py            scarica quello che manca (lancialo in s
       PY strumenti/scarica.py --stato    una riga per pezzo (FATTO, IN CORSO, NON RIUSCITO, DA FARE) e il totale
       PY strumenti/scarica.py --quanto   quanto c'è ancora da scaricare, in GB (da dire al cliente PRIMA)
 
-I pezzi (circa 2,3 GB in tutto, una volta sola):
+I pezzi (circa 2,2 GB in tutto, una volta sola):
   voce      il modello che trascrive le parole (circa 1,6 GB)
   resa      HyperFrames e il suo browser, che disegnano il video (circa 0,5 GB)
-  ritaglio  il ritaglio pulito della persona, per le scritte dietro la testa (circa 0,1 GB)
+  ritaglio  il ritaglio pulito della persona, per le scritte dietro la testa e il Confronto (circa 0,03 GB)
   faccia    i modelli della faccia e delle mani (pochi MB)
   pulitore  il pulitore della voce DeepFilterNet (circa 30 MB)
 Girano uno accanto all'altro. Un pezzo già fatto si salta in un attimo; uno non riuscito si riprova la volta dopo
@@ -32,14 +32,14 @@ from cartelle import CASA, MODELLI, PY  # noqa: E402
 PEZZI = ("voce", "resa", "ritaglio", "faccia", "pulitore")
 CHE_COSA = {"voce": "modello della voce", "resa": "HyperFrames e il suo browser", "ritaglio": "ritaglio pulito",
             "faccia": "modelli di faccia e mani", "pulitore": "pulitore della voce"}
-GB = {"voce": 1.6, "resa": 0.5, "ritaglio": 0.11, "faccia": 0.01, "pulitore": 0.03}
+GB = {"voce": 1.6, "resa": 0.5, "ritaglio": 0.03, "faccia": 0.01, "pulitore": 0.03}
 STATO = os.path.join(CASA, "scarica.json")
 LOG = os.path.join(CASA, "scarica.log")
 MODELLO_VOCE = "large-v3-turbo"
 HYPERFRAMES = "hyperframes@0.8.34"
 FACCIA = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite"
 MANI = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
-RVM = "https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_resnet50_fp32.onnx"
+RITAGLIO = "https://huggingface.co/Xenova/modnet/resolve/fa2fa546052fba4c08921230a26cc69a333fca12/onnx/model.onnx"   # MODNet, Apache 2.0 (2026-11-30)
 CHIAVE = threading.Lock()
 
 
@@ -75,7 +75,7 @@ def c_e(pezzo):
     if pezzo == "voce":
         return any(MODELLO_VOCE in d for d in (os.listdir(MODELLI) if os.path.isdir(MODELLI) else []))
     if pezzo == "ritaglio":
-        return os.path.exists(os.path.join(MODELLI, "rvm_resnet50_fp32.onnx"))
+        return ritaglio_giusto()
     if pezzo == "faccia":
         return os.path.exists(os.path.join(MODELLI, "face_detector.tflite"))
     if pezzo == "pulitore":
@@ -151,8 +151,28 @@ def resa():
     return ok
 
 
+def ritaglio_giusto():
+    """Il modello del ritaglio c'è ed è proprio quello (stessa impronta di strumenti/ritaglio.py)."""
+    import hashlib
+    try:
+        with open(os.path.join(MODELLI, "modnet.onnx"), "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest() == "07c308cf0fc7e6e8b2065a12ed7fc07e1de8febb7dc7839d7b7f15dd66584df9"
+    except OSError:
+        return False
+
+
 def ritaglio():
-    return file(RVM, os.path.join(MODELLI, "rvm_resnet50_fp32.onnx"), 100_000_000)
+    dest = os.path.join(MODELLI, "modnet.onnx")
+    ok = file(RITAGLIO, dest, 20_000_000) and ritaglio_giusto()
+    if not ok and os.path.exists(dest):   # scaricato ma non è quello giusto: si toglie, così si riprova
+        os.remove(dest)
+    vecchio = os.path.join(MODELLI, "rvm_resnet50_fp32.onnx")   # il modello di prima (GPL, 107 MB): non serve più
+    if ok and os.path.exists(vecchio):
+        try:
+            os.remove(vecchio)
+        except OSError:
+            pass
+    return ok
 
 
 def faccia():
