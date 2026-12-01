@@ -3,16 +3,22 @@ e salva. Le scelte finiscono in DATI/scelte.json e costruisci.py le usa da sole 
 
     PY scegli.py              apre la pagina nel browser
     PY scegli.py --non-aprire non apre il browser (scrive solo l'indirizzo)
-    PY scegli.py --resta      non si spegne quando si chiude la pagina
+    PY scegli.py --resta      non si spegne quando si chiude la pagina e resta legata a chi la lancia (prove)
+
+La pagina vive in un programma staccato da Claude (--server, lanciato da --ponte): se il cliente chiude la chat o
+l'app, la pagina resta attaccata. Questo processo scrive l'indirizzo e poi ripete le righe del server (dal file
+CASA/pagina.log) finché il server è acceso. Se il server di questa versione è già acceso si riusa; quello di una
+versione vecchia si spegne, così la pagina nuova prende il suo indirizzo.
 
 Righe che scrive:  PAGINA PRONTA <indirizzo>  /  SCELTE SALVATE <riassunto>  /  PAGINA CHIUSA
 Il brand (colore, logo, nome, parole) non è qui: si fa in chat con brand.py.
 Risponde solo da questo computer (127.0.0.1) e manda solo i file della pagina, dei suoni e delle anteprime.
-Si spegne da sola circa 40 secondi dopo che la pagina è stata chiusa.
+Si spegne da sola 2 ore dopo che la pagina è stata chiusa (o mai aperta).
 """
 import datetime
 import json
 import os
+import subprocess
 import sys
 import threading
 import time
@@ -21,7 +27,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from comune import DATI, SCELTE, STUDIO, leggi, scrivi  # noqa: E402
+from comune import CASA, DATI, SCELTE, STUDIO, leggi, scrivi  # noqa: E402
 import libreria_suoni  # noqa: E402
 import anteprime  # noqa: E402
 
@@ -370,7 +376,7 @@ def togli_video():
 
 
 class Pagina(BaseHTTPRequestHandler):
-    dati, file, ultimo_ping = None, {}, None
+    dati, file, ultimo_ping, server = None, {}, None, None
 
     def log_message(self, *a):
         pass
@@ -390,6 +396,8 @@ class Pagina(BaseHTTPRequestHandler):
         if not self._nostro():
             return self._manda(403, b"{}")
         percorso = self.path.split("?")[0]
+        if percorso == "/chi":   # quale studio risponde: lo chiede main() prima di lanciarne un altro
+            return self._manda(200, json.dumps({"studio": STUDIO}).encode())
         if percorso in ("/", "/effetti"):
             with open({"/": PAGINA, "/effetti": PAGINA_EFFETTI}[percorso], "rb") as f:
                 return self._manda(200, f.read(), "text/html; charset=utf-8")
@@ -418,6 +426,11 @@ class Pagina(BaseHTTPRequestHandler):
         if self.path == "/ping":
             Pagina.ultimo_ping = time.time()
             return self._manda(200, b"{}")
+        if self.path == "/spegni":   # una versione nuova prende il posto di questa
+            self._manda(200, b"{}")
+            print("PAGINA CHIUSA", flush=True)
+            threading.Thread(target=Pagina.server.shutdown, daemon=True).start()
+            return
         if self.path == "/salva-effetti":   # solo gli effetti accesi; le altre scelte restano come sono
             accesi = [k for k in (corpo.get("effetti") or []) if k in effetti.CATALOGO]
             sc = leggi(SCELTE) if os.path.exists(SCELTE) else {}
@@ -466,19 +479,119 @@ class Pagina(BaseHTTPRequestHandler):
         self._manda(404, b"{}")
 
 
+LOG = os.path.join(CASA, "pagina.log")
+PORTE = (4848, 4849, 4850)
+WIN = os.name == "nt"
+
+
+def _chiedi(url, metodo="GET", attesa=2):
+    import urllib.request
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, data=b"{}" if metodo == "POST" else None,
+                                                           method=metodo), timeout=attesa) as r:
+            return json.loads(r.read() or b"{}")
+    except Exception:
+        return None
+
+
+def _gia_acceso():
+    """L'indirizzo del server di questa versione se è già acceso; spegne quelli delle versioni vecchie."""
+    for porta in PORTE:
+        url = f"http://127.0.0.1:{porta}/"
+        chi = _chiedi(url + "chi")
+        if chi is None:
+            continue
+        if os.path.normcase(os.path.abspath(chi.get("studio", ""))) == os.path.normcase(os.path.abspath(STUDIO)):
+            return url
+        _chiedi(url + "spegni", "POST")
+        time.sleep(0.5)
+    return None
+
+
+def _staccato(argomenti):
+    """Lancia questo file con altri argomenti, staccato da chi lo ha lanciato (Claude, il terminale)."""
+    cmd = [sys.executable, *(["-X", "utf8"] if WIN else []), os.path.abspath(__file__), *argomenti]
+    extra = {}
+    if WIN:
+        extra["creationflags"] = 0x00000008 | 0x00000200 | 0x08000000   # DETACHED, NEW_PROCESS_GROUP, NO_WINDOW
+    else:
+        extra["start_new_session"] = True
+    os.makedirs(CASA, exist_ok=True)
+    with open(LOG, "a", encoding="utf-8") as log:
+        try:
+            return subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=log, stderr=log, cwd=STUDIO,
+                                    close_fds=True, **extra)
+        except OSError:
+            return None
+
+
+def ponte():
+    """Fa partire il server e si chiude subito: così il server non risulta figlio di Claude e non si spegne con lui."""
+    argomenti = ["--server"] + [a for a in sys.argv[1:] if a not in ("--ponte",)]
+    _staccato(argomenti)
+
+
+def staccata():
+    """Il modo normale: il server sta in un programma a parte, qui si scrivono le sue righe."""
+    url = _gia_acceso()
+    inizio = os.path.getsize(LOG) if os.path.exists(LOG) else 0
+    if not url:
+        _staccato(["--ponte"] + [a for a in sys.argv[1:]])
+        fino = time.time() + 120
+        while time.time() < fino and not url:
+            time.sleep(0.3)
+            for porta in PORTE:
+                chi = _chiedi(f"http://127.0.0.1:{porta}/chi", attesa=1)
+                if chi and os.path.normcase(os.path.abspath(chi.get("studio", ""))) == os.path.normcase(os.path.abspath(STUDIO)):
+                    url = f"http://127.0.0.1:{porta}/"
+                    break
+        if not url:   # non è partito staccato: si fa come prima, legato a chi lo lancia
+            print("PAGINA: non riesco a staccarla da Claude, la apro qui", flush=True)
+            return server()
+    print(f"PAGINA PRONTA {url}", flush=True)
+    if "--non-aprire" not in sys.argv:
+        webbrowser.open(url)
+    letto, mancate = inizio, 0
+    while mancate < 3:   # ripete SCELTE SALVATE e le altre righe finché il server risponde
+        time.sleep(2)
+        try:
+            with open(LOG, encoding="utf-8", errors="replace") as f:
+                f.seek(letto)
+                nuovo = f.read()
+                letto = f.tell()
+        except OSError:
+            nuovo = ""
+        for riga in nuovo.splitlines():
+            if riga.startswith(("SCELTE SALVATE", "EFFETTI SALVATI", "PAGINA CHIUSA")):
+                print(riga, flush=True)
+        if "PAGINA CHIUSA" in nuovo:
+            return
+        mancate = 0 if _chiedi(url + "chi") is not None else mancate + 1
+
+
 def main():
+    if "--ponte" in sys.argv:
+        return ponte()
+    if "--server" in sys.argv or "--resta" in sys.argv:
+        return server()
+    return staccata()
+
+
+def server():
     Pagina.dati, Pagina.file = raccogli()
     server = None
-    for porta in (4848, 4849, 4850, 0):
+    for porta in (*PORTE, 0):
         try:
             server = ThreadingHTTPServer(("127.0.0.1", porta), Pagina)
             break
         except OSError:
             continue
     url = f"http://127.0.0.1:{server.server_address[1]}/"
+    Pagina.server = server
     print(f"PAGINA PRONTA {url}", flush=True)
-    if "--non-aprire" not in sys.argv:
+    if "--non-aprire" not in sys.argv and "--server" not in sys.argv:
         webbrowser.open(url)
+    Pagina.ultimo_ping = Pagina.ultimo_ping or time.time()   # staccata: si spegne anche se la pagina non si apre mai
 
     def guardiano():  # si spegne quando la pagina è chiusa da 2 ore (un ricaricamento o una scheda dietro non contano)
         while True:

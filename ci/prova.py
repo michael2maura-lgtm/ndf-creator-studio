@@ -445,6 +445,39 @@ def pagina_stili():
             controlla(f"il video dell'anteprima {st['chiave']} arriva", byte > 100000, f"{byte // 1000} KB")
     finally:
         p.kill()
+    pagina_staccata()
+
+
+def pagina_staccata():
+    """Come la lancia Claude (senza --resta): la pagina deve restare accesa anche quando Claude chiude il processo."""
+    import urllib.request
+    scrivi_riga(f"\n##### pagina staccata da Claude  [dopo {time.time() - T0:.0f} s]")
+    p = subprocess.Popen([PY, *(["-X", "utf8"] if WIN else []), os.path.join(STR, "scegli.py"), "--non-aprire"],
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                         errors="replace", env=AMBIENTE)
+    url, fino = "", time.time() + 180
+    while time.time() < fino and not url:
+        riga = p.stdout.readline()
+        if not riga and p.poll() is not None:
+            break
+        if "PAGINA PRONTA" in riga:
+            url = riga.split("PAGINA PRONTA", 1)[1].strip()
+    controlla("la pagina staccata parte", bool(url), url)
+    p.kill()
+    p.wait()
+    if not url:
+        return
+    time.sleep(3)
+    try:
+        with urllib.request.urlopen(url + "chi", timeout=10) as r:
+            viva = bool(json.load(r).get("studio"))
+    except Exception:
+        viva = False
+    controlla("la pagina resta accesa dopo che Claude chiude", viva)
+    try:
+        urllib.request.urlopen(urllib.request.Request(url + "spegni", data=b"{}", method="POST"), timeout=10).read()
+    except Exception:
+        pass
 
 
 def consegna():
