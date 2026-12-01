@@ -415,6 +415,17 @@ class Pagina(BaseHTTPRequestHandler):
         self._manda(404, b"{}")
 
     def do_POST(self):
+        try:
+            return self._post()
+        except Exception as e:   # mai una risposta vuota: la pagina direbbe "si è staccata" e il cliente non sa perché
+            print(f"PAGINA ERRORE {self.path}: {type(e).__name__}: {e}", flush=True)
+            try:
+                self._manda(500, json.dumps({"errore": "Non sono riuscito a salvare. Scrivi in chat: ripara lo studio"},
+                                            ensure_ascii=False).encode())
+            except Exception:
+                pass
+
+    def _post(self):
         if not self._nostro():
             return self._manda(403, b"{}")
         if self.path == "/video":   # il video caricato nella pagina: "montami il video" monta questo, senza riallegarlo
@@ -562,7 +573,7 @@ def staccata():
         except OSError:
             nuovo = ""
         for riga in nuovo.splitlines():
-            if riga.startswith(("SCELTE SALVATE", "EFFETTI SALVATI", "PAGINA CHIUSA")):
+            if riga.startswith(("SCELTE SALVATE", "EFFETTI SALVATI", "PAGINA CHIUSA", "PAGINA ERRORE")):
                 print(riga, flush=True)
         if "PAGINA CHIUSA" in nuovo:
             return

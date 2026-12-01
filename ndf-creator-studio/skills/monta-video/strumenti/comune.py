@@ -243,6 +243,9 @@ def leggi(percorso):
 
 
 def scrivi(percorso, dati):
+    cartella = os.path.dirname(percorso)
+    if cartella:   # la cartella dei dati può non esserci ancora (cliente nuovo o casa appena spostata)
+        os.makedirs(cartella, exist_ok=True)
     with open(percorso, "w", encoding="utf-8") as f:
         json.dump(dati, f, ensure_ascii=False, indent=1)
 

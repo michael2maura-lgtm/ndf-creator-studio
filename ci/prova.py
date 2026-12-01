@@ -443,6 +443,14 @@ def pagina_stili():
             with urllib.request.urlopen(url + "file/anteprima-" + st["chiave"], timeout=300) as r:
                 byte = len(r.read())
             controlla(f"il video dell'anteprima {st['chiave']} arriva", byte > 100000, f"{byte // 1000} KB")
+        corpo = json.dumps({"stile": pronti[0]["chiave"] if pronti else None}).encode()
+        try:   # il Salva della pagina (nella 0.3.0 rispondeva vuoto se la cartella dei dati non c'era ancora)
+            with urllib.request.urlopen(urllib.request.Request(url + "salva", data=corpo, method="POST",
+                                                               headers={"Content-Type": "application/json"}), timeout=60) as r:
+                salvato = r.status == 200
+        except Exception:
+            salvato = False
+        controlla("il Salva della pagina funziona", salvato)
     finally:
         p.kill()
     pagina_staccata()
