@@ -1,5 +1,5 @@
-"""Grafiche del modello "Chiaro" (16/11/2026): il livello di mezzo tra Pulito (solo sottotitoli) ed Energia (una trovata
-ogni 3 secondi). Idee generiche (titolo sul gancio, parole chiave in grande, schede sui concetti chiave), grafica nostra.
+"""Grafiche "evidenza" e "scheda" (16/11/2026): parola chiave elegante e scheda numerata sotto il mento. Le usava un
+modello che non c'è più; restano per gli stili dei clienti che le hanno nel loro stile.json. Idee generiche (titolo sul gancio, parole chiave in grande, schede sui concetti chiave), grafica nostra.
 
 Nel piano (tempi del video TAGLIATO):
  {"tipo": "evidenza", "da", "a", "sopra": "un post", "testo": "noioso", "grande": true}

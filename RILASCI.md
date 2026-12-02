@@ -16,8 +16,9 @@ Lo stop finisce quando Michael lo decide.
      ffmpeg propri, pezzi grandi, primo avvio con le due cartelle;
    - il controllo silenzioso della chat dopo (deve essere veloce e non scaricare niente);
    - la riparazione: toglie apposta una musica, l'icona e il modello della faccia, e il controllo li rimette;
-   - un reel Pulito e un reel Chiaro con la scritta dietro la testa, sul video di prova dello studio;
-   - lo stesso reel Chiaro con il disco quasi pieno (il modo "poco spazio");
+   - un reel Pulito e un reel Talking head con effetti (la scritta dietro la testa, post-it, citazione), sul video
+     di prova dello studio;
+   - lo stesso reel con effetti con il disco quasi pieno (il modo "poco spazio");
    - copertina, consegna in "2 - Video finiti" (con la versione di prima in "Versioni vecchie"), controllo del
      video finito, controllo degli aggiornamenti;
    - aggiornamento: la versione dei clienti (main) installata nelle cartelle vere di un cliente, poi la versione

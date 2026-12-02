@@ -137,16 +137,16 @@ def effetti_dimenticati(piano, stile):
         return
     nomi = ", ".join(f'{effetti.CATALOGO[k]["nome"]} ("{k}")' for k in scelti)
     sys.exit(f"EFFETTI DIMENTICATI: il cliente ha acceso nella pagina {len(scelti)} effetti ({nomi}) e il piano non ne usa "
-             "nessuno. Valgono anche con Talking head e Luce: mettine quanti ne chiede \"grafica\" (poca: uno ogni 15 s; la giusta: 8-10 s; tanta: 4-5 s), sulle frasi in cui c'entrano, "
+             "nessuno. Valgono anche con Talking head: mettine quanti ne chiede \"grafica\" (poca: uno ogni 15 s; la giusta: 8-10 s; tanta: 4-5 s), sulle frasi in cui c'entrano, "
              "formato in cima al loro file) e rilancia. Se davvero nessuno c'entra, scrivi nel piano "
              '"effetti_saltati": "il perché" e di\' all\'utente in una riga quali hai saltato e perché.')
 
 
 def stile_del_piano(cart, piano):
     """Lo stile con cui si monta: quello scelto dal cliente nella pagina (scelte.json "stile"), se no Pulito.
-    Prima, senza "stile" nel piano, si montava con il vecchio Stile NDF (schermate scure con la luce di traverso, niente
-    effetti): è successo a una cliente che aveva scelto Pulito e 5 effetti (Michael, 23/11). Un altro stile solo se il
-    cliente l'ha chiesto in chat: nel piano "stile_chiesto": true."""
+    Senza "stile" nel piano si monta con quello scelto (Michael, 23/11: una cliente aveva scelto Pulito e 5 effetti e il
+    video usciva in un altro stile). Un altro stile solo se il cliente l'ha chiesto in chat: nel piano "stile_chiesto": true.
+    Uno stile tolto (comune.STILI_TOLTI), nella pagina o nel piano, diventa sempre quello che c'è al suo posto."""
     from comune import DATI, SCELTE
     try:
         scelto = leggi(SCELTE).get("stile")
@@ -157,6 +157,11 @@ def stile_del_piano(cart, piano):
         print(f"STILE: {scelto} non c'è più, monto in {STILI_TOLTI[scelto]} (dillo al cliente in una riga)", flush=True)
         scelto = STILI_TOLTI[scelto]
     nome = piano.get("stile")
+    if nome in STILI_TOLTI:   # anche se il cliente l'ha chiesto per nome: gli stili tolti non si usano più
+        print(f"STILE: {nome} non c'è più, monto in {STILI_TOLTI[nome]} (dillo al cliente in una riga)", flush=True)
+        nome = piano["stile"] = STILI_TOLTI[nome]
+        with open(os.path.join(cart, "piano.json"), "w", encoding="utf-8") as f:
+            json.dump(piano, f, ensure_ascii=False, indent=1)
     if not nome:
         nome = scelto or "pulito"
         piano["stile"] = nome
@@ -294,7 +299,8 @@ def main():
 
     # scene a tutto schermo (strumenti/scene.py): la scritta può essere grande, c'è tutto lo schermo
     for n, s in enumerate(scene_piano):
-        if s["tipo"] == "racconto":   # le scene animate dello Stile Racconto: le fa grafica.py, qui sotto
+        if s["tipo"] == "racconto":   # le scene dello Stile Racconto: lo stile non c'è più (Michael, 2026-12-02)
+            print(f'NOTA: la scena "racconto" a {s["da"]:.1f} s non c\'è più (era dello Stile Racconto), la salto', flush=True)
             continue
         if s["tipo"] == "clip":
             shutil.copy2(trova(s["clip"] + ".mp4", "clip"), os.path.join(reel, "assets", f"clip-{s['clip']}.mp4"))
@@ -356,25 +362,6 @@ def main():
 
     audio_extra = suoni_reel.prepara(piano, stile, cart_stile, reel, D)
 
-    # scene "racconto" (fondo scuro o carta, titolo riga per riga, barrette, timbri, play, pellicola): le disegna il
-    # motore grafica con i caratteri e i suoni dello Stile Racconto; gli id cambiano da sc/s a rc/rs per non scontrarsi
-    css_racc = ""
-    racc = [s for s in scene_piano if s["tipo"] == "racconto"]
-    if racc:
-        cart_r = cartella_stile("racconto")
-        st_r = leggi(os.path.join(cart_r, "stile.json"))
-        r = grafica.Reel(st_r, cart_r, reel, D)
-        for e in racc:
-            r.scena(e, faccia)
-        rinomina = lambda t: re.sub(r'(["#])sc(\d)', r"\1rc\2", t)  # noqa: E731
-        corpo += [rinomina(x) for x in r.corpo]
-        tl += [rinomina(x) for x in r.tl]
-        audio_extra += [re.sub(r'id="s(\d)', r'id="rs\1', x) for x in r.audio]
-        for f in st_r["font"].values():
-            shutil.copy2(os.path.join(cart_r, f["file"]), os.path.join(reel, "assets", os.path.basename(f["file"])))
-        css_racc = "".join(f"@font-face{{font-family:'{f['famiglia']}';src:url('assets/{os.path.basename(f['file'])}');"
-                           f"font-weight:100 900;font-stretch:62% 125%}}" for f in st_r["font"].values()) + grafica.css_scene(st_r)
-
     testo_fin = piano.get("finale_testo", fin["testo"])
     if testo_fin:   # finale solo se lo stile o il piano lo chiede (es. ads: "CLICCA QUI SOTTO")
         sotto_fin = piano.get("finale_sotto", "qui sotto")
@@ -418,7 +405,6 @@ html,body{{margin:0;background:#000}}
 {'.grande{{text-shadow:0 0 28px ' + c["accento"] + 'cc,0 0 60px ' + c["accento"] + '77,0 4px 14px rgba(0,0,0,.6)}}' if stile.get("bagliore") else ''}
 {split.CSS if split_on else ''}
 {css_sott}
-{css_racc}
 </style>
 <script src="{GSAP}"></script>
 </head><body>

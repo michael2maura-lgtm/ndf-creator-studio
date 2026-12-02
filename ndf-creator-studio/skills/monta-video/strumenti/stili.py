@@ -10,7 +10,7 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from comune import DATI, leggi, scrivi  # noqa: E402
+from comune import DATI, STILI_TOLTI, leggi, scrivi  # noqa: E402
 
 STUDIO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -23,7 +23,7 @@ def tutti():
             continue
         for k in sorted(os.listdir(base)):
             p = os.path.join(base, k, "stile.json")
-            if not os.path.exists(p) or k.startswith("zz-"):
+            if not os.path.exists(p) or k.startswith("zz-") or k in STILI_TOLTI:   # stili tolti, anche le copie vecchie nei dati
                 continue
             st = leggi(p)
             mio = base.startswith(DATI) and not os.path.isdir(os.path.join(STUDIO, "stili", k))
@@ -34,7 +34,10 @@ def tutti():
 
 VECCHI = {"pulito": "pulito", "chiaro": "pulito", "energia": "pulito", "talking head": "pulito", "diviso forte": "diviso-forte",
           "diviso": "diviso-forte", "con immagini": "pulito", "primo piano": "pulito",
-          "davanti alla camera": "pulito"}   # i nomi di prima (Michael, 2026-11-30)
+          "davanti alla camera": "pulito",   # i nomi di prima (Michael, 2026-11-30)
+          "glow": "pulito", "scene": "pulito", "impact": "pulito", "ndf grafica": "pulito", "ndf-grafica": "pulito", "ndf": "pulito",
+          "linee": "pulito", "racconto": "pulito", "luce": "pulito", "testimonianza": "pulito", "diviso chiaro": "diviso-forte",
+          "diviso pulito": "diviso-forte", "diviso-pulito": "diviso-forte", "primo-piano": "pulito"}   # stili tolti (Michael, 2026-12-02)
 
 
 def trova(nome, stili):
@@ -57,7 +60,7 @@ def main():
         ordine = sorted(stili, key=lambda k: (k != sc.get("stile"), stili[k][1], stili[k][0].get("ordine", 50), k))
         for k in ordine:
             st, mio, _ = stili[k]
-            if st.get("nascosto") and k != sc.get("stile"):   # tolti dalla pagina: si usano ancora per nome
+            if st.get("nascosto") and k != sc.get("stile"):   # stili del cliente tolti dalla pagina: si usano ancora per nome
                 continue
             fonte = st.get("fonte") or {}
             da = ", ".join(fonte.get("esempi") or ([fonte["esempio"]] if fonte.get("esempio") else []))

@@ -37,14 +37,14 @@ jobs:
         if: runner.os == 'macOS'
         run: echo "PATH=/usr/bin:/bin:/usr/sbin:/sbin" >> "$GITHUB_ENV"
 
-      - name: Installazione da zero, reel Pulito, reel Chiaro, disco quasi pieno (Windows)
+      - name: Installazione da zero, reel Pulito, reel con effetti, disco quasi pieno (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $py = Get-ChildItem 'C:\hostedtoolcache\windows\Python\3.12*\x64\python.exe' | Select-Object -First 1
           & $py.FullName ci/prova.py
           exit $LASTEXITCODE
-      - name: Installazione da zero, reel Pulito, reel Chiaro, disco quasi pieno (Mac)
+      - name: Installazione da zero, reel Pulito, reel con effetti, disco quasi pieno (Mac)
         if: runner.os == 'macOS'
         run: /usr/bin/python3 ci/prova.py
 

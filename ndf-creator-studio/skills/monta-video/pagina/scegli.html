@@ -203,9 +203,12 @@ const miei = () => D.stili.filter(s => s.mio);
 const modelli = () => D.stili.filter(s => s.modello);
 // "Quanta grafica" (Michael, 2026-11-30): non cambia modello, dice solo quanto spesso lo studio mette gli effetti scelti
 const GRAFICA = [["poca", "Poca", "Il gancio, poi un effetto ogni 15 secondi al massimo"], ["la giusta", "La giusta", "Un effetto ogni 8-10 secondi"], ["tanta", "Tanta", "Qualcosa ogni 4-5 secondi"]];
-const VECCHI = {diviso: "diviso-forte", immagini: "pulito", "primo-piano": "pulito", chiaro: "pulito", energia: "pulito"};
-const NOMI_VECCHI = {diviso: "Diviso", immagini: "Con immagini", "primo-piano": "Primo piano", chiaro: "Chiaro", energia: "Energia"};
-const GRAFICA_VECCHI = {chiaro: "la giusta", energia: "tanta"};   // modelli tolti (Michael, 2026-11-30): chi li aveva salvati passa al format nuovo   // i modelli pronti, rifatti uno alla volta (stile.json "modello": true)
+// stili tolti (Michael, 2026-11-30 e 2026-12-02): chi li aveva salvati passa da solo a uno stile che c'è (come comune.STILI_TOLTI)
+const VECCHI = {diviso: "diviso-forte", "diviso-pulito": "diviso-forte", immagini: "pulito", "primo-piano": "pulito", chiaro: "pulito", energia: "pulito",
+  glow: "pulito", scene: "pulito", "ndf-grafica": "pulito", ndf: "pulito", linee: "pulito", racconto: "pulito", luce: "pulito", testimonianza: "pulito"};
+const NOMI_VECCHI = {diviso: "Diviso", "diviso-pulito": "Diviso chiaro", immagini: "Con immagini", "primo-piano": "Primo piano", chiaro: "Chiaro", energia: "Energia",
+  glow: "Glow", scene: "Scene", "ndf-grafica": "Impact", ndf: "NDF", linee: "Linee", racconto: "Racconto", luce: "Luce", testimonianza: "Testimonianza"};
+const GRAFICA_VECCHI = {chiaro: "la giusta", energia: "tanta"};   // la "grafica" di chi aveva Chiaro o Energia
 const F = k => R.font.find(f => f.chiave === k);
 const sottDi = () => D.sottotitoli.find(v => v.chiave === S.sottotitoli) || D.sottotitoli[0];
 
@@ -291,20 +294,9 @@ let vivoPezzi = null, vivoQuale = -2;
 // Le mosse dei modelli sul video d'esempio (pagina/telefono.mp4): stesse grafiche del motore, disegnate in diretta
 // col font, il colore del brand e le lettere scelte. Se cambi il video d'esempio, cambia anche questi secondi.
 const MOSSE = {
-  energia: {sopra: true, vuoti: [[0.86, 2.15], [4.18, 5.15], [5.24, 12.0], [13.92, 15.0], [15.02, 16.8]], mosse: [
-    {da: 0.86, a: 2.15, tipo: "gigante", testo: "CAMBIATO", sopra: "questa cosa mi ha"},
-    {da: 4.18, a: 5.15, tipo: "targa", testo: "non serve saper montare", colore: 1, emoji: "😎", sopra: "e la cosa bella"},
-    {da: 5.24, a: 7.85, tipo: "pila", voci: [["niente programmi", 5.24], ["niente montatore", 6.88]]},
-    {da: 10.56, a: 11.96, tipo: "targa", testo: "il gioco è fatto", colore: 0, emoji: "✅", sopra: "monta questo video"},
-    {da: 13.5, a: 14.95, tipo: "gigante", testo: "5 MINUTI", sopra: "adesso"},
-  ]},
-  chiaro: {sopra: false, titolo: {fam: "instrument-c", top: 175, petto: 1062, k: 133}, vuoti: [[0.86, 2.6], [15.02, 16.76]], su: [[5.25, 8.9, 1132], [12.05, 14.95, 1070]], mosse: []},   // su: i sottotitoli salgono sopra la scheda
-  "primo-piano": {sopra: false, vuoti: [[0.86, 2.6], [7.92, 9.1], [15.0, 16.8]], mosse: []},   // parole in evidenza e frase finale: niente sottotitoli sotto
-  diviso: {sopra: false, alto: 905, vuoti: [[0, 3.3], [12.05, 16.8]], mosse: []},   // titoli nel pannello = sottotitoli; i sottotitoli in fondo al pannello
-  immagini: {sopra: false, vuoti: [[3.34, 4.95], [5.6, 9.1], [15.0, 16.8]], mosse: []},   // i sottotitoli continuano sopra le clip; via su frasi e spunte
   pulito: {sopra: false, transizioni: [9.1], zoom: [[5.18, 1.08], [9.09, 1], [11.98, 1.1], [12.68, 1], [14.19, 1.1], [14.9, 1]], mosse: []},
 };
-function famTitoli() { const f = S.titoli.font && F(S.titoli.font); return f ? `'${f.nome}'` : S.stile === "energia" ? "'Poppins'" : `'${TIT_BASE.fam}'`; }
+function famTitoli() { const f = S.titoli.font && F(S.titoli.font); return f ? `'${f.nome}'` : `'${TIT_BASE.fam}'`; }
 const rigaSopra = (testo, y) => testo ? `<div style="position:absolute;left:40px;right:40px;top:${y}px;text-align:center;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:46px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.8)">${esc(testo)}</div>` : "";
 let mossaQuale = "";
 function mosseModello(t) {

@@ -2,9 +2,9 @@
 
 Uso:  PY strumenti/stile_da_esempio.py <nome> --base <stile> --esempio <nome dell'esempio>[,<altro esempio>...]
       --base: lo stile pronto più vicino all'esempio, da cui si parte (motore, font, suoni):
-              pulito (solo sottotitoli, zoom e sfumatura), chiaro (titolo sul gancio, parole chiave, schede),
-              energia (tutto sopra la testa, una trovata ogni pochi secondi), scene (clip e foto a tutto schermo
-              tra una frase e l'altra). I modelli sono questi: parti sempre da uno di loro.
+              pulito (Talking head: sottotitoli, zoom, sfumatura e gli effetti), diviso-forte (Schermo diviso:
+              grafica in alto, persona sotto), colonne, confronto, domanda, lavagna. I modelli sono questi:
+              parti sempre da uno di loro.
 
 Scrive DATI/stili/<nome>/: la copia dello stile base (senza anteprima e registro) e uno stile.md con la scheda da
 compilare, una riga per aspetto. Poi: cambia stile.json (colori, font, sottotitoli, transizione...) e stile.md con
@@ -18,7 +18,7 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from comune import DATI, cartella_stile, leggi, scrivi, stile_autonomo  # noqa: E402
+from comune import DATI, STILI_TOLTI, cartella_stile, leggi, scrivi, stile_autonomo  # noqa: E402
 
 SCHEDA = """# {titolo}
 
@@ -48,6 +48,9 @@ def main():
     p.add_argument("--esempio", required=True)
     p.add_argument("--utente", default="utente")
     a = p.parse_args()
+    if a.base in STILI_TOLTI:   # uno stile tolto: si parte da quello che c'è al suo posto
+        print(f"BASE: {a.base} non c'è più, parto da {STILI_TOLTI[a.base]}")
+        a.base = STILI_TOLTI[a.base]
     nome = a.nome.lower().replace(" ", "-")
     dest = os.path.join(DATI, "stili", nome)
     if os.path.exists(dest):

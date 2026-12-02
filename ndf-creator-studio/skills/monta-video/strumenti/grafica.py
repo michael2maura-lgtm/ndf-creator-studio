@@ -4,7 +4,7 @@ la persona dentro una cornice luminosa o un telefono, contatore, messaggio scrit
 passi con spunte, mirino REC in apertura, finale scuro con bottone. Colori, font e suoni vengono dallo stile.
 
 piano.json (lo scrive Claude, tempi in secondi del video TAGLIATO):
-{"stile": "ndf-grafica",
+{"stile": "pulito",
  "correzioni": {...}, "aggiungi": [...],                  come nel motore normale (costruisci.py)
  "parole_chiave": ["domande", "15", "info"],              nei sottotitoli finiscono su una targhetta col colore d'accento
  "musica": true,                     oppure un brano diverso da quello dello stile: "rilassante-natura.mp3" (DATI/musica)
@@ -45,7 +45,7 @@ piano.json (lo scrive Claude, tempi in secondi del video TAGLIATO):
     "scheda": {"etichetta": "Risposta", "titolo": "15 domande pronte", "bottone": "Copia", "da": 14.5}, "tocco": 16.2, "fatto": "Copiato"},
    {"tipo": "bianconero", "da": 28.9, "a": 30.9},
    {"tipo": "popup", "da": 9.8, "a": 12.4, "app": "ChatGPT", "testo": "Quali sono le domande più comuni?", "icona": "chat"},
-   "versione": "semplice" nel piano (solo Impact): sfumatura come passaggio, niente mirino, poche grafiche.                    in bianco e nero, i colori tornano con un lampo
+   "versione": "semplice" nel piano o nello stile (Talking head): sfumatura come passaggio, niente mirino, poche grafiche.                    in bianco e nero, i colori tornano con un lampo
    {"tipo": "targhetta", "da": 2.0, "riga1": "Il metodo NDF", "riga2": "spiegato semplice"},   fissa in alto fino alla fine
    {"tipo": "barrate", "da": 6.8, "barra": 9.2, "a": 11.5, "icone": ["forbici", "pellicola", "timeline"]},  "senza..."
    {"tipo": "orbita", "da": 50.0, "a": 55.8},                     con ritaglio: copertine dei reel già montati
@@ -428,7 +428,7 @@ class Reel:
     def suono(self, nome, da, vol=0.45, dur=None, se_manca=None):
         """Un suono dello stile al secondo `da`, a -16 LUFS come tutti gli altri (i suoni scelti nella pagina sono già
         dentro lo stile: comune.con_le_scelte). Se lo stile non ha `nome`, suona `se_manca` (o niente)."""
-        if nome == "transizione" and self.stile["suoni"].get("sfumatura"):   # Glow: niente whoosh, anche per telefono e orbita
+        if nome == "transizione" and self.stile["suoni"].get("sfumatura"):   # stile con il suono "sfumatura": niente whoosh, anche per telefono e orbita
             nome, vol = "sfumatura", min(vol, 0.12)   # leggero come nell'esempio 02
         if nome in ("transizione", "sfumatura") and getattr(self, "vol_transizione", None) is not None:
             vol = self.vol_transizione   # "transizione_vol" nel piano: 0 = nessun suono, 0.05 = leggerissimo
@@ -630,7 +630,7 @@ class Reel:
     # ---------- effetti con il ritaglio della persona ----------
     def ritaglio(self, da, a):
         """La persona ritagliata dai secondi da-a (strumenti/ritaglio.py), come video trasparente nella pagina
-        (alla stessa altezza del video: nel Diviso è spostato in basso)."""
+        (alla stessa altezza del video: nello schermo diviso è spostato in basso)."""
         import ritaglio as rit
         p = rit.ritaglia(os.path.dirname(self.reel), da, a, f"rit-{da:.2f}-{a:.2f}")
         dest = os.path.join(self.assets, os.path.basename(p))
@@ -2032,11 +2032,7 @@ class Reel:
         """Transizione "sfumatura di luce": una luce calda arancio cresce sull'immagine, diventa bianca piena sul
         cambio (t) e poi si ritira lasciando un velo caldo che svanisce. Sotto il bianco l'immagine si sfoca appena."""
         n = len(self.corpo)
-        oro = self.stile.get("luce") == "oro"   # modello Testimonianza: luce dorata, il pieno è giallo chiaro e non bianco
-        calda = (' style="background:radial-gradient(ellipse 75% 65% at 30% 70%,#FFF27A 0%,#FFD84A 40%,rgba(255,200,60,.4) 72%,'
-                 'rgba(255,200,60,.2) 100%),radial-gradient(ellipse 55% 50% at 80% 25%,#FFFBD8 0%,rgba(255,230,120,0) 70%)"') if oro else ""
-        bianca = ' style="background:#FFF6B8"' if oro else ""
-        self.corpo.append(f'<div class="sfu" id="sf{n}"><i class="sfu-calda" id="sf{n}c"{calda}></i><i class="sfu-bianca" id="sf{n}b"{bianca}></i></div>')
+        self.corpo.append(f'<div class="sfu" id="sf{n}"><i class="sfu-calda" id="sf{n}c"></i><i class="sfu-bianca" id="sf{n}b"></i></div>')
         su, giu = dur * 0.4, dur * 0.6
         self.tl.append(f'tl.set("#sf{n}",{{opacity:1}},{t - su:.3f});'
                        f'tl.fromTo("#sf{n}c",{{opacity:0,scale:0.6}},{{opacity:1,scale:1.15,duration:{su:.3f},ease:"power1.in",immediateRender:false}},{t - su:.3f});'
@@ -2046,7 +2042,7 @@ class Reel:
                        f'tl.fromTo("#bg",{{filter:"blur(0px) brightness(1) saturate(1)"}},{{filter:"blur(6px) brightness(1.55) saturate(1.25)",duration:{su:.3f},ease:"power1.in",immediateRender:false}},{t - su:.3f});'
                        f'tl.fromTo("#bg",{{filter:"blur(3px) brightness(1.3) saturate(1.2)"}},{{filter:"blur(0px) brightness(1) saturate(1)",duration:{giu * 0.8:.3f},immediateRender:false}},{t + 0.04:.3f});'
                        f'tl.set("#sf{n}",{{opacity:0}},{t + giu + 0.05:.3f});')
-        # nel Glow diventa il fruscio brillante (vedi suono): parte appena prima del bianco pieno, come nell'esempio 02
+        # con il suono "sfumatura" diventa il fruscio brillante (vedi suono): parte appena prima del bianco pieno, come nell'esempio 02
         self.suono("transizione", t - 0.1 if self.stile["suoni"].get("sfumatura") else t - su * 0.6, 0.3)
 
     def transizione(self, t):
@@ -2478,8 +2474,8 @@ class Reel:
 
     def p_telefoni(self, m, n, da, a, cy):
         """Tre telefoni in fila con l'anteprima di uno stile ciascuno (quella dello studio, stili/<nome>/anteprima.jpg),
-        che entrano uno alla volta quando li indichi ("così, così o così"). m = {"stili": ["glow", "scene", "pulito"],
-        "tempi": [secondo, ...], "nomi": ["glow", ...] (facoltativo)}."""
+        che entrano uno alla volta quando li indichi ("così, così o così"). m = {"stili": ["pulito", "diviso-forte", "lavagna"],
+        "tempi": [secondo, ...], "nomi": ["Talking head", ...] (facoltativo)}."""
         stili, tempi = m["stili"][:3], m.get("tempi") or [da + 0.3 * j for j in range(3)]
         larg, gap = 280, 36
         x0 = 540 - (len(stili) * larg + (len(stili) - 1) * gap) / 2
@@ -2626,7 +2622,7 @@ ZOOM_OGNI = 5.0   # secondi minimi tra due cambi (Michael, 14/11: "troppi zoom" 
 def zoom_sui_tagli(r, cart, piano, stile, faccia, riq):
     """A ogni taglio lo zoom cambia livello (largo, stretto, largo, più stretto), centrato sulla faccia, così il salto
     tra due pezzi non si nota. Si salta dove c'è una grafica o uno zoom del piano, e alla fine si torna a 1.
-    piano o stile.json: "zoom_tagli": false per spegnerlo; stile.json "zoom_tagli_da": secondi (Glow: niente nei primi 5 s)."""
+    piano o stile.json: "zoom_tagli": false per spegnerlo; stile.json "zoom_tagli_da": secondi (Talking head: niente nei primi 5 s)."""
     if not piano.get("zoom_tagli", stile.get("zoom_tagli", True)) or riq or stile.get("layout") == "diviso":
         return
     p = os.path.join(cart, "segmenti.json")
@@ -2714,7 +2710,7 @@ def colore_degli_effetti(pagina, acc):
 
 
 def costruisci(cart, piano, stile, cart_stile, parole, faccia, D, zone_html=""):
-    if piano.get("versione", stile.get("versione")) == "semplice":   # Impact semplice (ex Luce): sfumatura come passaggio, niente mirino REC
+    if piano.get("versione", stile.get("versione")) == "semplice":   # versione semplice (Talking head): sfumatura come passaggio, niente mirino REC
         stile = dict(stile, transizione="sfumatura", mirino=False, zoom_muto=True)   # zoom senza whoosh (Michael, 2026-11-04)
     if piano.get("colori"):   # colori solo per questo video (es. oro al posto dell'arancio), il resto dallo stile
         stile = dict(stile, colori=dict(stile["colori"], **piano["colori"]))
@@ -2767,10 +2763,10 @@ def costruisci(cart, piano, stile, cart_stile, parole, faccia, D, zone_html=""):
             # avvicinamento lentissimo per tutto il video, attorno alla faccia
             r.tl.append(f'tl.set("#bg",{{transformOrigin:"50% {(faccia["occhi"] / 1920) * 100:.0f}%"}},0);'
                         f'tl.fromTo("#bg",{{scale:1}},{{scale:1.06,duration:{D:.3f},ease:"none",immediateRender:false}},0);')
-    if stile.get("sott_sopra") and not diviso:   # modello Energia: la riga dei sottotitoli sopra la testa
+    if stile.get("sott_sopra") and not diviso:   # stile.json "sott_sopra": la riga dei sottotitoli sopra la testa
         cima = faccia["occhi"] - (faccia["mento"] - faccia["occhi"]) * 0.95
         y_sub = int(max(cima - 260, 290))
-        if stile.get("testo_fisso"):   # il testo fisso sta in alto (235-305 px): le scritte di Energia scendono sotto
+        if stile.get("testo_fisso"):   # il testo fisso sta in alto (235-305 px): le scritte sopra la testa scendono sotto
             y_sub = max(y_sub, 400)
     if stile.get("layout") in FORMATI:   # Confronto, Domanda e risposta: il loro fondo e dove vanno i sottotitoli
         y_sub = FORMATI[stile["layout"]].prepara(r, cart, piano, stile, faccia, D)
@@ -2778,7 +2774,7 @@ def costruisci(cart, piano, stile, cart_stile, parole, faccia, D, zone_html=""):
     ap = piano.get("apertura")
     # effetti accesi: quelli scelti nella pagina, se no quelli dello stile (stile.json "effetti"), se no tutti
     accesi = stile.get("effetti_scelti", stile.get("effetti"))
-    if accesi is not None:   # i pezzi del modello (es. il B-roll di "Con immagini") valgono sempre, non sono effetti da scegliere
+    if accesi is not None:   # i pezzi del modello (stile.json "effetti" che sono in effetti.DEL_MODELLO) valgono sempre, non sono effetti da scegliere
         accesi = list(accesi) + [k for k in stile.get("effetti", []) if k in effetti.DEL_MODELLO]
     commento = False
     if ap and ap.get("box"):
@@ -2822,12 +2818,12 @@ def costruisci(cart, piano, stile, cart_stile, parole, faccia, D, zone_html=""):
             continue
         prima = len(r.corpo)
         con_numeri = tipo == "fondo" and any(x.get("tipo") == "numeri" and x.get("da", 0) < e.get("a", 0) and e.get("da", 0) < x.get("a", 0)
-                                             for x in piano.get("elementi", []))   # il fondo dei passi di Energia va con loro
+                                             for x in piano.get("elementi", []))   # il fondo dei passi numerati va con loro
         if tipo not in ("scena", "pannello") and not con_numeri and accesi is not None and effetti.chiave_di(e) not in accesi:   # le scene sono lo stile, non un effetto
             print(f'NOTA: "{effetti.CATALOGO.get(effetti.chiave_di(e), {}).get("nome", effetti.chiave_di(e))}" non è tra gli effetti accesi, lo salto')
             continue
         if tipo == "scena" and stile.get("modello") and not stile.get("scene"):
-            # i modelli pronti (Pulito, Chiaro, Energia...) non hanno le schermate scure del Racconto: una scena qui
+            # i modelli pronti (Talking head, Schermo diviso...) non hanno le schermate scure a tutto schermo: una scena qui
             # sembra una transizione non chiesta (Michael, 23/11, video di una cliente con Pulito: "PER TE", "GRATUITA")
             print(f'NOTA: la scena "{e.get("testo") or e.get("scena") or ""}" non fa parte di questo modello, la salto')
             continue

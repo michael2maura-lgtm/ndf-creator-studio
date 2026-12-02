@@ -1,7 +1,7 @@
 """Il format Lavagna (Michael, 2026-11-30): la lavagna scura e calda nella metà alta dello schermo, la persona sotto nel
 suo video (niente scontorno). Tutto scritto a mano col gesso mentre la persona parla: le scritte si scrivono da
 sinistra a destra, i tratti (sottolineature, frecce, croci, spunte, gradini) si disegnano. Una lavagna spiega una cosa
-sola (regola di Linee); tra una e l'altra passa il cancellino. Niente sottotitoli: le parole le porta la lavagna.
+sola; tra una e l'altra passa il cancellino. Niente sottotitoli: le parole le porta la lavagna.
 Metodo visto nella Lavagna di Editing AI (lavagna sopra, persona sotto, schemi che cambiano con quello che si dice);
 colori, grafica e codice nostri.
 

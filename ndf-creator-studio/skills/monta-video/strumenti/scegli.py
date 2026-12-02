@@ -27,7 +27,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from comune import CASA, DATI, SCELTE, STUDIO, leggi, scrivi  # noqa: E402
+from comune import CASA, DATI, SCELTE, STILI_TOLTI, STUDIO, leggi, scrivi  # noqa: E402
 import libreria_suoni  # noqa: E402
 import anteprime  # noqa: E402
 
@@ -88,8 +88,8 @@ def raccogli():
             if not os.path.exists(j) or any(s["chiave"] == k for s in stili):
                 continue
             st = leggi(j)
-            if st.get("nascosto"):   # stili vecchi uniti nei modelli pronti: restano salvati e si usano per nome, ma la
-                continue             # pagina mostra solo i modelli e gli stili nuovi del cliente (Michael, 14/11: "ripartiamo da 0")
+            if k in STILI_TOLTI or st.get("nascosto"):   # uno stile tolto (anche una sua copia vecchia rimasta nei dati
+                continue   # del cliente) e gli stili del cliente nascosti (Michael, 14/11: "ripartiamo da 0") non si mostrano
             motore = st.get("motore", "")
             di_serie = {}
             for mom, rel in st.get("suoni", {}).items():
@@ -258,7 +258,7 @@ def extra(corpo):
     """Le scelte in più della pagina (come le usa Claude nel piano): colore del brand, chiusura, durata, effetti in punti
     precisi ("quando dico"), testo fisso e note. Solo valori puliti."""
     out = {}
-    if corpo.get("modello") in ("pulito", "energia", "glow", "scene", "impact", "diviso", "ads", "animato"):
+    if corpo.get("modello") in ("pulito", "ads", "animato"):
         out["modello"] = corpo["modello"]
     if corpo.get("grafica") in ("poca", "la giusta", "tanta"):   # quanto spesso mettere gli effetti scelti (Talking head)
         out["grafica"] = corpo["grafica"]

@@ -5,8 +5,8 @@
      e il primo avvio (le due cartelle e il loro collegamento sulla Scrivania); poi il controllo silenzioso (veloce, niente da scaricare) e la riparazione
      di pezzi tolti apposta (musiche, icona, modello della faccia)
   2. prepara, taglia, trascrive e trova la faccia sul video di prova (la clip del telefono della pagina, già nello studio)
-  3. monta un reel in Pulito e uno in Chiaro con la scritta dietro la testa
-  4. rifà il reel Chiaro come su un computer con il disco quasi pieno (il modo "poco spazio" di rendi.py)
+  3. monta un reel in Pulito e uno in Talking head con gli effetti accesi (la scritta dietro la testa, post-it, citazione)
+  4. rifà il reel con gli effetti come su un computer con il disco quasi pieno (il modo "poco spazio" di rendi.py)
   5. copertina, consegna in "2 - Video finiti", controllo del video finito, controllo degli aggiornamenti
 Ogni passo stampa una riga; alla fine RIUSCITO o FALLITO. Esce con 1 al primo passo che fallisce.
 Solo libreria standard: gira con qualsiasi Python 3.
@@ -330,27 +330,27 @@ def rendi(nome, etichetta, poco_spazio=False):
     return video
 
 
-def reel_chiaro(nome, poco_spazio):
-    """Chiaro con la parola dietro la testa, sullo stesso video tagliato del reel Pulito."""
+def reel_effetti(nome, poco_spazio):
+    """Talking head con gli effetti accesi nella pagina (le parole dietro la testa, post-it, citazione), sullo stesso
+    video tagliato del reel Pulito (Michael, 2026-12-02)."""
     sorg, cart = os.path.join(LAVORI, "prova-pulito"), os.path.join(LAVORI, nome)
     if os.path.exists(cart):
         shutil.rmtree(cart)
     shutil.copytree(sorg, cart, ignore=shutil.ignore_patterns("finale", "reel", "controllo"))
     d = durata(os.path.join(cart, "tagliato.mp4"))
     with open(os.path.join(DATI, "scelte.json"), "w", encoding="utf-8") as f:   # come un cliente che accende l'effetto
-        json.dump({"stile": "chiaro", "effetti": ["scritte"]}, f)
-    piano = {"stile": "chiaro", "stile_chiesto": True, "musica": False, "colori": {"accento": "#E86530"},
+        json.dump({"stile": "pulito", "effetti": ["scritte", "postit", "citazione"]}, f)
+    piano = {"stile": "pulito", "musica": False, "colori": {"accento": "#E86530"},
              "elementi": [
-                 {"tipo": "evidenza", "da": 0.0, "a": 2.3, "sopra": "ogni giorno", "testo": "lo studio", "grande": True},
+                 {"tipo": "postit", "da": 0.0, "a": 2.3, "testo": "Lo studio, ogni giorno"},
                  # parole giganti DIETRO la persona (ritaglio): l'effetto che si bloccava con il disco pieno
                  {"tipo": "scritte", "da": 2.6, "a": 5.8, "frasi": [["IL ROBOT", 2.7], ["PROVA TUTTO", 3.9]]},
-                 {"tipo": "scheda", "da": round(d * 0.4, 2), "a": round(d * 0.4 + 2.5, 2), "icona": "✂️",
-                  "testo": "Prova", "sotto": "il robot dello studio"},
-                 {"tipo": "evidenza", "da": round(d * 0.7, 2), "a": round(d * 0.7 + 1.8, 2), "sopra": "fatto",
-                  "testo": "bene"}]}
+                 {"tipo": "citazione", "da": round(d * 0.4, 2), "a": round(d * 0.4 + 2.5, 2),
+                  "testo": "Prova tutto, ogni volta", "autore": "il robot dello studio"},
+                 {"tipo": "postit", "da": round(d * 0.7, 2), "a": round(d * 0.7 + 1.8, 2), "testo": "Fatto bene"}]}
     with open(os.path.join(cart, "piano.json"), "w", encoding="utf-8") as f:
         json.dump(piano, f, ensure_ascii=False)
-    video = rendi(nome, "Chiaro con disco quasi pieno" if poco_spazio else "Chiaro", poco_spazio)
+    video = rendi(nome, "Talking head con effetti e disco quasi pieno" if poco_spazio else "Talking head con effetti", poco_spazio)
     controlla("scritta dietro la testa fatta (ritaglio della persona)",
               any(x.startswith("rit-") and x.endswith(".webm") for x in os.listdir(cart)))
     return video
@@ -382,12 +382,12 @@ def main():
     controlla("Python dello studio c'è", os.path.exists(PY), PY)
     reel_pulito("prova-pulito")
     if "--solo-reel" not in sys.argv:
-        reel_chiaro("prova-chiaro", poco_spazio=False)
-        reel_chiaro("prova-poco-spazio", poco_spazio=True)
+        reel_effetti("prova-effetti", poco_spazio=False)
+        reel_effetti("prova-poco-spazio", poco_spazio=True)
         strumento("copertina", "prova-pulito", "--titolo", "IL ROBOT *DI PROVA*")
         controlla("copertina fatta", os.path.exists(os.path.join(LAVORI, "prova-pulito", "finale", "prova-pulito-copertina.jpg")))
-        ultimo = sorted(x for x in os.listdir(os.path.join(LAVORI, "prova-chiaro", "finale")) if x.endswith(".mp4"))[-1]
-        strumento("controlla_tagli", "prova-chiaro", os.path.join(LAVORI, "prova-chiaro", "finale", ultimo), "--telefono",
+        ultimo = sorted(x for x in os.listdir(os.path.join(LAVORI, "prova-effetti", "finale")) if x.endswith(".mp4"))[-1]
+        strumento("controlla_tagli", "prova-effetti", os.path.join(LAVORI, "prova-effetti", "finale", ultimo), "--telefono",
                   titolo="controllo del video finito")
         if NUOVO:
             consegna()

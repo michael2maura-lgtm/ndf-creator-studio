@@ -1,4 +1,4 @@
-"""Effetti del modello Testimonianza (18/11/2026), rifatti da noi guardando un reel di esempio (mai copiato niente).
+"""Effetti per le testimonianze dei clienti (18/11/2026), rifatti da noi guardando un reel di esempio (mai copiato niente).
 Motore grafica, tempi del video TAGLIATO. Colori: la carta prende il colore dello stile (accento), il fondo è
 colori["fondo_carta"] (di serie verde petrolio scuro).
 

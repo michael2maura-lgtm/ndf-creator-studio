@@ -3,7 +3,7 @@
 Il format per spiegare un metodo (Michael, 2026-11-30): la lavagna scura e calda nella metà alta, sotto la persona nel
 suo video (niente scontorno, niente attese). Tutto si scrive a mano col gesso mentre la persona parla. Metodo visto
 nella Lavagna di Editing AI, colori e codice nostri. Motore: strumenti/grafica.py con `"layout": "lavagna"`, pezzi in
-`strumenti/effetti_lavagna.py`. Nasce da Linee: **una lavagna spiega una cosa sola**.
+`strumenti/effetti_lavagna.py`. Regola di fondo: **una lavagna spiega una cosa sola**.
 
 ## Quando si usa
 Come si fa, un metodo, passi, errori, causa ed effetto. Se nel video non c'è niente da disegnare (un racconto, uno

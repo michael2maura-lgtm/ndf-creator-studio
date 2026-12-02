@@ -135,7 +135,7 @@ CATALOGO = {
                 "descrizione": "La stanza si scurisce e dietro di te scorrono righe di parole enormi che cambiano sulla frase dopo."},
     "broll": {"nome": "B-roll", "gruppo": "Mostrare qualcosa", "per": "Una cosa che si può far vedere: soldi, ufficio, sveglia. Prima ti chiedo le tue foto e i tuoi video",
               "descrizione": "Per un attimo il video stacca su una clip o una foto vera a tutto schermo, poi torna su di te."},
-    "numeri": {"nome": "Passi numerati", "gruppo": "Elenchi", "per": "Un metodo, primo secondo terzo (modello Energia)",
+    "numeri": {"nome": "Passi numerati", "gruppo": "Elenchi", "per": "Un metodo, primo secondo terzo",
                "descrizione": "Ti stacca su un fondo nuovo e i passi entrano numerati, ognuno con il suo disegno."},
     "frase": {"nome": "Frase a tutto schermo", "gruppo": "Parole forti", "per": "La frase più importante, una domanda, il gancio",
               "descrizione": "Lo schermo stacca sul tuo colore e la frase si compone parola per parola: piccole, grandi e in corsivo."},
@@ -191,20 +191,20 @@ CATALOGO = {
                   "descrizione": "Sul petto arriva un messaggio diretto con il nome, poi sul fumetto compare il cuore."},
     "fondale": {"nome": "Apertura tipografica", "gruppo": "Parole forti", "per": "Le parole del gancio, in apertura",
                 "descrizione": "Dietro di te scende un fondale nei tuoi colori e le parole del gancio compaiono enormi."},
-    "intervista": {"nome": "Apertura con l'intervista", "gruppo": "Testimonianza", "per": "Le prime parole della cliente (modello Testimonianza)",
+    "intervista": {"nome": "Apertura con l'intervista", "gruppo": "Testimonianza", "per": "Le prime parole della cliente",
                    "descrizione": "Due finestre con la videochiamata, una sopra l'altra, e in mezzo il risultato."},
-    "carta": {"nome": "Scheda Prima e Dopo", "gruppo": "Testimonianza", "per": "Com'era prima e com'è adesso (modello Testimonianza)",
+    "carta": {"nome": "Scheda Prima e Dopo", "gruppo": "Testimonianza", "per": "Com'era prima e com'è adesso",
               "descrizione": "Una carta del tuo colore con la foto della persona e le voci che escono quando le dici."},
-    "prove": {"nome": "Prove dietro di te", "gruppo": "Testimonianza", "per": "Il profilo, i messaggi, i risultati (modello Testimonianza)",
+    "prove": {"nome": "Prove dietro di te", "gruppo": "Testimonianza", "per": "Il profilo, i messaggi, i risultati",
               "descrizione": "Lo sfondo diventa lo screenshot della cliente che scorre; tu resti davanti."},
-    "prova": {"nome": "Prova sul telefono", "gruppo": "Testimonianza", "per": "Un video pubblicato, un messaggio (modello Testimonianza)",
+    "prova": {"nome": "Prova sul telefono", "gruppo": "Testimonianza", "per": "Un video pubblicato, un messaggio",
               "descrizione": "Un telefono sale dal basso e mostra la prova."},
-    "miste": {"nome": "Parole miste", "gruppo": "Testimonianza", "per": "Il dubbio, la frase forte (modello Testimonianza)",
+    "miste": {"nome": "Parole miste", "gruppo": "Testimonianza", "per": "Il dubbio, la frase forte",
               "descrizione": "Parole sopra la testa: grassetto, corsivo elegante e dorato, una alla volta."},
 }
 
 
-# Doppioni: restano nel motore (lo Stile NDF Grafica pronto li usa, sono il suo aspetto) ma la pagina non li mostra,
+# Doppioni: restano nel motore (li possono usare gli stili dei clienti) ma la pagina non li mostra,
 # perché c'è la versione uguale al Creator Studio: passi -> checklist, contatore -> contachilometri / numero gigante,
 # targhette -> pillole, chat -> prompt, telefono -> telefono 3D.
 NASCOSTI = {"passi", "contatore", "targhette", "chat", "telefono", "numeri", "intervista", "carta", "prove", "prova", "miste"}
@@ -214,11 +214,10 @@ NASCOSTI |= {"titolo", "gigante", "bianconero", "targhetta", "mappa", "barrate",
              "numeri", "evidenza", "scheda", "spunte", "frase", "intervista", "carta", "prove", "prova", "miste"}
 
 # Pezzi di un modello, non effetti da scegliere: la pagina Effetti non li mostra e il motore li usa sempre quando
-# sono nello stile.json del modello (Michael, 17/11: il B-roll è il modello "Con immagini", non un effetto).
-# Il B-roll torna un effetto da scegliere (Michael, 2026-11-30: "Con immagini" non è più un modello): resta anche qui
-# perché chi aveva salvato "Con immagini" continua ad averlo da solo.
+# sono nello stile.json del modello. Il B-roll è di nuovo un effetto da scegliere (Michael, 2026-11-30); resta anche
+# qui per gli stili dei clienti che lo hanno nel loro stile.json.
 DEL_MODELLO = {"broll", "numeri", "intervista", "carta", "prove", "prova", "miste"}
-DEL_MODELLO |= {"titolo", "gigante", "evidenza", "scheda", "fondo", "forte", "pila", "schermata", "frase", "spunte"}   # Impact, Chiaro, Energia, Primo piano, Con immagini   # numeri: i passi di Energia, sempre con il loro "fondo"
+DEL_MODELLO |= {"titolo", "gigante", "evidenza", "scheda", "fondo", "forte", "pila", "schermata", "frase", "spunte"}   # dei modelli tolti: restano per gli stili dei clienti copiati da loro   # numeri: i passi numerati, sempre con il loro "fondo"
 
 
 def chiave_di(elemento):

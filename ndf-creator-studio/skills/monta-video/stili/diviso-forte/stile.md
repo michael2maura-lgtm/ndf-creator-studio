@@ -24,7 +24,8 @@ pannello resta vuoto). Le parole sulla grafica sono quelle dette, accorciate.
 - Tutti gli altri con `"testa"`: 1-2 righe di titolo in alto (`[{"testo": "MANDA IL VIDEO", "stile": "forte", "da": s},
   {"testo": "E SCRIVI", "stile": "accento", "da": s}]`) e il disegno sotto:
   - `icone` con la x: "niente X, niente Y, niente Z" (icone barrate nel momento in cui le dici)
-  - `schede` con "voci": un elenco detto ("tre cose", "primo... secondo...")
+  - `schede` con "voci": un elenco detto ("tre cose", "primo... secondo..."); mai schede vuote con il play
+    (Michael, 2026-11-01)
   - `scrivi`: quando la persona dice cosa scrivere o mandare (una chat, un messaggio, un comando): la frase si scrive
     nella casella, il tasto d'invio si colora, "ok" per il bollino verde del risultato
   - `confronto`: prima / adesso, due numeri o due situazioni ("prima tre ore, adesso cinque minuti"): niente "testa"
@@ -42,6 +43,6 @@ pannello resta vuoto). Le parole sulla grafica sono quelle dette, accorciate.
 - Non tutte le frasi uguali: alterna titolo e disegni, mai due volte di fila lo stesso disegno.
 
 ## Suoni (Michael, 24/11/2026)
-Ogni momento il suo, dai suoni di Impact: fascia arancione = impatto; righe bianche = nessun suono; telefoni, icone,
+Ogni momento il suo (i suoni sono in stile.json): fascia arancione = impatto; righe bianche = nessun suono; telefoni, icone,
 schede = colpetto; barra rossa = glitch; tastiera mentre si scrive, clic sull'invio, din sul bollino; "5 min" che si
-accende = livello. Mai il fruscio (transizione) sulle grafiche: "non si può sentire". Musica bassa del Diviso.
+accende = livello. Mai il fruscio (transizione) sulle grafiche: "non si può sentire". Musica bassa sotto.

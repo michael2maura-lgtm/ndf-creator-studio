@@ -37,8 +37,7 @@
   "mirino": false,
   "finale": false,
   "fonte": {
-    "esempio": "zz-diviso-ig",
-    "base": "diviso"
+    "esempio": "zz-diviso-ig"
   },
   "layout": "diviso",
   "pannello": {
@@ -76,6 +75,5 @@
   "ordine": 6.5,
   "riquadro": true,
   "forte": true,
-  "stacchi": false,
-  "nascosto": false
+  "stacchi": false
 }

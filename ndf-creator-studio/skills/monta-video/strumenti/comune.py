@@ -87,7 +87,9 @@ def env_node():
 
 
 def cartella_stile(nome):
-    """Prima lo stile dell'utente (DATI/stili), poi quelli pronti che arrivano con il motore (STUDIO/stili)."""
+    """Prima lo stile dell'utente (DATI/stili), poi quelli pronti che arrivano con il motore (STUDIO/stili).
+    Uno stile tolto (STILI_TOLTI, più sotto) diventa quello che c'è al suo posto: lavori e piani vecchi funzionano."""
+    nome = STILI_TOLTI.get(nome, nome)
     for base in (DATI, STUDIO):
         c = os.path.join(base, "stili", nome)
         if os.path.isdir(c):
@@ -103,8 +105,12 @@ SCELTE = os.path.join(DATI, "scelte.json")  # quello che l'utente ha scelto nell
 GRAFICA = {"poca": (12, 15), "la giusta": (8, 10), "tanta": (4, 5)}
 GRAFICA_FRASE = {"poca": "il gancio, poi al massimo un effetto ogni 15 secondi", "la giusta": "un effetto ogni 8-10 secondi",
                  "tanta": "qualcosa ogni 4-5 secondi"}
-# Modelli tolti (Michael, 2026-11-30): chi li ha ancora in scelte.json monta nel format nuovo
-STILI_TOLTI = {"chiaro": "pulito", "energia": "pulito", "primo-piano": "pulito", "immagini": "pulito", "diviso": "diviso-forte"}
+# Stili tolti (Michael, 2026-11-30 e 2026-12-02): non ci sono più nello studio. Chi ne ha uno in scelte.json, o lo
+# scrive nel piano, monta da solo nello stile che c'è al suo posto (e lo si dice al cliente in una riga). Valgono anche
+# se nei dati del cliente è rimasta una copia vecchia con lo stesso nome (DATI/stili/<nome>): quella non si usa più.
+STILI_TOLTI = {"chiaro": "pulito", "energia": "pulito", "primo-piano": "pulito", "immagini": "pulito", "diviso": "diviso-forte",
+               "diviso-pulito": "diviso-forte", "glow": "pulito", "scene": "pulito", "ndf-grafica": "pulito", "ndf": "pulito",
+               "linee": "pulito", "racconto": "pulito", "luce": "pulito", "testimonianza": "pulito"}
 GRAFICA_VECCHI = {"chiaro": "la giusta", "energia": "tanta"}
 
 

@@ -384,7 +384,7 @@ LINEE = {
     "telefono": ["M33 12 H67 Q74 12 74 19 V81 Q74 88 67 88 H33 Q26 88 26 81 V19 Q26 12 33 12 Z", "M45 78 H55"],
     "play": ["M20 22 H80 Q86 22 86 28 V72 Q86 78 80 78 H20 Q14 78 14 72 V28 Q14 22 20 22 Z", "M42 36 L64 50 L42 64 Z"],
     "soldi": ["M14 30 H86 V70 H14 Z", "M40 50 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0", "M24 40 V60 M76 40 V60"],
-    # aggiunte per lo Stile Linee
+    # aggiunte per la lavagna a linee
     "ia": ["M30 30 H70 V70 H30 Z", "M42 42 H58 V58 H42 Z", "M38 30 V20 M50 30 V20 M62 30 V20 M38 70 V80 M50 70 V80 M62 70 V80",
            "M30 38 H20 M30 50 H20 M30 62 H20 M70 38 H80 M70 50 H80 M70 62 H80"],
     "orologio": ["M50 50 L50 30 M50 50 L64 58", "M16 50 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0"],

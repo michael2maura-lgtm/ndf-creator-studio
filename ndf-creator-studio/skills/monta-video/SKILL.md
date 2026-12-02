@@ -128,13 +128,16 @@ Una pagina o un montaggio che resta fermo senza motivo: rilancia il controllo pr
    `morbida` (bellezza, cura di sé, benessere), `carica` (sport, sfida, motivazione), `energica` (annunci, ritmo
    alto). Sono musiche di pubblico dominio (`musica/libere.json`): non serve citarle. Non ripete i brani degli
    ultimi video. Se stampa MANCA si usa la musica dello stile. Nel resoconto di' quale tono hai scelto e perché.
-   Scrivi `piano.json` (formato in cima a `strumenti/costruisci.py`, `scene.py`, `suoni_reel.py`, `split.py`)
-   seguendo `stili/<stile>/stile.md` e `regole/suoni.md`. Scene: `testo`, `capitolo` (01 02 03), `clip` (clip vere in
-   `DATI/clip/`, "x" per la X rossa), `omino` (in_piedi, spallucce, braccia_su, scrivania; "chiaro", "croce",
-   "numero"), `chat`, `telefono` ("storia" o "reel"), `schema`; sopra la persona `titoli`, `liste`, `parole_chiave`.
-   Ogni scena nasce da una frase detta in quel momento, con le parole dette.
-   Clip vere: con l'effetto B-roll (e con il vecchio "Con immagini", per chi l'aveva salvato) la prima volta chiedi al cliente le sue foto e i suoi video (lo dice
-   `stili/immagini/stile.md`); prima guarda quelle che ci sono in `DATI/clip/` e `DATI/immagini/`. Se manca quella giusta, cercala sul web
+   Scrivi `piano.json` seguendo `stili/<stile>/stile.md` e `regole/suoni.md`. Gli stili pronti hanno tutti
+   `"motore": "grafica"`: motion graphics sopra la persona (titoli, targhette, parola gigante, cornice, telefono,
+   contatore). Formato in cima a `strumenti/grafica.py`, esempi di elementi in `esempi/grafica.json` ed
+   `esempi/impact-semplice.json`. Ogni grafica nasce da una frase detta in quel momento, con le parole dette.
+   Stili dei clienti senza `"motore": "grafica"` (copie fatte prima dei modelli): scene a tutto schermo (`testo`,
+   `capitolo`, `clip`, `omino`, `chat`, `telefono`, `schema`), formato in cima a `strumenti/costruisci.py` e
+   `strumenti/scene.py`, esempi in `esempi/racconto.json` e `esempi/spiegazione.json`.
+   Clip vere: con l'effetto B-roll la prima volta chiedi UNA volta al cliente "Hai foto o video tuoi di quello che racconti
+   (il locale, i prodotti, il lavoro)? Trascinali qui." e mettili in `DATI/immagini/` e `DATI/clip/` con il nome di
+   cosa mostrano: restano per i video dopo, usali per primi. Prima guarda quelle che ci sono in `DATI/clip/` e `DATI/immagini/`. Se manca quella giusta, cercala sul web
    ("pexels video <cosa, in inglese> vertical"), prendi un link pexels.com/video/...-<numero>/ e scaricala con
    `PY STUDIO/strumenti/clip.py <link> <nome>`; guarda il `.jpg` che crea e usala solo se mostra davvero quello che
    si dice. Dai alla clip il nome dell'oggetto quando c'è (soldi, porta, festa, sveglia, ufficio, fabbrica,
@@ -144,15 +147,6 @@ Una pagina o un montaggio che resta fermo senza motivo: rilancia il controllo pr
    `PY STUDIO/strumenti/foto_wiki.py cerca "<cosa in inglese>" <nome>`, guarda il foglio delle candidate e
    `foto_wiki.py prendi <nome> <numero>`. Tiene solo licenze sicure; se la foto chiede di citare l'autore,
    didascalia.py ti dice la riga da aggiungere. Mai loghi o marchi di altre aziende.
-   Clip e foto stanno di serie in una finestra arrotondata su fondo scuro (i sottotitoli continuano sopra, se la scena
-   non ha "grande"); "finestra": false solo se serve il tutto schermo.
-   Entrate delle scene, campo "entrata": `lampo` (flash bianco all'entrata e al ritorno sulla persona: per clip e
-   immagini), `scorri` (entra da destra: per passaggi numerati in fila), `carta` (morbida, sfocata: momenti calmi).
-   Senza "entrata" è un taglio netto. Varia tra un video e l'altro (registro). Esempi approvati in `esempi/`:
-   un racconto (omini, clip, capitoli) e una spiegazione (chat, telefono, schema, ritmo dinamico).
-   Stile con `"motore": "grafica"` nel suo stile.json: il piano è diverso (motion graphics sopra la persona:
-   titoli che si decodificano, targhette, parola gigante, cornice, telefono, contatore). Formato in cima a
-   `strumenti/grafica.py`, quando usare cosa nello `stile.md` dello stile, esempio approvato in `esempi/grafica.json` (Impact semplice, approvato da Michael: `esempi/impact-semplice.json`).
    Ogni 4-8 secondi una grafica, sempre nata da una frase detta in quel momento.
    Effetti nuovi (barra, scontrino, carrello, sondaggio, voto, podio, top, freccia, postit, citazione): formato in cima
    a `strumenti/effetti_nuovi.py`; parole sparse, pallini, copertina di rivista, schede con le barre, cartellini
@@ -219,18 +213,14 @@ Una pagina o un montaggio che resta fermo senza motivo: rilancia il controllo pr
 I format che il cliente vede al passo 1 (Michael, 2026-11-30): **Talking head** (`pulito`: la persona che parla in
 camera; sopra ci sono solo gli effetti che sceglie il cliente nella scheda Effetti, e la scelta "Quanta grafica" dice
 quanto spesso: poca = il gancio e poi al massimo uno ogni 15 secondi, la giusta = uno ogni 8-10 secondi, tanta =
-qualcosa ogni 4-5 secondi; è in scelte.json "grafica" e nella riga SCELTE DEL CLIENTE) e **Schermo diviso**
-(`diviso-forte`, per gli how to e i tutorial). Chiaro, Energia, Primo piano, Diviso e Con immagini sono tolti
-("nascosto": true): chi li aveva salvati passa da solo a Talking head (Chiaro con grafica la giusta, Energia con
-grafica tanta; da Primo piano tiene i suoi sottotitoli) o a Schermo diviso (da Diviso), e le immagini ora sono
-l'effetto **B-roll**. Quando lo studio lo stampa ("non c'è più"), diglielo in una riga. Se il cliente scrive i nomi
-vecchi in chat, usa il format nuovo e diglielo in una riga. Com'erano fatti dentro i modelli vecchi (solo per chi li
-chiede per nome con "stile_chiesto"): **Energia** (`energia`: tutto il testo sopra la testa, parole giganti e targhe inclinate a due colori, elenchi che si costruiscono, sfondi nuovi dietro la persona staccata, disegni animati sulle parole che si possono disegnare, l'orbita dei reel; elementi in `strumenti/effetti_sopra.py`, regole nel suo stile.md). In Energia l'inventiva è il format: ogni parola che si può far vedere diventa un disegno o una grafica. **Chiaro** (`chiaro`: il livello di mezzo, va bene per tutti: titolo sul gancio con la parola chiave in corsivo, poi una grafica ogni 7-8 secondi tra parola chiave elegante e scheda numerata sotto il mento; zoom ogni pochi secondi, sfumatura sui cambi di argomento; elementi in `strumenti/effetti_chiaro.py`, regole nel suo stile.md). Se l'utente non sa quale scegliere, consiglia Talking head con grafica la giusta.
-Stili pronti, cinque: **Glow** (`glow`: Impact semplice, sfumatura e pop-up, per i contenuti organici), **Scene** (tu che parli e tra una frase e l'altra la scena giusta: clip e foto nella finestra,
-lavagna, lavagna bianca a schede "bianca"; niente omini), **Impact** (`ndf-grafica`, lo stile Notech dei reel di esempio 01 e 04: grafiche sopra la persona e, per numeri e prima/dopo, le scene animate "scena" della pasta; poche per un video
-semplice, con la sfumatura come passaggio, tante per un video d'impatto) **Diviso** (pannello in alto, persona sotto; tolto dalla pagina) e **Schermo diviso** (`diviso-forte`, era Diviso forte: titolo grosso in alto e un disegno per ogni frase, la persona in una cornice, sempre fisso; quando usare ogni disegno in `stili/diviso-forte/stile.md`; le foto vere degli oggetti nominati le scegli e le scarichi da solo, senza chiedere).
-NDF e Linee sono in Scene, Racconto e Luce in Impact, Ads è solo un finale: la pagina non li mostra ("nascosto": true) ma si
-usano ancora per nome. Ads non è uno stile: se il video è per le ads, finale "CLICCA QUI SOTTO", mai "commenta".
+qualcosa ogni 4-5 secondi; è in scelte.json "grafica" e nella riga SCELTE DEL CLIENTE), **Schermo diviso**
+(`diviso-forte`, per gli how to e i tutorial: titolo grosso in alto e un disegno per ogni frase, la persona in una
+cornice, sempre fisso; quando usare ogni disegno in `stili/diviso-forte/stile.md`; le foto vere degli oggetti nominati
+le scegli e le scarichi da solo, senza chiedere), **Confronto** (`confronto`), **Domanda e risposta** (`domanda`),
+**Lavagna** (`lavagna`) e **Colonne** (`colonne`): regole nel loro `stile.md`. Se l'utente non sa quale scegliere,
+consiglia Talking head con grafica la giusta. Gli stili vecchi non ci sono più (Michael, 2026-12-02): chi ne aveva
+salvato uno, o lo nomina in chat, monta da solo in Talking head o in Schermo diviso (`comune.STILI_TOLTI`); quando lo
+studio stampa "non c'è più", diglielo in una riga. Ads non è uno stile: se il video è per le ads, finale "CLICCA QUI SOTTO", mai "commenta".
 "Come il 22" (Michael) non è uno stile ma un modo di montare, in qualsiasi stile: grafica forte nei primi 15-20 s,
 poi persona pulita, finale forte sul "commenta". Scheda in `DATI/esempi/come-il-22/analisi.md` (solo sul computer di Michael).
 Stili in `DATI/stili/` (quelli dell'utente) e `STUDIO/stili/` (quelli pronti). L'utente può dire quale
@@ -253,8 +243,8 @@ e ne fai uno stile nuovo, che poi compare nella pagina), crea il tuo (parte da u
 Quando scrive `SCELTE SALVATE`, di' in una riga cosa ha scelto.
 La pagina (telefono con anteprima e 8 passi) salva in `DATI/scelte.json` anche queste scelte, che applichi TU nel piano
 di ogni reel (valgono finché non le cambia):
-- `modello`: pulito, chiaro, energia, glow, scene, impact, diviso, ads, animato. **ads** = stile Impact, gancio forte nei primi 2 s,
-  ritmo veloce, finale "CLICCA QUI SOTTO" (mai "commenta").
+- `modello`: pulito, ads, animato. **ads** = gancio forte nei primi 2 s, ritmo veloce, finale "CLICCA QUI SOTTO"
+  (mai "commenta").
 - `accento`: il colore del brand. Nel piano del motore grafica `"colori": {"accento": "<accento>"}`; negli altri sulle
   parole chiave e sui titoli.
 - `chiusura` (commenta / segui / clicca / niente), `parola` (la parola da commentare) e `ricevi` (cosa riceve chi
@@ -279,11 +269,12 @@ Effetti (motion graphics del motore grafica): catalogo in `strumenti/effetti.py`
 stile ha i suoi pochi effetti accesi (stile.json "effetti"); nella pagina l'utente accende quelli che gli piacciono
 (scelte.json "effetti"). Nel piano usa SOLO gli effetti accesi, e solo dove c'entrano con la frase detta (lo stile.md
 dice quando): grafica.py salta gli altri con una NOTA. Gli effetti che l'utente ha acceso nella pagina vincono sempre
-sullo stile: anche se lo stile.md dice "niente grafiche" (Pulito, Luce), se scelte.json "effetti" ne ha di accesi li
+sullo stile: anche se lo stile.md dice "niente grafiche" (Talking head), se scelte.json "effetti" ne ha di accesi li
 metti nel reel, pochi (uno ogni 6-10 secondi) e sulle frasi giuste. Se nessuno c'entra con quello che dice, nel
 riepilogo finale di' in una riga quali hai saltato e perché: l'utente deve sapere che li hai visti. L'utente non sceglie niente reel per reel. Le scelte le usa `costruisci.py` da solo: tu nel piano
 scrivi lo stile scelto (scelte.json "stile"; se è vuoto, "pulito") e basta. Un altro stile solo se il cliente
-l'ha chiesto in chat, con "stile_chiesto": true nel piano: se no costruisci.py si ferma (STILE DIVERSO). Tasto Segui ("segui"): solo su una frase che invita a seguire, e solo se c'è
+l'ha chiesto in chat, con "stile_chiesto": true nel piano: se no costruisci.py si ferma (STILE DIVERSO). Uno stile tolto
+non si usa nemmeno così: costruisci.py monta in quello nuovo. Tasto Segui ("segui"): solo su una frase che invita a seguire, e solo se c'è
 `DATI/profilo.json` ({"nome": nome Instagram, "sotto": riga sotto, "foto": "profilo.jpg"} con la foto in DATI); se manca,
 chiedi una volta il link del profilo Instagram, prendi foto e nome dalla pagina pubblica e salvali lì. Un'anteprima di uno stile è `anteprima.mp4` (il video intero, 540 px di larghezza, con l'audio) più la sua copertina
 `anteprima.jpg` (un fotogramma con la faccia ferma e una scritta, mai una mano davanti)
@@ -343,7 +334,7 @@ più simile che c'è). Di' quale usi al posto dell'originale. Mai un font a paga
    Più esempi: un messaggio solo, "di ognuno ho visto questo (una riga): cosa prendi da quale?".
    Solo un'immagine (foto, screenshot, pin): prendi_esempio e studia la accettano (foto.png, dettagli.jpg, colori).
    Non dice ritmo, movimento e suono: una domanda, o scelte calme e lo dici.
-2. **Crea lo stile e scrivilo.** `PY STUDIO/strumenti/stile_da_esempio.py <nome> --base <pulito, chiaro o energia: il più vicino>
+2. **Crea lo stile e scrivilo.** `PY STUDIO/strumenti/stile_da_esempio.py <nome> --base <il modello più vicino: pulito, diviso-forte, colonne, confronto, domanda o lavagna>
    --esempio <nome>[,<altro>]`, poi compila `stile.md` (una riga per aspetto, niente "come nell'esempio") e cambia
    `stile.json` (colori, font, sottotitoli, transizione, mirino, finale, effetti).
 3. **Rifallo sul video dell'utente**: le sue parole, le sue riprese, la sua durata. Si copia il ritmo, non i tempi.

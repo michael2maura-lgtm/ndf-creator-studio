@@ -76,14 +76,14 @@ CATALOGO = {
         "css": ".st{font-family:%f-jakarta%;font-weight:800;font-size:124px;line-height:1.05;color:#fff;"
                "text-shadow:0 3px 18px rgba(0,0,0,.75)}.st .k{color:%acc%}",
     },
-    "sopra": {   # modello Energia: la riga piccola sopra la testa (stile.json "sott_sopra")
+    "sopra": {   # la riga piccola sopra la testa (stile.json "sott_sopra")
         "nome": "Riga in alto", "per": "Con le parole forti sotto",
         "descrizione": "Una riga piccola e bianca sopra la testa, con quello che dici.",
         "modo": "gruppo", "parole": 4, "lettere": 24, "entra": ENTRA_MORBIDO, "font": ["jakarta"],
         "css": ".st{font-family:%f-jakarta%;font-weight:600;font-size:48px;line-height:1.2;color:#fff;"
                "text-shadow:0 2px 10px rgba(0,0,0,.8)}.st .k{color:#fff}",
     },
-    "testimonianza": {   # modello Testimonianza: piccoli e puliti, la parola appena detta in crema dorato
+    "testimonianza": {   # piccoli e puliti, la parola appena detta in crema dorato
         "nome": "Parola che si accende", "per": "Testimonianze, racconti, video curati",
         "descrizione": "Le parole arrivano una alla volta, piccole e bianche; quella che stai dicendo si colora.",
         "modo": "accumula", "parole": 4, "lettere": 22, "ultima_on": True, "font": ["jakarta"],
@@ -98,7 +98,7 @@ CATALOGO = {
         "css": ".st{font-family:%f-jakarta%;font-weight:700;font-size:60px;line-height:1.2;color:#fff;"
                "text-shadow:0 2px 12px rgba(0,0,0,.85)}.st .k{color:%acc%}",
     },
-    "glow": {   # dall'esempio 02 di Michael (la ragazza con la sfumatura), rifatto guardandolo
+    "glow": {   # sottotitoli "Glow" (non lo stile tolto): dall'esempio 02 di Michael (la ragazza con la sfumatura), rifatto guardandolo
         "nome": "Glow", "per": "Video calmi, personal brand",
         "descrizione": "Una o due parole piccole, bianche, in maiuscolo; la parola chiave da sola, grande e spaziata, "
                        "entra con un lampeggio.",

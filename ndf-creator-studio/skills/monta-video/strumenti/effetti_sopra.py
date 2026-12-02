@@ -1,4 +1,4 @@
-"""Grafiche del modello "Energia" (15/11/2026): tutto il testo sta SOPRA la testa. Rifatte da noi guardando un reel
+"""Grafiche sopra la testa (15/11/2026): tutto il testo sta SOPRA la testa. Rifatte da noi guardando un reel
 che piace a Michael (mai copiate): una riga piccola con quello che dici (i sottotitoli, stile.json "sott_sopra": true)
 e sotto, sulle parole importanti, il pezzo forte. Due colori che si alternano: colore del brand e "accento2".
 

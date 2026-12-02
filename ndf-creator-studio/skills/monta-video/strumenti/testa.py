@@ -1,4 +1,4 @@
-"""Modello Testimonianza: mette in testa al video tagliato un pezzetto della videochiamata con la cliente.
+"""Testimonianze: mette in testa al video tagliato un pezzetto della videochiamata con la cliente.
 
 Uso:  PY strumenti/testa.py <nome-lavoro> "<videochiamata>" --da 12.4 --a 14.0
       Va lanciato subito dopo taglia.py (prima di parole.py e faccia.py), così le parole della cliente diventano
