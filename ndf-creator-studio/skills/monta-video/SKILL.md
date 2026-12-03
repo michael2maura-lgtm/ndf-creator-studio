@@ -66,7 +66,7 @@ controllati con l'impronta, nella sua casa; niente password, niente installato n
 alcuni minuti (dillo solo quella volta: "Preparo lo studio: la prima volta scarico circa 3 GB in tutto, una volta
 sola, e ci vogliono alcuni minuti"). "Installa lo studio" o "ripara lo studio" = questo stesso comando.
 Una pagina o un montaggio che resta fermo senza motivo: rilancia il controllo prima di tutto.
-- `STATO <pezzo>: OK` → niente da dire. `STATO <pezzo>: MANCA · <cosa fare>`: lo studio ha già riprovato da solo.
+- `STATO <pezzo>: OK` e `STATO musiche: IN CORSO` (si scaricano da sole in sottofondo) → niente da dire. `STATO <pezzo>: MANCA · <cosa fare>`: lo studio ha già riprovato da solo.
   Se l'ultima riga è `NON PRONTO`, rilancia il comando una volta; se resta, di' al cliente in parole semplici la
   parte dopo `·` e fermati lì. Se l'ultima riga è `PRONTO` (mancano solo suoni, musiche o icona), vai avanti: riprova
   da solo la volta dopo.

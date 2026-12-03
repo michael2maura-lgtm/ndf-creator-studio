@@ -12,7 +12,7 @@ Cosa controlla, in quest'ordine, e ripara se manca (tutto nella CASA dello studi
   ffmpeg      il suo ffmpeg (dentro l'ambiente, pacchetto static-ffmpeg)
   Node        il suo Node 22, controllato con l'impronta SHA-256 di nodejs.org
   suoni       i suoni gratuiti (da-scaricare.json)
-  musiche     le musiche libere (una sola copia, nella CASA)
+  musiche     le musiche libere: le scarica musiche.py in sottofondo (STATO musiche: IN CORSO)
   icona       l'icona "NDF Creator Studio" sulla Scrivania
   cartelle    le due cartelle del cliente (solo dopo il primo avvio, quando config.json c'è)
   pezzi grandi  voce, resa, ritaglio: li scarica scarica.py (in sottofondo); qui si dice solo se ci sono
@@ -290,11 +290,34 @@ def musiche():
     if not os.path.exists(PY):
         stato("musiche", False, "prima serve l'ambiente dello studio", grave=False)
         return
-    r = gira([PY, os.path.join(QUI, "musiche.py"), "scarica"], timeout=1800)
-    righe = [x for x in (r.stdout or "").splitlines() if x.startswith("MUSICHE PRONTE")]
-    n = int(righe[-1].split()[-1]) if righe else 0
-    stato("musiche", n >= len(catalogo), f"{n} su {len(catalogo)} brani" +
-          ("" if n >= len(catalogo) else " · riprovo da solo la prossima volta"), grave=False)
+    if os.environ.get("NDF_STUDIO_MUSICHE_SUBITO"):   # il robot di prova: aspetta le musiche
+        r = gira([PY, os.path.join(QUI, "musiche.py"), "scarica"], timeout=1800)
+        righe = [x for x in (r.stdout or "").splitlines() if x.startswith("MUSICHE PRONTE")]
+        n = int(righe[-1].split()[-1]) if righe else 0
+        stato("musiche", n >= len(catalogo), f"{n} su {len(catalogo)} brani" +
+              ("" if n >= len(catalogo) else " · riprovo da solo la prossima volta"), grave=False)
+        return
+    # Di serie in sottofondo (Michael 2026-12-03): con internet lento le 14 musiche tenevano fermo il primo avvio anche
+    # mezz'ora prima del benvenuto. Il brand parte subito; finché una musica manca si usa quella dello stile.
+    segno = os.path.join(CASA, "musiche-in-corso")
+    try:
+        gia = time.time() - os.path.getmtime(segno) < 3600
+    except OSError:
+        gia = False
+    if not gia:
+        try:
+            with open(segno, "w", encoding="utf-8") as f:
+                f.write(time.strftime("%Y-%m-%d %H:%M"))
+            log = open(os.path.join(CASA, "musiche.log"), "a", encoding="utf-8")
+            kw = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW} if WIN
+                  else {"start_new_session": True})
+            subprocess.Popen([PY, os.path.join(QUI, "musiche.py"), "scarica"], stdin=subprocess.DEVNULL, stdout=log,
+                             stderr=log, close_fds=True, env=dict(os.environ, PYTHONIOENCODING="utf-8"), **kw)
+        except Exception as e:
+            stato("musiche", False, f"{ci_sono} su {len(catalogo)} brani · riprovo da solo la prossima volta "
+                  f"({type(e).__name__})", grave=False)
+            return
+    print(f"STATO musiche: IN CORSO · {ci_sono} su {len(catalogo)} brani, le scarico in sottofondo", flush=True)
 
 
 def icona():

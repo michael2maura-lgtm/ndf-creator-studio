@@ -61,6 +61,11 @@ def scarica():
             if os.path.exists(grezzo):
                 os.remove(grezzo)
     print(f"MUSICHE PRONTE {pronte}", flush=True)
+    try:   # il controllo la lancia in sottofondo e mette questo segno per non lanciarla due volte
+        from comune import CASA
+        os.remove(os.path.join(CASA, "musiche-in-corso"))
+    except (ImportError, OSError):
+        pass
 
 
 def scegli(tono):

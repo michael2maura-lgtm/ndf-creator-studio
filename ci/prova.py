@@ -272,6 +272,11 @@ def ripara():
         elif dove and os.path.exists(dove):
             os.remove(dove)
     u = avvio("riparazione: tolti una musica, l'icona e il modello della faccia", tempo=1800)
+    controlla("il controllo non aspetta le musiche (le scarica in sottofondo)",
+              "STATO musiche: IN CORSO" in u or "STATO musiche: OK" in u)
+    fine = time.time() + 1200   # le musiche arrivano in sottofondo: si aspetta fino a 20 minuti
+    while tolta and not os.path.exists(os.path.join(musiche, tolta)) and time.time() < fine:
+        time.sleep(5)
     controlla("la musica tolta è tornata", bool(tolta) and os.path.exists(os.path.join(musiche, tolta)), tolta or "")
     if icona:
         controlla("l'icona tolta è tornata",
