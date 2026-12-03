@@ -207,6 +207,8 @@ def installa():
     controlla("Python proprio dello studio (mai quello del computer)",
               os.path.exists(os.path.join(CASA, "python")), os.path.join(CASA, "python"))
     controlla("chiede il primo avvio", "primo avvio: DA FARE" in u)
+    if os.path.exists(os.path.join(STUDIO, "regole", "primo-avvio.md")):
+        controlla("dice quale scheda leggere per il primo avvio", "LEGGI: regole/primo-avvio.md" in u)
     controlla("dice quanti GB scaricare", "pezzi grandi: DA SCARICARE" in u and "GB" in u)
     strumento("scarica", titolo="pezzi grandi (in sottofondo per il cliente)", deve="STATO scarica: FATTO", tempo=5400)
     primo_avvio()
@@ -217,6 +219,8 @@ def installa():
               secondi < 120 and "scarico" not in u and "primo avvio" not in u and "pezzi grandi: OK" in u,
               f"{secondi:.0f} s")
     mancanze(u)
+    if os.path.exists(os.path.join(STUDIO, "regole", "brand.md")) and not os.path.exists(os.path.join(DATI, "profilo.json")):
+        controlla("dopo il primo avvio chiede il brand", "STATO brand: DA FARE" in u and "LEGGI: regole/brand.md" in u)
     ripara()
 
 
@@ -373,8 +377,25 @@ def dopo_aggiornamento():
         strumento("scarica", titolo="pezzi grandi che mancano", deve="STATO scarica: FATTO", tempo=5400)
 
 
+def schede():
+    """Le istruzioni rimandano a schede in regole/ (in SKILL.md e nelle righe LEGGI degli strumenti): devono esserci
+    tutte. Dalla 0.3.2, quando SKILL.md è diventato corto e il resto è andato nelle schede."""
+    import re
+    citate = set()
+    for cartella in (STUDIO, os.path.join(STUDIO, "regole"), STR):
+        for nome in os.listdir(cartella):
+            if nome.endswith((".md", ".py")):
+                with open(os.path.join(cartella, nome), encoding="utf-8") as f:
+                    citate |= set(re.findall(r"regole/[a-z0-9-]+\.md", f.read()))
+    mancano = sorted(c for c in citate if not os.path.exists(os.path.join(STUDIO, c)))
+    controlla("le schede citate nelle istruzioni ci sono tutte", not mancano, f"{len(citate)} citate"
+              + (", mancano: " + ", ".join(mancano) if mancano else ""))
+
+
 def main():
     scrivi_riga(f"Robot di prova · studio {versione()} · {PLUGIN}\nCasa: {CASA}\nDati di prova: {DATI}")
+    if os.path.exists(os.path.join(STUDIO, "regole", "scelte.md")):
+        schede()
     if "--senza-installa" not in sys.argv:
         installa()
     elif NUOVO:

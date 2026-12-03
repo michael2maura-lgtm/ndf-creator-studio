@@ -161,6 +161,7 @@ class Pagina(BaseHTTPRequestHandler):
                 if d["stato"] == "approvato":
                     print(f"APPROVATO {Pagina.versione}" + (f" (con {len(nuove)} note da leggere)" if nuove else ""), flush=True)
                 else:
+                    print("LEGGI: regole/correzioni.md", flush=True)
                     print(f"CORREGGI {len(nuove)} note (versione {Pagina.versione}): {os.path.join(Pagina.cart, 'note.json')}",
                           flush=True)
                 Pagina.finito = True

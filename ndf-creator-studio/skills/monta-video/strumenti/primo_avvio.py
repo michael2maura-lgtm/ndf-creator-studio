@@ -1,4 +1,4 @@
-"""Il primo avvio: le due cartelle del cliente, scelte una volta sola (SKILL.md, Passo 0 "Primo avvio").
+"""Il primo avvio: le due cartelle del cliente, scelte una volta sola (regole/primo-avvio.md).
 
 Uso:  PY strumenti/primo_avvio.py                                    le cartelle di serie
       PY strumenti/primo_avvio.py --clip "<cartella>" --finiti "<cartella>"   altre cartelle (anche una sola)

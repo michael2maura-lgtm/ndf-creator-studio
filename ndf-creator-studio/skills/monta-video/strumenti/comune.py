@@ -41,6 +41,7 @@ def tieni_sul_mac(attesa=240):
         if libero < 8:
             print(f"DISCO PIENO: liberi {libero:.0f} GB. Con il disco pieno il Mac sposta su iCloud i file dello studio "
                   "e i video ci mettono di più: conviene liberare spazio.", file=sys.stderr, flush=True)
+            print("LEGGI: regole/primo-avvio.md", file=sys.stderr, flush=True)
 
         def nel_cloud():
             r = subprocess.run(["find", DATI, "-flags", "+dataless"], capture_output=True, text=True, timeout=60)
@@ -62,6 +63,7 @@ def tieni_sul_mac(attesa=240):
             print(f"ICLOUD BLOCCATO: {len(fuori)} file dello studio sono ancora solo su iCloud (internet lento o disco "
                   "pieno). Nel Finder: Documenti, clic destro su NDFCreatorStudio, \"Mantieni scaricato\".",
                   file=sys.stderr, flush=True)
+            print("LEGGI: regole/primo-avvio.md", file=sys.stderr, flush=True)
         else:
             print("ICLOUD OK: tutti i file dello studio sono di nuovo sul Mac.", file=sys.stderr, flush=True)
     except Exception:

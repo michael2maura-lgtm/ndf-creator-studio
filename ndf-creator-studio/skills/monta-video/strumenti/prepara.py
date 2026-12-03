@@ -90,6 +90,7 @@ def main():
     w, h = misure(video)
     scrivi(os.path.join(cart, "sorgente.json"), {"video": video, "durata": round(dur, 2), "larghezza": w, "altezza": h})
     print(f"Video: {w}x{h}, {dur:.1f} secondi")
+    print("LEGGI: regole/scelte.md", flush=True)
     print(riepilogo_scelte(), flush=True)
 
     foglio(video, dur, os.path.join(cart, "foglio.jpg"))

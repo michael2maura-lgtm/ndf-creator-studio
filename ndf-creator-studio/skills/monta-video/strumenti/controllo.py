@@ -19,7 +19,7 @@ Cosa controlla, in quest'ordine, e ripara se manca (tutto nella CASA dello studi
   aggiornamento una volta al giorno: c'è una versione nuova? (aggiornamenti.py)
 
 Righe (una per pezzo):  STATO <pezzo>: OK  /  STATO <pezzo>: MANCA · <cosa fare su questo computer>
-Righe speciali:  STATO primo avvio: DA FARE      (config.json non c'è: le due domande e lo stile, SKILL.md)
+Righe speciali:  STATO primo avvio: DA FARE      (config.json non c'è: regole/primo-avvio.md)
                  STATO pezzi grandi: DA SCARICARE / IN CORSO / OK
                  STATO aggiornamento: DISPONIBILE <versione> · <novità>
 Ultima riga: PRONTO (si può montare) o NON PRONTO (manca qualcosa senza cui non si monta).
@@ -313,6 +313,7 @@ def cartelle_cliente():
     conf = cartelle.config()
     if not conf:
         print("STATO primo avvio: DA FARE", flush=True)
+        print("LEGGI: regole/primo-avvio.md", flush=True)
         return
     ok = True
     for chiave, di_serie in (("clip", cartelle.CLIP_DI_SERIE), ("finiti", cartelle.FINITI_DI_SERIE)):
@@ -329,6 +330,21 @@ def cartelle_cliente():
             r = gira([sys.executable, os.path.join(QUI, "collegamento.py")], timeout=90)
             stato("collegamento alle cartelle sulla Scrivania", r.returncode == 0,
                   "" if r.returncode == 0 else (r.stdout or r.stderr or "")[-120:].strip(), grave=False)
+
+
+def brand():
+    """Il brand non è mai stato fatto (manca il colore in DATI/profilo.json): si fa in chat prima del primo video.
+    Dopo il primo avvio soltanto: il primo avvio lo fa già al suo passo 4."""
+    if not cartelle.config():
+        return
+    try:
+        with open(os.path.join(DATI, "profilo.json"), encoding="utf-8") as f:
+            colore = (json.load(f) or {}).get("colore")
+    except (OSError, ValueError, AttributeError):
+        colore = None
+    if not colore:
+        print("STATO brand: DA FARE", flush=True)
+        print("LEGGI: regole/brand.md", flush=True)
 
 
 def pezzi_grandi():
@@ -366,6 +382,7 @@ def main():
     musiche()
     icona()
     cartelle_cliente()
+    brand()
     salva_percorsi()
     cartelle.scrivi(cartelle.PRONTO, {"versione": cartelle.versione_programma(), "requisiti": REQUISITI,
                                       "mancanti": MANCANTI, "dati": DATI, "quando": time.strftime("%Y-%m-%d %H:%M")})

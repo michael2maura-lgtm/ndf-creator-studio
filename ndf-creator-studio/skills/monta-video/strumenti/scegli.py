@@ -559,6 +559,7 @@ def staccata():
         if not url:   # non è partito staccato: si fa come prima, legato a chi lo lancia
             print("PAGINA: non riesco a staccarla da Claude, la apro qui", flush=True)
             return server()
+    print("LEGGI: regole/pagina.md", flush=True)
     print(f"PAGINA PRONTA {url}", flush=True)
     if "--non-aprire" not in sys.argv:
         webbrowser.open(url)
@@ -599,6 +600,8 @@ def server():
             continue
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     Pagina.server = server
+    if "--server" not in sys.argv:
+        print("LEGGI: regole/pagina.md", flush=True)
     print(f"PAGINA PRONTA {url}", flush=True)
     if "--non-aprire" not in sys.argv and "--server" not in sys.argv:
         webbrowser.open(url)

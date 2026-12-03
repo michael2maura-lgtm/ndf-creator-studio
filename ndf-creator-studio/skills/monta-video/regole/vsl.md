@@ -1,3 +1,31 @@
+# La VSL, il giro in breve
+
+Si legge quando il cliente dice "monta la mia VSL", "montami la VSL", "fai la VSL". Leggi tutto il file prima di
+cominciare e seguilo. PY e STUDIO sono quelli di SKILL.md.
+
+Video di vendita orizzontale (16:9) da un girato lungo: motore a parte (`vsl_*.py`), i reel non si toccano.
+Il cliente scrive solo la frase: niente prompt da incollare, niente domande sullo stile. Il modo di lavorare, le
+grafiche, il ritmo, la musica e le misure sono in `regole/vsl.md`: leggilo tutto prima di cominciare e seguilo.
+Durata finale 10, al massimo 15 minuti. Colori e font sono quelli del suo brand (passo 0: manca il brand, prima quello).
+1. **Materiali.** NOME = nome breve della VSL. `PY STUDIO/strumenti/vsl_materiali.py "NOME"`: crea la cartella, la
+   apre da sola sullo schermo e stampa la riga da dirgli (cosa metterci e dove si trova): dilla così. Intanto trova il
+   girato come per i reel (il video lungo più recente) e fai partire la trascrizione (passo 2), che è lunga.
+   Quando scrive "fatto": `vsl_materiali.py "NOME" --guarda`, guarda i file e chiedi SOLO quello che manca e che
+   serve a quello che dice nel video, una domanda per messaggio. Se non ha niente, si va avanti con le clip.
+2. **Trascrizione e tagli.** `PY STUDIO/strumenti/prepara.py "<video>" NOME` in background (20 minuti di grezzo:
+   circa 6 minuti). Poi `tagli.json` (regole/vsl.md, passo 2) e `PY STUDIO/strumenti/vsl_taglia.py NOME`. Leggi
+   `testo.txt` tutto: frasi doppie, parole sentite male (correggile in `parole.json`), durata.
+3. **Grafiche.** Scrivi `vsl.json` con le regole di regole/vsl.md (gancio movimentato, riquadri, numeri, barra,
+   frase, chiusura, clip prima dai suoi materiali poi da Pexels, musica dalle basi energiche).
+4. **Controllo sui fotogrammi.** `PY STUDIO/strumenti/vsl_monta.py NOME --anteprima` e guarda tutto il foglio.
+   Correggi `vsl.json` e riguarda solo i fotogrammi cambiati (`--anteprima --tempi 12.5,40`), finché è giusto.
+5. **Un render solo.** `PY STUDIO/strumenti/vsl_monta.py NOME` in background (15 minuti di VSL: circa 8-9 minuti).
+   Controlla le misure stampate (-16 LUFS, picco sotto -1 dBTP), mettigli il video in Download con un nome chiaro e
+   di' in una riga quanto dura e dove si trova.
+**Correzioni** solo sul pezzo che ha detto: cambi quella grafica o quel taglio, riguardi solo quei fotogrammi, poi un
+render. Cambiata solo la musica: `vsl_monta.py NOME --solo-audio` (secondi). Tagli cambiati: rifai `vsl_taglia.py`
+e sposta i tempi di `vsl.json` dopo il pezzo cambiato.
+
 # VSL orizzontale (16:9), versione semplice
 
 Quando il cliente scrive "monta la mia VSL". Motore separato dai reel: `vsl_taglia.py`, `vsl_grafica.py`,
