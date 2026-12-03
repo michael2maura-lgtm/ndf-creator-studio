@@ -61,9 +61,14 @@ PACCHETTI = ["faster-whisper==1.2.1", "ctranslate2==4.8.3", "mediapipe==1.1.1", 
 
 # I Mac Intel: mediapipe e onnxruntime non escono più per loro, le ultime versioni che ci sono (trovato dal robot sul
 # Mac Intel di GitHub, 27/11/2026: con le versioni di sopra l'installazione si fermava)
+# 3/12/2026: la 0.10.14 è stata tolta da internet (PyPI). L'ultima per Mac Intel è la 0.10.21, che chiede numpy<2 e jax:
+# si installa senza dipendenze, con solo i pezzi che servono a trovare faccia e mani (provata con numpy 2 sul Mac Intel).
+SENZA_DIPENDENZE = []
 if cartelle.MAC and platform.machine().lower() in ("x86_64", "amd64"):
-    PACCHETTI = [{"mediapipe": "mediapipe==0.10.14", "onnxruntime": "onnxruntime==1.23.2"}.get(p.split("=")[0], p)
-                 for p in PACCHETTI]
+    PACCHETTI = [{"onnxruntime": "onnxruntime==1.23.2"}.get(p.split("=")[0], p)
+                 for p in PACCHETTI if not p.startswith("mediapipe")]
+    PACCHETTI += ["absl-py==2.5.1", "attrs==26.1.0", "flatbuffers==25.12.19", "protobuf==4.25.9", "matplotlib==3.11.2"]
+    SENZA_DIPENDENZE = ["mediapipe==0.10.21"]
 
 NODE = "v22.11.0"
 NODE_IMPRONTE = {
@@ -195,7 +200,7 @@ def pacchetti_giusti():
              "for r in sys.argv[1:]:\n"
              "    n, v = r.replace('>=', '==').split('==')\n"
              "    assert m.version(n) == v or '>=' in r, r\n")
-    return gira([PY, "-c", prova, *PACCHETTI], timeout=60).returncode == 0
+    return gira([PY, "-c", prova, *PACCHETTI, *SENZA_DIPENDENZE], timeout=60).returncode == 0
 
 
 def ambiente():
@@ -214,6 +219,8 @@ def ambiente():
     r = None
     for prova in range(3):   # il download dei pacchetti a volte si interrompe
         r = gira([*pip, *PACCHETTI], timeout=3600)
+        if r.returncode == 0 and SENZA_DIPENDENZE:
+            r = gira([*pip, "--no-deps", *SENZA_DIPENDENZE], timeout=3600)
         if r.returncode == 0:
             break
         print(f"  i pacchetti non sono arrivati tutti, riprovo ({prova + 2} di 3)", flush=True)
