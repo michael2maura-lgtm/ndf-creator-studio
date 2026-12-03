@@ -281,7 +281,11 @@ def ripara():
     fine = time.time() + 1200   # le musiche arrivano in sottofondo: si aspetta fino a 20 minuti
     while tolta and not os.path.exists(os.path.join(musiche, tolta)) and time.time() < fine:
         time.sleep(5)
-    controlla("la musica tolta è tornata", bool(tolta) and os.path.exists(os.path.join(musiche, tolta)), tolta or "")
+    if tolta and not os.path.exists(os.path.join(musiche, tolta)) and os.path.exists(os.path.join(CASA, "musiche-in-corso")):
+        # il sito delle musiche (opengameart) a volte è lentissimo: lo scarico è partito ma non è finito in tempo
+        scrivi_riga(f"AVVISO la musica tolta non è ancora tornata: lo scarico in sottofondo è ancora in corso ({tolta})")
+    else:
+        controlla("la musica tolta è tornata", bool(tolta) and os.path.exists(os.path.join(musiche, tolta)), tolta or "")
     if icona:
         controlla("l'icona tolta è tornata",
                   subprocess.run([PY, os.path.join(STR, "icona.py"), "--c-e"], env=AMBIENTE).returncode == 0)
