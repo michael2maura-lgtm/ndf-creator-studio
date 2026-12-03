@@ -7,18 +7,22 @@ PY, STUDIO, DATI e CASA sono quelli di SKILL.md.
 ## Primo avvio (una volta sola)
 Si fa UNA volta, quando il controllo dice `STATO primo avvio: DA FARE`. Poi non torna più da solo: solo se il cliente
 dice "rifai il primo avvio" o "cambia le cartelle".
+Ordine deciso da Michael (2026-12-03): **il brand è la prima cosa**, appena installato lo studio.
 1. Se non è già partito, lancia `PY "STUDIO/strumenti/scarica.py"` in sottofondo, con la frase dei GB di SKILL.md
-   (Passo 0).
-2. Di': "Benvenuto in NDF Creator Studio. Due domande veloci, poi facciamo il tuo brand. Succede solo questa volta."
-3. Chiedi in UN messaggio dove mettere le clip da montare e dove i video finiti, proponendo quelle di serie:
+   (Passo 0): intanto si fa il brand.
+2. Di': "Benvenuto in NDF Creator Studio. Per prima cosa facciamo il tuo brand, così ogni video esce con i tuoi
+   colori. Succede solo questa volta."
+3. Il brand in chat, tutto: `regole/brand.md`. Se `DATI/profilo.json` ha già il colore (brand fatto e primo avvio
+   lasciato a metà), salta questo passo.
+4. Poi le cartelle, in UN messaggio, proponendo quelle di serie:
    "Le clip da montare le metti in **1 - Clip da montare** e io ti lascio i video finiti in **2 - Video finiti**,
    tutte e due nella cartella NDF Creator Studio della tua cartella utente. Va bene così, o preferisci altre
    cartelle?" Con un sì (o se non gli importa): `PY "STUDIO/strumenti/primo_avvio.py"`; con altre cartelle:
    `PY "STUDIO/strumenti/primo_avvio.py" --clip "<cartella>" --finiti "<cartella>"`. Crea le cartelle, le scrive in
    `CASA/config.json`, mette sulla Scrivania il collegamento alle cartelle ("NDF Creator Studio - Video") e apre la
    cartella delle clip. Di' in una riga che le cartelle le trova anche sulla Scrivania.
-4. Poi il brand in chat (`regole/brand.md`), poi chiedi il primo video: "Metti il video in 1 - Clip da montare (o
-   trascinalo qui in chat) e dimmi: monta il video."
+5. Poi chiedi il primo video: "Metti il video in 1 - Clip da montare (o trascinalo qui in chat) e dimmi: monta il
+   video."
 
 Rifare il primo avvio ("cambia le cartelle"): mostra in due righe le cartelle di adesso e cambia solo quello che
 chiede, con `primo_avvio.py --clip/--finiti`. Mai cancellare stili, scelte o cartelle.
