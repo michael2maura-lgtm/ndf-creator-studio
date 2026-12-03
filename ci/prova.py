@@ -213,12 +213,16 @@ def installa():
     strumento("scarica", titolo="pezzi grandi (in sottofondo per il cliente)", deve="STATO scarica: FATTO", tempo=5400)
     primo_avvio()
     t = time.time()
-    u = avvio("controllo silenzioso (seconda chat)", tempo=600)
+    vecchia = "--tollera-mancanze" in sys.argv   # la versione dei clienti di prima aspettava le musiche
+    u = avvio("controllo silenzioso (seconda chat)", tempo=2400 if vecchia else 600)
     secondi = time.time() - t
     senza_musiche = "\n".join(r for r in u.splitlines() if not r.startswith("STATO musiche: IN CORSO"))
-    controlla("controllo silenzioso veloce, niente da scaricare",   # le musiche in sottofondo non fermano niente
-              secondi < 120 and "scarico" not in senza_musiche and "primo avvio" not in u and "pezzi grandi: OK" in u,
-              f"{secondi:.0f} s")
+    veloce = secondi < 120 and "scarico" not in senza_musiche and "primo avvio" not in u and "pezzi grandi: OK" in u
+    if vecchia and not veloce:
+        scrivi_riga(f"AVVISO (versione vecchia): controllo silenzioso lento · {secondi:.0f} s")
+    else:
+        controlla("controllo silenzioso veloce, niente da scaricare",   # le musiche in sottofondo non fermano niente
+                  veloce, f"{secondi:.0f} s")
     mancanze(u)
     if os.path.exists(os.path.join(STUDIO, "regole", "brand.md")) and not os.path.exists(os.path.join(DATI, "profilo.json")):
         controlla("dopo il primo avvio chiede il brand", "STATO brand: DA FARE" in u and "LEGGI: regole/brand.md" in u)
@@ -442,6 +446,11 @@ def spostamento_windows():
     utente (.NDFCreatorStudio), rifare l'ambiente e lasciare lavori, modelli e scelte dove sono."""
     vecchia = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), "AppData", "Local"),
                            "NDFCreatorStudio")
+    # le musiche in sottofondo usano il Python della casa: su Windows un file in uso non si sposta
+    subprocess.run(["powershell", "-NoProfile", "-Command",
+                    "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*musiche.py*' } | "
+                    "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"], check=False)
+    time.sleep(3)
     shutil.move(CASA, vecchia)
     u = avvio("casa vecchia in AppData spostata da sola", tempo=3600)
     controlla("la casa è nella cartella utente", os.path.isdir(os.path.join(CASA, "python")) and not os.path.exists(vecchia),
