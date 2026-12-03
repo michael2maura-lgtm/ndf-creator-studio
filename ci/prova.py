@@ -215,8 +215,9 @@ def installa():
     t = time.time()
     u = avvio("controllo silenzioso (seconda chat)", tempo=600)
     secondi = time.time() - t
-    controlla("controllo silenzioso veloce, niente da scaricare",
-              secondi < 120 and "scarico" not in u and "primo avvio" not in u and "pezzi grandi: OK" in u,
+    senza_musiche = "\n".join(r for r in u.splitlines() if not r.startswith("STATO musiche: IN CORSO"))
+    controlla("controllo silenzioso veloce, niente da scaricare",   # le musiche in sottofondo non fermano niente
+              secondi < 120 and "scarico" not in senza_musiche and "primo avvio" not in u and "pezzi grandi: OK" in u,
               f"{secondi:.0f} s")
     mancanze(u)
     if os.path.exists(os.path.join(STUDIO, "regole", "brand.md")) and not os.path.exists(os.path.join(DATI, "profilo.json")):
@@ -256,6 +257,9 @@ def collegamento_scrivania(conf):
 def ripara():
     """Toglie apposta tre pezzi (una musica, l'icona, il modello della faccia): il controllo li deve rimettere."""
     musiche = os.path.join(DATI, "suoni", "musiche-libere")
+    fine = time.time() + 1200   # prima finisce lo scarico in sottofondo del primo avvio (fino a 20 minuti)
+    while os.path.exists(os.path.join(CASA, "musiche-in-corso")) and time.time() < fine:
+        time.sleep(5)
     tolta = sorted(f for f in os.listdir(musiche) if f.endswith(".mp3"))[0] if os.path.isdir(musiche) else None
     if tolta:
         os.remove(os.path.join(musiche, tolta))
