@@ -14,15 +14,14 @@ Ordine deciso da Michael (2026-12-03): **il brand è la prima cosa**, appena ins
    colori. Succede solo questa volta."
 3. Il brand in chat, tutto: `regole/brand.md`. Se `DATI/profilo.json` ha già il colore (brand fatto e primo avvio
    lasciato a metà), salta questo passo.
-4. Poi le cartelle, in UN messaggio, proponendo quelle di serie:
-   "Le clip da montare le metti in **1 - Clip da montare** e io ti lascio i video finiti in **2 - Video finiti**,
-   tutte e due nella cartella NDF Creator Studio della tua cartella utente. Va bene così, o preferisci altre
-   cartelle?" Con un sì (o se non gli importa): `PY "STUDIO/strumenti/primo_avvio.py"`; con altre cartelle:
-   `PY "STUDIO/strumenti/primo_avvio.py" --clip "<cartella>" --finiti "<cartella>"`. Crea le cartelle, le scrive in
-   `CASA/config.json`, mette sulla Scrivania il collegamento alle cartelle ("NDF Creator Studio - Video") e apre la
-   cartella delle clip. Di' in una riga che le cartelle le trova anche sulla Scrivania.
-5. Poi chiedi il primo video: "Metti il video in 1 - Clip da montare (o trascinalo qui in chat) e dimmi: monta il
-   video."
+4. Poi le cartelle, **senza domande** (Michael 2026-12-03, come Cecilia, Gabry ed Editando: cartelle di serie, si
+   cambiano solo se il cliente lo chiede): `PY "STUDIO/strumenti/primo_avvio.py"`. Crea le cartelle di serie, le
+   scrive in `CASA/config.json`, mette sulla Scrivania il collegamento alle cartelle ("NDF Creator Studio - Video") e
+   apre la cartella delle clip. Se il cliente aveva già detto dove vuole le cartelle, usa
+   `--clip "<cartella>" --finiti "<cartella>"`.
+5. Poi, in UN messaggio, le cartelle e il primo video: "Ti ho aperto la cartella **1 - Clip da montare**: metti lì
+   il video (o trascinalo qui in chat) e dimmi: monta il video. I video finiti li trovi in **2 - Video finiti**.
+   Tutte e due le trovi anche sulla Scrivania, in NDF Creator Studio - Video."
 
 Rifare il primo avvio ("cambia le cartelle"): mostra in due righe le cartelle di adesso e cambia solo quello che
 chiede, con `primo_avvio.py --clip/--finiti`. Mai cancellare stili, scelte o cartelle.

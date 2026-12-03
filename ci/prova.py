@@ -354,7 +354,11 @@ def reel_effetti(nome, poco_spazio):
                  {"tipo": "postit", "da": round(d * 0.7, 2), "a": round(d * 0.7 + 1.8, 2), "testo": "Fatto bene"}]}
     with open(os.path.join(cart, "piano.json"), "w", encoding="utf-8") as f:
         json.dump(piano, f, ensure_ascii=False)
-    video = rendi(nome, "Talking head con effetti e disco quasi pieno" if poco_spazio else "Talking head con effetti", poco_spazio)
+    try:
+        video = rendi(nome, "Talking head con effetti e disco quasi pieno" if poco_spazio else "Talking head con effetti",
+                      poco_spazio)
+    finally:   # il giro dopo del robot riparte senza effetti accesi (se no il reel Pulito si ferma su EFFETTI DIMENTICATI)
+        os.remove(os.path.join(DATI, "scelte.json"))
     controlla("scritta dietro la testa fatta (ritaglio della persona)",
               any(x.startswith("rit-") and x.endswith(".webm") for x in os.listdir(cart)))
     return video
