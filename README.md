@@ -22,7 +22,9 @@ apportare modifiche?", clicca **Sì**). Poi chiudi del tutto l'app, riaprila, ap
 **/monta-video installa NDF Creator Studio**. Se Claude chiede "quale studio?", lo studio non è ancora caricato: chiudi del tutto
 l'app (Esci, non solo la finestra), riaprila e riscrivilo in una chat nuova.
 
-**Oppure con i pulsanti** (su Windows serve prima [Git](https://git-scm.com/download/win)):
+**Oppure con i pulsanti.** Su Windows serve prima Git: in Code apri una chat nuova, scrivi *Installa Git su questo
+computer con winget* e clicca **Consenti**. Poi chiudi del tutto l'app (icona di Claude vicino all'orologio, tasto
+destro, **Esci**) e riaprila.
 1. Apri l'app Claude e vai nella scheda **Code**.
 2. Clicca il **+** accanto alla casella dei messaggi, poi **Plugins**, poi **Browse plugins**.
 3. In alto a destra clicca **Add**, poi **Add marketplace**, poi **Add from a repository**.
@@ -40,8 +42,8 @@ https://github.com/michael2maura-lgtm/ndf-creator-studio
 ```
 
 Lo studio si prepara da solo: si scarica i suoi programmi (Python, Node e ffmpeg) in una cartella sua, senza
-password e senza toccare il resto del computer. Poi ti fa due domande, dove metti le clip da montare e dove vuoi i
-video finiti, e intanto scarica in sottofondo gli strumenti di montaggio (lo studio scarica circa 3 GB in tutto, una volta sola). Quando Claude
+password e senza toccare il resto del computer. Poi fa con te il tuo brand (i tuoi colori) e crea da solo le
+cartelle per le clip e per i video finiti, senza domande; intanto scarica in sottofondo gli strumenti di montaggio (lo studio scarica circa 3 GB in tutto, una volta sola). Quando Claude
 chiede il permesso per i comandi dello studio, clicca **Consenti**.
 
 Sulla Scrivania trovi l'icona **NDF Creator Studio**: doppio clic e si apre la pagina dove scegli il tuo stile.
