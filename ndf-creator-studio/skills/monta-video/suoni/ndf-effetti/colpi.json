@@ -1,0 +1,866 @@
+{
+ "_nota": "Effetti dello studio NDF. Per ogni suono, in secondi: attacco (dove comincia a sentirsi), colpo (il punto più forte: va messo sul taglio o sul movimento), fine; pool = le transizioni per cui va bene.",
+ "suoni": {
+  "whoosh-aria/air-whoosh-transition-01.wav": {
+   "attacco": 0.19,
+   "colpo": 0.46,
+   "fine": 0.75,
+   "pool": [
+    "zoom",
+    "dinamica"
+   ]
+  },
+  "whoosh-aria/air-whoosh-transition-02.wav": {
+   "attacco": 0.13,
+   "colpo": 0.45,
+   "fine": 0.79,
+   "pool": [
+    "zoom",
+    "dinamica"
+   ]
+  },
+  "whoosh-aria/air-whoosh-transition-03.wav": {
+   "attacco": 0.16,
+   "colpo": 0.44,
+   "fine": 0.62,
+   "pool": [
+    "zoom",
+    "dinamica"
+   ]
+  },
+  "whoosh-aria/riser-rising-04.wav": {
+   "attacco": 0.65,
+   "colpo": 1.65,
+   "fine": 1.95,
+   "pool": [
+    "zoom",
+    "dinamica"
+   ]
+  },
+  "otturatore/camera-shutter-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.07,
+   "fine": 0.09,
+   "pool": [
+    "camera"
+   ]
+  },
+  "otturatore/iris-aperture-02.wav": {
+   "attacco": 0.05,
+   "colpo": 0.17,
+   "fine": 0.25,
+   "pool": [
+    "camera"
+   ]
+  },
+  "tic/counter-scroll-tick-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.96,
+   "pool": [
+    "ingranaggi"
+   ]
+  },
+  "tic/counter-scroll-tick-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.2,
+   "fine": 0.99,
+   "pool": [
+    "ingranaggi"
+   ]
+  },
+  "tic/counter-scroll-tick-03.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.96,
+   "pool": [
+    "ingranaggi"
+   ]
+  },
+  "tic/latch-lock-01.wav": {
+   "attacco": 0.04,
+   "colpo": 0.04,
+   "fine": 0.12,
+   "pool": [
+    "ingranaggi"
+   ]
+  },
+  "tic/switch-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.13,
+   "pool": [
+    "ingranaggi"
+   ]
+  },
+  "tic/switch-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.13,
+   "pool": [
+    "ingranaggi"
+   ]
+  },
+  "tic/switch-03.wav": {
+   "attacco": 0.0,
+   "colpo": 0.13,
+   "fine": 0.21,
+   "pool": [
+    "ingranaggi"
+   ]
+  },
+  "tic/switch-04.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.14,
+   "pool": [
+    "ingranaggi"
+   ]
+  },
+  "tic/tick-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.01,
+   "fine": 0.01,
+   "misurato": true
+  },
+  "tic/tick-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.01,
+   "fine": 0.02,
+   "misurato": true
+  },
+  "tic/tick-04.wav": {
+   "attacco": 0.02,
+   "colpo": 0.04,
+   "fine": 0.05,
+   "pool": [
+    "ingranaggi"
+   ]
+  },
+  "tic/toggle-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.09,
+   "pool": [
+    "ingranaggi"
+   ]
+  },
+  "tic/toggle-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.08,
+   "pool": [
+    "ingranaggi"
+   ]
+  },
+  "tic/toggle-03.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.09,
+   "pool": [
+    "ingranaggi"
+   ]
+  },
+  "tic/toggle-04.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.06,
+   "pool": [
+    "ingranaggi"
+   ]
+  },
+  "flash/flash-bulb-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.02,
+   "fine": 0.22,
+   "pool": [
+    "flash",
+    "camera"
+   ]
+  },
+  "campanello/bell-notification-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.05,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "campanello/confirm-success-ding-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.27,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "campanello/confirm-success-ding-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.39,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "campanello/confirm-success-ding-03.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.14,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "campanello/confirm-success-ding-04.wav": {
+   "attacco": 0.02,
+   "colpo": 0.16,
+   "fine": 0.43,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "campanello/glass-crystal-tink-00.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.08,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "campanello/glass-crystal-tink-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.08,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "campanello/glass-crystal-tink-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.07,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "campanello/glass-ding-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.15,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "campanello/glass-ding-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.04,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "campanello/glass-ding-03.wav": {
+   "attacco": 0.02,
+   "colpo": 0.05,
+   "fine": 0.1,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "campanello/glass-ding-04.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.01,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "campanello/glass-ding-05.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.03,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "campanello/glass-ding-06.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.03,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "campanello/notification-message-01.wav": {
+   "attacco": 0.02,
+   "colpo": 0.16,
+   "fine": 0.43,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "campanello/notification-message-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.05,
+   "fine": 0.29,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "campanello/notification-message-03.wav": {
+   "attacco": 0.0,
+   "colpo": 0.05,
+   "fine": 0.27,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "campanello/sparkle-shimmer-light-04.wav": {
+   "attacco": 0.0,
+   "colpo": 0.13,
+   "fine": 0.45,
+   "pool": [
+    "vetro"
+   ]
+  },
+  "colpo/impact-hit-soft-00.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.05,
+   "pool": [
+    "colpo"
+   ]
+  },
+  "colpo/impact-hit-soft-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.1,
+   "pool": [
+    "colpo"
+   ]
+  },
+  "colpo/impact-hit-soft-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.06,
+   "pool": [
+    "colpo"
+   ]
+  },
+  "colpo/impact-hit-soft-03.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.07,
+   "pool": [
+    "colpo"
+   ]
+  },
+  "colpo/kick-drum-thud-03.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.45,
+   "pool": [
+    "colpo"
+   ]
+  },
+  "colpo/knock-wood-tick-00.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.06,
+   "pool": [
+    "colpo"
+   ]
+  },
+  "colpo/knock-wood-tick-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.05,
+   "pool": [
+    "colpo"
+   ]
+  },
+  "colpo/knock-wood-tick-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.06,
+   "pool": [
+    "colpo"
+   ]
+  },
+  "colpo/punch-hit-00.wav": {
+   "attacco": 0.0,
+   "colpo": 0.02,
+   "fine": 0.15,
+   "pool": [
+    "colpo"
+   ]
+  },
+  "colpo/punch-hit-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.03,
+   "fine": 0.14,
+   "pool": [
+    "colpo"
+   ]
+  },
+  "colpo/punch-hit-02.wav": {
+   "attacco": 0.01,
+   "colpo": 0.04,
+   "fine": 0.19,
+   "pool": [
+    "colpo"
+   ]
+  },
+  "colpo/thud-hit-light-00.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.05,
+   "pool": [
+    "colpo"
+   ]
+  },
+  "colpo/thud-hit-light-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.11,
+   "pool": [
+    "colpo"
+   ]
+  },
+  "colpo/thud-hit-light-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.06,
+   "pool": [
+    "colpo"
+   ]
+  },
+  "interfaccia/error-negative-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.06,
+   "fine": 0.13,
+   "misurato": true
+  },
+  "interfaccia/error-negative-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.01,
+   "fine": 0.16,
+   "misurato": true
+  },
+  "interfaccia/error-negative-03.wav": {
+   "attacco": 0.01,
+   "colpo": 0.06,
+   "fine": 0.29,
+   "misurato": true
+  },
+  "interfaccia/error-negative-04.wav": {
+   "attacco": 0.0,
+   "colpo": 0.01,
+   "fine": 0.09,
+   "misurato": true
+  },
+  "interfaccia/glitch-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.01,
+   "fine": 0.02,
+   "misurato": true
+  },
+  "interfaccia/glitch-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.01,
+   "fine": 0.03,
+   "misurato": true
+  },
+  "interfaccia/swish-02.wav": {
+   "attacco": 0.03,
+   "colpo": 0.17,
+   "fine": 0.23,
+   "misurato": true
+  },
+  "interfaccia/swish-air-03.wav": {
+   "attacco": 0.05,
+   "colpo": 0.24,
+   "fine": 0.37,
+   "misurato": true
+  },
+  "carta/cloth-flap-01.wav": {
+   "attacco": 0.07,
+   "colpo": 0.21,
+   "fine": 0.53,
+   "misurato": true
+  },
+  "carta/cloth-flap-02.wav": {
+   "attacco": 0.06,
+   "colpo": 0.11,
+   "fine": 0.33,
+   "misurato": true
+  },
+  "carta/cloth-flap-03.wav": {
+   "attacco": 0.01,
+   "colpo": 0.17,
+   "fine": 0.47,
+   "misurato": true
+  },
+  "carta/cloth-flap-04.wav": {
+   "attacco": 0.0,
+   "colpo": 0.09,
+   "fine": 0.36,
+   "misurato": true
+  },
+  "carta/paper-card-place-01.wav": {
+   "attacco": 0.13,
+   "colpo": 0.17,
+   "fine": 0.21,
+   "misurato": true
+  },
+  "carta/paper-card-place-02.wav": {
+   "attacco": 0.04,
+   "colpo": 0.2,
+   "fine": 0.24,
+   "misurato": true
+  },
+  "carta/paper-card-place-03.wav": {
+   "attacco": 0.29,
+   "colpo": 0.46,
+   "fine": 0.5,
+   "misurato": true
+  },
+  "carta/paper-page-flip-01.wav": {
+   "attacco": 0.07,
+   "colpo": 0.59,
+   "fine": 0.68,
+   "misurato": true
+  },
+  "carta/paper-page-flip-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.04,
+   "fine": 0.37,
+   "misurato": true
+  },
+  "carta/paper-page-flip-03.wav": {
+   "attacco": 0.03,
+   "colpo": 0.04,
+   "fine": 0.21,
+   "misurato": true
+  },
+  "penna/pen-scratch-writing-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.01,
+   "fine": 0.13,
+   "pool": [
+    "lettere"
+   ]
+  },
+  "penna/pen-scratch-writing-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.1,
+   "fine": 0.13,
+   "pool": [
+    "lettere"
+   ]
+  },
+  "penna/pen-scratch-writing-03.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.12,
+   "pool": [
+    "lettere"
+   ]
+  },
+  "penna/pen-scribble-writing-01.wav": {
+   "attacco": 0.02,
+   "colpo": 0.11,
+   "fine": 0.54,
+   "pool": [
+    "lettere"
+   ]
+  },
+  "penna/pen-scribble-writing-02.wav": {
+   "attacco": 0.03,
+   "colpo": 0.08,
+   "fine": 0.78,
+   "pool": [
+    "lettere"
+   ]
+  },
+  "pop/click-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.02,
+   "pool": [
+    "morph"
+   ]
+  },
+  "pop/click-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.01,
+   "fine": 0.01,
+   "misurato": true
+  },
+  "pop/click-03.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.01,
+   "misurato": true
+  },
+  "pop/click-04.wav": {
+   "attacco": 0.0,
+   "colpo": 0.01,
+   "fine": 0.01,
+   "misurato": true
+  },
+  "pop/click-05.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.01,
+   "misurato": true
+  },
+  "pop/click-soft-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.01,
+   "fine": 0.03,
+   "pool": [
+    "morph"
+   ]
+  },
+  "pop/click-soft-02.wav": {
+   "attacco": 0.01,
+   "colpo": 0.01,
+   "fine": 0.05,
+   "pool": [
+    "morph"
+   ]
+  },
+  "pop/click-soft-03.wav": {
+   "attacco": 0.02,
+   "colpo": 0.02,
+   "fine": 0.05,
+   "pool": [
+    "morph"
+   ]
+  },
+  "pop/pop-drop-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.03,
+   "pool": [
+    "morph"
+   ]
+  },
+  "pop/pop-drop-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.05,
+   "pool": [
+    "morph"
+   ]
+  },
+  "pop/pop-drop-03.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.06,
+   "pool": [
+    "morph"
+   ]
+  },
+  "pop/pop-pluck-tonal-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.06,
+   "pool": [
+    "morph"
+   ]
+  },
+  "pop/pop-pluck-tonal-02.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.08,
+   "pool": [
+    "morph"
+   ]
+  },
+  "pop/pop-soft-bubble-04.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.07,
+   "pool": [
+    "morph"
+   ]
+  },
+  "scorri/reveal-appear-01.wav": {
+   "attacco": 0.01,
+   "colpo": 0.13,
+   "fine": 0.25,
+   "pool": [
+    "dinamica",
+    "maschera"
+   ]
+  },
+  "scorri/reveal-appear-02.wav": {
+   "attacco": 0.01,
+   "colpo": 0.13,
+   "fine": 0.19,
+   "pool": [
+    "dinamica",
+    "maschera"
+   ]
+  },
+  "scorri/reveal-appear-03.wav": {
+   "attacco": 0.01,
+   "colpo": 0.2,
+   "fine": 0.21,
+   "pool": [
+    "dinamica",
+    "maschera"
+   ]
+  },
+  "scorri/reveal-appear-04.wav": {
+   "attacco": 0.07,
+   "colpo": 0.25,
+   "fine": 0.41,
+   "pool": [
+    "dinamica",
+    "maschera"
+   ]
+  },
+  "scorri/slide-card-swipe-01.wav": {
+   "attacco": 0.15,
+   "colpo": 0.15,
+   "fine": 0.19,
+   "pool": [
+    "dinamica",
+    "maschera"
+   ]
+  },
+  "scorri/slide-card-swipe-02.wav": {
+   "attacco": 0.06,
+   "colpo": 0.07,
+   "fine": 0.1,
+   "pool": [
+    "dinamica",
+    "maschera"
+   ]
+  },
+  "scorri/slide-card-swipe-03.wav": {
+   "attacco": 0.07,
+   "colpo": 0.08,
+   "fine": 0.12,
+   "pool": [
+    "dinamica",
+    "maschera"
+   ]
+  },
+  "scorri/slide-card-swipe-04.wav": {
+   "attacco": 0.1,
+   "colpo": 0.11,
+   "fine": 0.17,
+   "pool": [
+    "dinamica",
+    "maschera"
+   ]
+  },
+  "scorri/slide-close-01.wav": {
+   "attacco": 0.0,
+   "colpo": 0.12,
+   "fine": 0.25,
+   "pool": [
+    "dinamica",
+    "maschera"
+   ]
+  },
+  "scorri/slide-close-02.wav": {
+   "attacco": 0.08,
+   "colpo": 0.12,
+   "fine": 0.25,
+   "pool": [
+    "dinamica",
+    "maschera"
+   ]
+  },
+  "scorri/slide-close-03.wav": {
+   "attacco": 0.0,
+   "colpo": 0.0,
+   "fine": 0.21,
+   "pool": [
+    "dinamica",
+    "maschera"
+   ]
+  },
+  "scorri/slide-close-04.wav": {
+   "attacco": 0.05,
+   "colpo": 0.16,
+   "fine": 0.35,
+   "pool": [
+    "dinamica",
+    "maschera"
+   ]
+  },
+  "scorri/slide-glide-03.wav": {
+   "attacco": 0.07,
+   "colpo": 0.22,
+   "fine": 0.44,
+   "pool": [
+    "dinamica",
+    "maschera"
+   ]
+  },
+  "scorri/swipe-reveal-slide-01.wav": {
+   "attacco": 0.09,
+   "colpo": 0.23,
+   "fine": 0.29,
+   "pool": [
+    "dinamica",
+    "maschera"
+   ]
+  },
+  "scorri/swish-card-fan-01.wav": {
+   "attacco": 0.1,
+   "colpo": 0.58,
+   "fine": 0.61,
+   "pool": [
+    "dinamica",
+    "maschera"
+   ]
+  },
+  "scorri/swish-card-fan-02.wav": {
+   "attacco": 0.52,
+   "colpo": 1.05,
+   "fine": 1.08,
+   "pool": [
+    "dinamica",
+    "maschera"
+   ]
+  },
+  "macchina-scrivere/typewriter-typing-01.wav": {
+   "attacco": 0.02,
+   "colpo": 0.1,
+   "fine": 0.75,
+   "pool": [
+    "lettere"
+   ]
+  },
+  "zoom/zoom-whoosh-short-01.wav": {
+   "attacco": 0.11,
+   "colpo": 0.27,
+   "fine": 0.41,
+   "pool": [
+    "zoom"
+   ]
+  },
+  "zoom/zoom-whoosh-short-02.wav": {
+   "attacco": 0.05,
+   "colpo": 0.18,
+   "fine": 0.36,
+   "pool": [
+    "zoom"
+   ]
+  },
+  "zoom/zoom-whoosh-short-03.wav": {
+   "attacco": 0.08,
+   "colpo": 0.2,
+   "fine": 0.27,
+   "pool": [
+    "zoom"
+   ]
+  }
+ }
+}
