@@ -14,7 +14,7 @@ Ordine deciso da Michael (2026-12-03): **il brand è la prima cosa**, appena ins
    colori. Succede solo questa volta."
 3. Il brand in chat, tutto: `regole/brand.md`. Se `DATI/profilo.json` ha già il colore (brand fatto e primo avvio
    lasciato a metà), salta questo passo.
-4. Poi le cartelle, **senza domande** (Michael 2026-12-03, come Cecilia, Gabry ed Editando: cartelle di serie, si
+4. Poi le cartelle, **senza domande** (Michael 2026-12-03: cartelle di serie, si
    cambiano solo se il cliente lo chiede): `PY "STUDIO/strumenti/primo_avvio.py"`. Crea le cartelle di serie, le
    scrive in `CASA/config.json`, mette sulla Scrivania il collegamento alle cartelle ("NDF Creator Studio - Video") e
    apre la cartella delle clip. Se il cliente aveva già detto dove vuole le cartelle, usa
