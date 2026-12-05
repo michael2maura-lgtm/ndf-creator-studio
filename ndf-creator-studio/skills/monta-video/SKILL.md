@@ -107,8 +107,9 @@ Una pagina o un montaggio che resta fermo senza motivo: rilancia il controllo pr
   "<file>"` (stampa il percorso nuovo: monta quello), così resta anche dopo la chat.
 
 ## Lo stile
-I format che il cliente vede (Michael, 2026-11-30): **Talking head** (`pulito`: la persona che parla in camera; sopra
-ci sono solo gli effetti che sceglie il cliente nella scheda Effetti, e la scelta "Quanta grafica" dice quanto spesso:
+I format che il cliente vede (Michael, 2026-11-30): **Talking head** (`pulito`: la persona che parla in camera, col ritmo
+dei talking head veri; sopra ci sono scene create ogni volta da quello che dice, mai scene pronte: `stili/pulito/stile.md`
+e `strumenti/scena_libera.py`; in più gli effetti che sceglie il cliente nella scheda Effetti, e "Quanta grafica" dice quanto spesso:
 poca = il gancio e poi al massimo uno ogni 15 secondi, la giusta = uno ogni 8-10 secondi, tanta = qualcosa ogni 4-5
 secondi; è in scelte.json "grafica" e nella riga SCELTE DEL CLIENTE), **Schermo diviso** (`diviso-forte`, per gli how
 to e i tutorial: titolo grosso in alto e un disegno per ogni frase, la persona in una cornice, sempre fisso; quando

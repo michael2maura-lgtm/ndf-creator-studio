@@ -86,6 +86,7 @@ import effetti_sopra
 import effetti_chiaro
 import effetti_piu
 import effetti_testimonianza
+import scena_libera   # la scena creata sul momento dal testo (05/12/2026)
 import sottotitoli
 import ritocchi
 import suoni_reel
@@ -151,7 +152,8 @@ SENZA_RESPIRO = {"scena", "pannello", "zoom", "bianconero", "luce", "dietro", "s
                  "cornice", "telefono", "telefono3d", "orbita", "muro", "grafico", "app", "pallini", "cartellini", "rivista",
                  "scorri", "immagini", "fondale", "mosaico", "carosello", "dentro", "sfocato", "raggi", "collage", "reel",
                  "fondo", "numeri", "nastro", "adesivo",
-                 "barra", "scontrino", "carrello", "sondaggio", "voto", "top", "citazione"}   # queste ondeggiano già da sole
+                 "barra", "scontrino", "carrello", "sondaggio", "voto", "top", "citazione",   # queste ondeggiano già da sole
+                 "libera"}   # la scena libera fa respirare i suoi pezzi da sola
 JS_RESPIRO = """document.querySelectorAll('.resp').forEach(w => {
   const da = +w.dataset.da, a = +w.dataset.a, R = w.getBoundingClientRect(), k = R.width / 1080 || 1;
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, z = 0, pieno = false;
@@ -177,7 +179,7 @@ JS_RESPIRO = """document.querySelectorAll('.resp').forEach(w => {
 });"""
 
 TEMPI_LUNGHI = {"zoom", "targhetta", "bianconero", "luce", "schermo", "fondo", "dentro", "sfocato", "pannello", "scena",
-                "telefono", "percorso", "colore"}   # stati d'animo, sfondi e scene: durano quanto il pezzo, non sono schede
+                "telefono", "percorso", "colore", "libera"}   # stati d'animo, sfondi e scene: durano quanto il pezzo, non sono schede
 
 
 def accorcia(e):
@@ -2622,7 +2624,9 @@ ZOOM_OGNI = 5.0   # secondi minimi tra due cambi (Michael, 14/11: "troppi zoom" 
 def zoom_sui_tagli(r, cart, piano, stile, faccia, riq):
     """A ogni taglio lo zoom cambia livello (largo, stretto, largo, più stretto), centrato sulla faccia, così il salto
     tra due pezzi non si nota. Si salta dove c'è una grafica o uno zoom del piano, e alla fine si torna a 1.
-    piano o stile.json: "zoom_tagli": false per spegnerlo; stile.json "zoom_tagli_da": secondi (Talking head: niente nei primi 5 s)."""
+    piano o stile.json: "zoom_tagli": false per spegnerlo; stile.json "zoom_tagli_da": secondi (niente prima, c'è il gancio);
+    stile.json "zoom_ogni" (secondi minimi tra due cambi, di serie 5) e "zoom_livelli" (le inquadrature che si alternano)."""
+    ogni, livelli = stile.get("zoom_ogni", ZOOM_OGNI), stile.get("zoom_livelli", ZOOM_LIVELLI)
     if not piano.get("zoom_tagli", stile.get("zoom_tagli", True)) or riq or stile.get("layout") == "diviso":
         return
     p = os.path.join(cart, "segmenti.json")
@@ -2656,18 +2660,37 @@ def zoom_sui_tagli(r, cart, piano, stile, faccia, riq):
         fine_frase = bool(prima) and prima[-1]["testo"].rstrip()[-1:] in ".?!,;:"   # il taglio cade alla fine di una frase
         nuova_frase, prec = base != prec or fine_frase, base
         # solo tra una frase e l'altra (non sui tagli delle pause), al massimo uno ogni ZOOM_OGNI secondi
-        if t == 0 or not nuova_frase or t - ultimo < ZOOM_OGNI or t < da_quando or t > fine - 0.3 \
+        if t == 0 or not nuova_frase or t - ultimo < ogni or t < da_quando or t > fine - 0.3 \
                 or any(a <= t <= b for a, b in occupati):
             continue
         k += 1
         x, y = r.viso(faccia, t)
-        livello = ZOOM_LIVELLI[k % len(ZOOM_LIVELLI)]
+        livello = livelli[k % len(livelli)]
         if k % 2:   # a scatto, sul taglio
             r.tl.append(f'tl.set("#cam",{{transformOrigin:"{x:.0f}px {y:.0f}px",scale:{livello}}},{t:.3f});')
         else:       # lento: ci si avvicina piano per un secondo e mezzo
             r.tl.append(f'tl.set("#cam",{{transformOrigin:"{x:.0f}px {y:.0f}px"}},{t:.3f});'
                         f'tl.to("#cam",{{scale:{livello},duration:1.5,ease:"sine.inOut"}},{t:.3f});')
         ultimo, n = t, n + 1
+    fermo = stile.get("zoom_max_fermo")
+    if fermo and parole:
+        # mai più di `fermo` secondi con l'immagine ferma (talking head veri: qualcosa cambia ogni 2-3 s). Dove non c'è
+        # un taglio, una grafica o uno zoom, una spinta lenta che parte all'inizio di una parola (senza taglio, mai a scatto)
+        eventi = sorted([0.0] + [float(x) for x in re.findall(r'tl\.(?:set|to)\("#cam",\{[^}]*scale:[^}]*\},([\d.]+)\)', "".join(r.tl))]
+                        + [x for ab in occupati for x in ab if x < 1e8])
+        livello_ora = 1.0
+        for w in parole:
+            t = w["da"]
+            if t < max(da_quando, 2.6) or t > fine - 1.5 or any(a <= t <= b for a, b in occupati):
+                continue
+            prima = max([e for e in eventi if e <= t] or [0.0])
+            if t - prima >= fermo - 1.2:
+                livello_ora = 1.12 if livello_ora != 1.12 else 1.2
+                x, y = r.viso(faccia, t)
+                r.tl.append(f'tl.set("#cam",{{transformOrigin:"{x:.0f}px {y:.0f}px"}},{t:.3f});'
+                            f'tl.to("#cam",{{scale:{livello_ora},duration:1.4,ease:"sine.inOut"}},{t:.3f});')
+                eventi.append(t)
+                n += 1
     for a, _ in occupati:   # prima di ogni grafica l'inquadratura torna larga
         r.tl.append(f'tl.set("#cam",{{scale:1}},{max(a, 0):.3f});')
     if fine < 1e9:
@@ -2717,6 +2740,7 @@ def costruisci(cart, piano, stile, cart_stile, parole, faccia, D, zone_html=""):
     reel = os.path.join(cart, "reel")
     r = Reel(stile, cart_stile, reel, D)
     r.vol_transizione = piano.get("transizione_vol")
+    r.cart_video = cart   # le immagini della scena libera (logo, schermata) possono stare nella cartella del video
     os.makedirs(r.assets, exist_ok=True)
     dest = os.path.join(r.assets, "tagliato.mp4")
     if os.path.exists(dest):
@@ -2819,7 +2843,7 @@ def costruisci(cart, piano, stile, cart_stile, parole, faccia, D, zone_html=""):
         prima = len(r.corpo)
         con_numeri = tipo == "fondo" and any(x.get("tipo") == "numeri" and x.get("da", 0) < e.get("a", 0) and e.get("da", 0) < x.get("a", 0)
                                              for x in piano.get("elementi", []))   # il fondo dei passi numerati va con loro
-        if tipo not in ("scena", "pannello") and not con_numeri and accesi is not None and effetti.chiave_di(e) not in accesi:   # le scene sono lo stile, non un effetto
+        if tipo not in ("scena", "pannello", "libera") and not con_numeri and accesi is not None and effetti.chiave_di(e) not in accesi:   # le scene sono lo stile, non un effetto; la libera si crea dal testo
             print(f'NOTA: "{effetti.CATALOGO.get(effetti.chiave_di(e), {}).get("nome", effetti.chiave_di(e))}" non è tra gli effetti accesi, lo salto')
             continue
         if tipo == "scena" and stile.get("modello") and not stile.get("scene"):
@@ -2928,6 +2952,8 @@ def costruisci(cart, piano, stile, cart_stile, parole, faccia, D, zone_html=""):
             effetti_liste.TIPI[tipo](r, e, faccia)
         elif tipo in effetti_sfondi.TIPI:
             effetti_sfondi.TIPI[tipo](r, e, faccia)
+        elif tipo in scena_libera.TIPI:
+            scena_libera.TIPI[tipo](r, e, faccia)
         # mentre l'effetto resta sullo schermo non sta mai fermo: lo avvolge un contenitore che ondeggia piano
         # (gli effetti a tutto schermo e quelli che si muovono già per conto loro restano come sono)
         inizio = e.get("da") if isinstance(e.get("da"), (int, float)) else _primo_tempo(e.get("voci"))
@@ -3463,6 +3489,7 @@ function orbita(sel, cx, cy, da, a, giri) {{
   tl.to(o, {{t: a - da, duration: a - da, ease: "none", onUpdate: posa}}, da);
 }}
 {JS_CONTA}
+{scena_libera.JS if getattr(r, "usa_libera", False) else ""}
 cronometro("#tc", 0, {D:.3f});
 tl.to("#mir", {{opacity: 0, duration: 0.25}}, {MIRINO_FINO if stile.get("mirino", True) else 0});
 {chr(10).join(r.tl)}
@@ -3474,6 +3501,8 @@ window.__timelines["main"] = tl;
 """
     if getattr(r, "usa_nuovi", False):   # gli effetti nuovi: il colore del brand come variabile
         pagina = pagina.replace("</style>", f":root{{--acc:{stile['colori']['accento']}}}" + effetti_nuovi.CSS + "</style>", 1)
+    if getattr(r, "usa_libera", False):
+        pagina = pagina.replace("</style>", scena_libera.CSS + "</style>", 1)
     if getattr(r, "usa_app", False):
         pagina = pagina.replace("</style>", CSS_APP + "</style>", 1)
     if riq:   # fondo chiaro, scritte scure: come lo Show and Tell

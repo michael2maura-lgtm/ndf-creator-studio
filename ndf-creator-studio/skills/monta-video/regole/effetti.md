@@ -6,8 +6,18 @@ Quali effetti usare lo dicono le scelte del cliente (`regole/scelte.md`). PY e S
 ## Il motore grafica (tutti gli stili pronti)
 Gli stili pronti hanno tutti
 `"motore": "grafica"`: motion graphics sopra la persona (titoli, targhette, parola gigante, cornice, telefono,
-contatore). Formato in cima a `strumenti/grafica.py`, esempi di elementi in `esempi/grafica.json` ed
-`esempi/impact-semplice.json`. Ogni grafica nasce da una frase detta in quel momento, con le parole dette.
+contatore). Formato in cima a `strumenti/grafica.py`. Ogni grafica nasce da una frase detta in quel momento, con le parole dette.
+`esempi/grafica.json` e `esempi/impact-semplice.json` mostrano solo come si scrive il piano: il loro contenuto viene da un
+video di Michael e non si ricopia mai (niente ChatGPT, contatore delle 15 domande, «commenta INFO» se il cliente non li dice).
+
+## Le scene create sul momento ("tipo": "libera")
+Regola fissa (Michael, 02/12 e 05/12/2026): uno stile dà solo la forma; le scene si creano ogni volta dal testo del
+cliente, così due clienti con lo stesso stile non hanno mai le stesse scene.
+- Formato e mattoncini (testo, scheda, disegno svg, immagine, barra) in cima a `strumenti/scena_libera.py`.
+- Cosa mettere e quando: le regole «frase → scena» dello stile (Talking head: `stili/pulito/stile.md`).
+- Le scene libere non sono effetti da scegliere: valgono sempre, anche se il cliente non ha acceso niente.
+- Mai due scene costruite allo stesso modo di fila; prima di montare guarda i piani degli ultimi video dello stesso
+  cliente e non ripetere le stesse scene.
 Catalogo degli effetti in `strumenti/effetti.py`.
 
 ## Gli effetti in più
