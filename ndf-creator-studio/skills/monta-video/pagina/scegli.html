@@ -203,12 +203,6 @@ const miei = () => D.stili.filter(s => s.mio);
 const modelli = () => D.stili.filter(s => s.modello);
 // "Quanta grafica" (Michael, 2026-11-30): non cambia modello, dice solo quanto spesso lo studio mette gli effetti scelti
 const GRAFICA = [["poca", "Poca", "Il gancio, poi un effetto ogni 15 secondi al massimo"], ["la giusta", "La giusta", "Un effetto ogni 8-10 secondi"], ["tanta", "Tanta", "Qualcosa ogni 4-5 secondi"]];
-// stili tolti (Michael, 2026-11-30 e 2026-12-02): chi li aveva salvati passa da solo a uno stile che c'è (come comune.STILI_TOLTI)
-const VECCHI = {diviso: "diviso-forte", "diviso-pulito": "diviso-forte", immagini: "pulito", "primo-piano": "pulito", chiaro: "pulito", energia: "pulito",
-  glow: "pulito", scene: "pulito", "ndf-grafica": "pulito", ndf: "pulito", linee: "pulito", racconto: "pulito", luce: "pulito", testimonianza: "pulito"};
-const NOMI_VECCHI = {diviso: "Diviso", "diviso-pulito": "Diviso chiaro", immagini: "Con immagini", "primo-piano": "Primo piano", chiaro: "Chiaro", energia: "Energia",
-  glow: "Glow", scene: "Scene", "ndf-grafica": "Impact", ndf: "NDF", linee: "Linee", racconto: "Racconto", luce: "Luce", testimonianza: "Testimonianza"};
-const GRAFICA_VECCHI = {chiaro: "la giusta", energia: "tanta"};   // la "grafica" di chi aveva Chiaro o Energia
 const F = k => R.font.find(f => f.chiave === k);
 const sottDi = () => D.sottotitoli.find(v => v.chiave === S.sottotitoli) || D.sottotitoli[0];
 
@@ -605,9 +599,6 @@ function prendi(sc) {   // rimette nella pagina delle scelte salvate
   for (const k of ["titoli", "sott", "fisso"]) if (sc[k]) Object.assign(S[k], sc[k]);
   if (sc.accento) S.accento = sc.accento;
   S.musica = sc.musica || null;   // null = dal tono del video, "modello", "nessuna" o l'id di un brano
-  if (VECCHI[S.stile]) { avviso(NOMI_VECCHI[S.stile] + " non c'è più: ti ho messo " + stileDi(VECCHI[S.stile]).nome.replace(/^Stile /, "") + (S.stile === "immagini" ? ". Le immagini ora sono l'effetto B-roll" : ""), true);
-    if (GRAFICA_VECCHI[S.stile]) S.grafica = GRAFICA_VECCHI[S.stile];
-    S.stile = VECCHI[S.stile]; S.modello = S.stile; }
   if (S.stile && !stileDi(S.stile)) { S.stile = null; S.modello = null; }
 }
 

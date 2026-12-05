@@ -18,7 +18,7 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from comune import DATI, STILI_TOLTI, cartella_stile, leggi, scrivi, stile_autonomo  # noqa: E402
+from comune import DATI, cartella_stile, leggi, scrivi, stile_autonomo  # noqa: E402
 
 SCHEDA = """# {titolo}
 
@@ -48,9 +48,6 @@ def main():
     p.add_argument("--esempio", required=True)
     p.add_argument("--utente", default="utente")
     a = p.parse_args()
-    if a.base in STILI_TOLTI:   # uno stile tolto: si parte da quello che c'è al suo posto
-        print(f"BASE: {a.base} non c'è più, parto da {STILI_TOLTI[a.base]}")
-        a.base = STILI_TOLTI[a.base]
     nome = a.nome.lower().replace(" ", "-")
     dest = os.path.join(DATI, "stili", nome)
     if os.path.exists(dest):

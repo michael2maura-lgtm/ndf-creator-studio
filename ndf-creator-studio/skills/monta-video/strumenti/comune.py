@@ -89,9 +89,7 @@ def env_node():
 
 
 def cartella_stile(nome):
-    """Prima lo stile dell'utente (DATI/stili), poi quelli pronti che arrivano con il motore (STUDIO/stili).
-    Uno stile tolto (STILI_TOLTI, più sotto) diventa quello che c'è al suo posto: lavori e piani vecchi funzionano."""
-    nome = STILI_TOLTI.get(nome, nome)
+    """Prima lo stile dell'utente (DATI/stili), poi quelli pronti che arrivano con il motore (STUDIO/stili)."""
     for base in (DATI, STUDIO):
         c = os.path.join(base, "stili", nome)
         if os.path.isdir(c):
@@ -107,13 +105,7 @@ SCELTE = os.path.join(DATI, "scelte.json")  # quello che l'utente ha scelto nell
 GRAFICA = {"poca": (12, 15), "la giusta": (8, 10), "tanta": (4, 5)}
 GRAFICA_FRASE = {"poca": "il gancio, poi al massimo un effetto ogni 15 secondi", "la giusta": "un effetto ogni 8-10 secondi",
                  "tanta": "qualcosa ogni 4-5 secondi"}
-# Stili tolti (Michael, 2026-11-30 e 2026-12-02): non ci sono più nello studio. Chi ne ha uno in scelte.json, o lo
-# scrive nel piano, monta da solo nello stile che c'è al suo posto (e lo si dice al cliente in una riga). Valgono anche
-# se nei dati del cliente è rimasta una copia vecchia con lo stesso nome (DATI/stili/<nome>): quella non si usa più.
-STILI_TOLTI = {"chiaro": "pulito", "energia": "pulito", "primo-piano": "pulito", "immagini": "pulito", "diviso": "diviso-forte",
-               "diviso-pulito": "diviso-forte", "glow": "pulito", "scene": "pulito", "ndf-grafica": "pulito", "ndf": "pulito",
-               "linee": "pulito", "racconto": "pulito", "luce": "pulito", "testimonianza": "pulito"}
-GRAFICA_VECCHI = {"chiaro": "la giusta", "energia": "tanta"}
+# Gli stili tolti non esistono più e non hanno un sostituto (Michael, 05/12/2026: «non ha senso»): nessun cliente li ha.
 
 
 def con_le_scelte(nome_stile, stile):
@@ -152,8 +144,8 @@ def con_le_scelte(nome_stile, stile):
         nuovo["colore_scelto"] = sc["colore"]
     if sc.get("velocita"):
         nuovo["velocita"] = sc["velocita"]
-    g = sc.get("grafica") if sc.get("grafica") in GRAFICA else GRAFICA_VECCHI.get(sc.get("stile"))
-    if g and STILI_TOLTI.get(nome_stile, nome_stile) == "pulito":   # solo Talking head: quanto spesso mettere gli effetti scelti (Michael, 2026-11-30)
+    g = sc.get("grafica") if sc.get("grafica") in GRAFICA else None
+    if g and nome_stile == "pulito":   # solo Talking head: quanto spesso mettere gli effetti scelti (Michael, 2026-11-30)
         nuovo["grafica"] = g
     if sc.get("effetti") is not None:  # None = quelli dello stile; [] = nessuno (li piazza Claude dove servono)
         nuovo["effetti_scelti"] = sc["effetti"]
@@ -295,8 +287,6 @@ def riepilogo_scelte():
     except (OSError, ValueError):
         sc = {}
     nome_stile = sc.get("stile") or "pulito"
-    if nome_stile in STILI_TOLTI:
-        nome_stile = STILI_TOLTI[nome_stile]
     try:
         st = leggi(os.path.join(cartella_stile(nome_stile), "stile.json"))
     except SystemExit:
@@ -313,13 +303,12 @@ def riepilogo_scelte():
         eff = [effetti.CATALOGO[k]["nome"] for k in (sc.get("effetti") or []) if k in effetti.CATALOGO and k != "zoom"]
     except Exception:  # noqa: BLE001
         eff = []
-    pezzi = [f"stile {stile}" + ("" if sc.get("stile") else " (nella pagina non è salvato nessuno stile: uso Talking head)")
-             + (f" (il cliente aveva {sc['stile']}, che non c'è più: diglielo in una riga)" if sc.get("stile") in STILI_TOLTI else "")]
+    pezzi = [f"stile {stile}" + ("" if sc.get("stile") else " (nella pagina non è salvato nessuno stile: uso Talking head)")]
     if sott:
         pezzi.append(f"sottotitoli {sott}")
     pezzi.append(f"{len(eff)} effetti: {', '.join(eff)}" if eff else "nessun effetto acceso")
-    if STILI_TOLTI.get(sc.get("stile"), sc.get("stile") or "pulito") == "pulito":
-        g = sc.get("grafica") if sc.get("grafica") in GRAFICA else GRAFICA_VECCHI.get(sc.get("stile"), "la giusta")
+    if (sc.get("stile") or "pulito") == "pulito":
+        g = sc.get("grafica") if sc.get("grafica") in GRAFICA else "la giusta"
         pezzi.append(f"grafica {g} ({GRAFICA_FRASE[g]})")
     m = sc.get("musica")
     pezzi.append("musica: " + ("nessuna" if m == "nessuna" else "quella del modello" if m == "modello" else

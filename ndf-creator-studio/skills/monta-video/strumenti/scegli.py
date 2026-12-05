@@ -27,7 +27,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from comune import CASA, DATI, SCELTE, STILI_TOLTI, STUDIO, leggi, scrivi  # noqa: E402
+from comune import CASA, DATI, SCELTE, STUDIO, leggi, scrivi  # noqa: E402
 import libreria_suoni  # noqa: E402
 import anteprime  # noqa: E402
 
@@ -88,8 +88,8 @@ def raccogli():
             if not os.path.exists(j) or any(s["chiave"] == k for s in stili):
                 continue
             st = leggi(j)
-            if k in STILI_TOLTI or st.get("nascosto"):   # uno stile tolto (anche una sua copia vecchia rimasta nei dati
-                continue   # del cliente) e gli stili del cliente nascosti (Michael, 14/11: "ripartiamo da 0") non si mostrano
+            if st.get("nascosto"):   # gli stili del cliente nascosti (Michael, 14/11: "ripartiamo da 0") non si mostrano
+                continue
             motore = st.get("motore", "")
             di_serie = {}
             for mom, rel in st.get("suoni", {}).items():

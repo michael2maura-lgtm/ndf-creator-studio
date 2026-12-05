@@ -145,23 +145,13 @@ def effetti_dimenticati(piano, stile):
 def stile_del_piano(cart, piano):
     """Lo stile con cui si monta: quello scelto dal cliente nella pagina (scelte.json "stile"), se no Pulito.
     Senza "stile" nel piano si monta con quello scelto (Michael, 23/11: una cliente aveva scelto Pulito e 5 effetti e il
-    video usciva in un altro stile). Un altro stile solo se il cliente l'ha chiesto in chat: nel piano "stile_chiesto": true.
-    Uno stile tolto (comune.STILI_TOLTI), nella pagina o nel piano, diventa sempre quello che c'è al suo posto."""
+    video usciva in un altro stile). Un altro stile solo se il cliente l'ha chiesto in chat: nel piano "stile_chiesto": true."""
     from comune import DATI, SCELTE
     try:
         scelto = leggi(SCELTE).get("stile")
     except (OSError, ValueError):
         scelto = None
-    from comune import STILI_TOLTI
-    if scelto in STILI_TOLTI:   # modello tolto (Michael, 2026-11-30): si monta nel format nuovo
-        print(f"STILE: {scelto} non c'è più, monto in {STILI_TOLTI[scelto]} (dillo al cliente in una riga)", flush=True)
-        scelto = STILI_TOLTI[scelto]
     nome = piano.get("stile")
-    if nome in STILI_TOLTI:   # anche se il cliente l'ha chiesto per nome: gli stili tolti non si usano più
-        print(f"STILE: {nome} non c'è più, monto in {STILI_TOLTI[nome]} (dillo al cliente in una riga)", flush=True)
-        nome = piano["stile"] = STILI_TOLTI[nome]
-        with open(os.path.join(cart, "piano.json"), "w", encoding="utf-8") as f:
-            json.dump(piano, f, ensure_ascii=False, indent=1)
     if not nome:
         nome = scelto or "pulito"
         piano["stile"] = nome

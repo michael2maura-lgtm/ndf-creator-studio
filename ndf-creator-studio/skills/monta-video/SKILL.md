@@ -115,9 +115,7 @@ to e i tutorial: titolo grosso in alto e un disegno per ogni frase, la persona i
 usare ogni disegno in `stili/diviso-forte/stile.md`; le foto vere degli oggetti nominati le scegli e le scarichi da
 solo, senza chiedere), **Confronto** (`confronto`), **Domanda e risposta** (`domanda`), **Lavagna** (`lavagna`) e
 **Colonne** (`colonne`): regole nel loro `stile.md`. Se l'utente non sa quale scegliere, consiglia Talking head con
-grafica la giusta. Gli stili vecchi non ci sono più (Michael, 2026-12-02): chi ne aveva salvato uno, o lo nomina in
-chat, monta da solo in Talking head o in Schermo diviso (`comune.STILI_TOLTI`); quando lo studio stampa "non c'è più",
-diglielo in una riga. Ads non è uno stile: se il video è per le ads, finale "CLICCA QUI SOTTO", mai "commenta".
+grafica la giusta. Gli stili vecchi non esistono più e non hanno un sostituto (Michael, 05/12/2026). Ads non è uno stile: se il video è per le ads, finale "CLICCA QUI SOTTO", mai "commenta".
 "Come il 22" (Michael) non è uno stile ma un modo di montare, in qualsiasi stile: grafica forte nei primi 15-20 s,
 poi persona pulita, finale forte sul "commenta". Scheda in `DATI/esempi/come-il-22/analisi.md` (solo sul computer di
 Michael).
