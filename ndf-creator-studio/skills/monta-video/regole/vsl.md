@@ -16,7 +16,9 @@ Durata finale 10, al massimo 15 minuti. Colori e font sono quelli del suo brand 
    circa 6 minuti). Poi `tagli.json` (regole/vsl.md, passo 2) e `PY STUDIO/strumenti/vsl_taglia.py NOME`. Leggi
    `testo.txt` tutto: frasi doppie, parole sentite male (correggile in `parole.json`), durata.
 3. **Grafiche.** Scrivi `vsl.json` con le regole di regole/vsl.md (gancio movimentato, riquadri, numeri, barra,
-   frase, chiusura, clip prima dai suoi materiali poi da Pexels, musica dalle basi energiche).
+   frase, chiusura, clip prima dai suoi materiali poi da Pexels, musica dalle basi energiche). Nei momenti che
+   spiegano (il meccanismo, gli elenchi, i confronti, le metafore) metti le **scene create dal testo** ("scena",
+   sezione «Le scene» qui sotto): ogni VSL ha scene sue, mai uguali a quelle di un'altra.
 4. **Controllo sui fotogrammi.** `PY STUDIO/strumenti/vsl_monta.py NOME --anteprima` e guarda tutto il foglio.
    Correggi `vsl.json` e riguarda solo i fotogrammi cambiati (`--anteprima --tempi 12.5,40`), finché è giusto.
 5. **Un render solo.** `PY STUDIO/strumenti/vsl_monta.py NOME` in background (15 minuti di VSL: circa 8-9 minuti).
@@ -29,7 +31,7 @@ e sposta i tempi di `vsl.json` dopo il pezzo cambiato.
 # VSL orizzontale (16:9), versione semplice
 
 Quando il cliente scrive "monta la mia VSL". Motore separato dai reel: `vsl_taglia.py`, `vsl_grafica.py`,
-`vsl_monta.py`. I reel verticali (taglia.py, costruisci.py, grafica.py) non si toccano.
+`vsl_scena.py` (le scene create dal testo, con i mattoncini della scena libera dei reel), `vsl_monta.py`. I reel verticali (taglia.py, costruisci.py, grafica.py) non si toccano.
 
 Modo di lavorare preso dalla VSL di riferimento (solo il modo, mai il suo aspetto: colori e font del cliente):
 - **Gancio (primo minuto) movimentato**: lampo di apertura, clip che cambiano ogni 2-4 secondi su quello che dice,
@@ -79,6 +81,8 @@ momenti decisivi (con la persona in un riquadro piccolo a destra). Durata tipica
      (da testo.txt), mai inventate né prese da altri video. Il riquadro della persona si adatta da solo (grande fino
      a 3 numeri, poi più piccolo); `"persona": "grande" / "media" / "piccola" / false` per sceglierlo. Una grafica per ogni passo detto, breve (4-6 s),
      con le voci già dette che restano (tempo prima di "da") e `"totale"` per tenere fermi i posti.
+   - `scena`: la scena creata sul momento dal testo (sezione «Le scene» qui sotto, formato in cima a
+     `strumenti/vsl_scena.py`).
 5. `PY strumenti/vsl_monta.py <nome> --anteprima` — foglio di fotogrammi presi dal montaggio vero
    (`controllo/foglio-vsl.jpg`). Guardalo TUTTO: scritte che coprono la bocca, testo tagliato, sottotitoli sopra le
    grafiche, tempi sbagliati. Correggi `vsl.json` e riprova: sono secondi, il video non si crea.
@@ -88,6 +92,44 @@ momenti decisivi (con la persona in un riquadro piccolo a destra). Durata tipica
 6. Solo quando il foglio è giusto: `PY strumenti/vsl_monta.py <nome>` — un render solo
    (`finale/<nome>-vN.mp4`, 8 Mbit/s). Per 15 minuti: circa 8-9 minuti di attesa. Alla fine stampa volume e picco
    vero: devono stare intorno a -16 LUFS e sotto -1 dBTP.
+
+## Le scene (create ogni volta dal testo)
+
+Decisione di Michael (07/12/2026): la VSL resta con l'aspetto di sempre (Poppins, il colore del brand, il fondo
+scuro tinto con la griglia leggera, la persona nel riquadro con la cornice del brand, sottotitoli, barra, chiusura),
+ma COSA si vede nei momenti che spiegano nasce ogni volta dal testo, come nei reel di «lui». Prima tutte le VSL
+avevano le stesse 8 grafiche e cambiavano solo i colori: «vengono tutte uguali».
+Si legge il testo frase per frase e ci si chiede: «cosa vede chi guarda, mentre sente questo?». La scena nasce da
+quella frase, con le sue parole e i suoi numeri, e si compone con i mattoncini (testo, scheda, disegno svg,
+immagine, barra) nell'aspetto della VSL.
+- **Dove:** nei momenti che spiegano: il meccanismo, la metafora, l'elenco di quello che ha già provato, il
+  confronto giusto/sbagliato, il perché. Una ogni 30-60 secondi nel corpo della VSL; nel gancio restano le clip e il
+  lampo. Le grafiche fisse restano per quello che fanno bene (lampo, clip, contatore, barra, frase, chiusura); il
+  riquadro e i numeri solo se nessuna scena dice meglio la stessa cosa.
+- **Due modi:**
+  - accanto alla persona (`"fondo": "no"`): pezzi piccoli nello spazio libero di lato (guarda il fotogramma), mai
+    sulla faccia; su una parete chiara le scritte vanno su pillola nera o scheda di vetro, mai bianche nude;
+  - a schermo pieno (`"fondo": "scuro"`, `"persona": "piccola"` o `"media"`): la persona resta nel riquadro a destra
+    e la scena sta a sinistra (x fino a circa 1250 con "piccola", 1200 con "media"). Mai più di 20 secondi di fila.
+- **Esempi di forma** (provati sulla VSL della personal trainer, 07/12/2026; il contenuto viene sempre dal testo):
+  1. «senza diete da fame, senza palestra, senza trattamenti» → tre pillole di lato, ognuna barrata da una linea
+     disegnata quando la dice;
+  2. «la causa, non il sintomo» → due schede affiancate: quella giusta nel colore del brand, l'altra spenta e barrata;
+  3. una lista lunga di cose già provate → le tessere che compaiono una a una mentre le nomina, poi sotto la frase
+     che chiude («NIENTE È DURATO») nel colore del brand;
+  4. una metafora (la vasca) → il disegno che si traccia mentre la racconta, con la parola chiave sopra;
+  5. la metafora spiegata (bicchiere, rubinetto, scarico) → una mappa a righe: a sinistra la parola della metafora,
+     a destra cosa vuol dire nella vita del cliente, scritta lettera per lettera;
+  6. due cose a confronto (sangue e linfa) → due schede con la riga piccola sotto, poi in basso la parola che risolve;
+  7. qualcosa che sale o scende → due barre che si riempiono fino al valore detto.
+- **Vero, non inventato:** parole, numeri e nomi solo quelli detti nel video; loghi, prodotti e foto vere dalla
+  cartella dei materiali (`"cosa": "immagine"`).
+- **Varietà:** mai due scene costruite allo stesso modo di fila; prima di scrivere le scene di un cliente guarda le
+  sue VSL precedenti (lavori/*/vsl.json) e non rifare le stesse.
+- **Suoni:** pochi, come le altre grafiche: "pop" sulla parola forte, "click" sulle voci di un elenco, "impatto" sulla
+  frase che chiude. Niente whoosh.
+- **Tempo:** tutte le scene si disegnano insieme in un passaggio solo (8 scene, 78 secondi: circa 3-7 minuti), poi
+  restano pronte: cambiando una scena si ridisegnano solo quelle cambiate.
 
 ## Ritmo: se la persona è lenta, la VSL si fa più dinamica da sola
 

@@ -29,6 +29,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from comune import DATI, FFMPEG, STUDIO, cartella_lavoro, codec_video, durata, esegui, leggi, scrivi  # noqa: E402
 import vsl_grafica as vg  # noqa: E402
+import vsl_scena as vs  # noqa: E402
 
 # misurate sulle VSL di riferimento di Michael (-16,5 e -16,6 LUFS): -16 integrati, picco vero sotto -1 dBTP
 OBIETTIVO_LUFS, PICCO_DB = -16.0, -1.0
@@ -97,19 +98,27 @@ def sottotitoli(parole, coperti, acc, dest, barre=()):
 
 
 # ------------------------------------------------------------------ grafiche
-def prepara_grafiche(cart, piano, acc):
+def prepara_grafiche(cart, piano, acc, faccia=None):
     """Crea (o riusa, se non sono cambiate) le grafiche come video trasparenti in grafiche/."""
     cart_g = os.path.join(cart, "grafiche")
     os.makedirs(cart_g, exist_ok=True)
     out = []
     # livelli: le clip sotto, poi scritte e contatore, poi la barra dei passaggi (resta in vista sopra le clip),
     # sopra tutto le grafiche a schermo pieno e il lampo
-    livello = {"clip": 0, "riquadro": 1, "contatore": 1, "barra": 2}
+    # le scene libere (vsl_scena.py) stanno con le scritte, sotto la barra e le grafiche a schermo pieno fisse
+    livello = {"clip": 0, "riquadro": 1, "contatore": 1, "scena": 1, "barra": 2}
+    motori = [vg.__file__, vs.__file__, vs.sl.__file__]
+    scene_da_fare = []
     for g in sorted(piano.get("grafiche", []), key=lambda g: (livello.get(g["tipo"], 3), g["da"])):
         chiave = hashlib.md5((json.dumps(g, sort_keys=True) + acc + vg.FPS_TESTO
-                              + str(os.path.getmtime(vg.__file__))).encode()).hexdigest()[:10]
+                              + "".join(str(os.path.getmtime(m)) for m in motori)).encode()).hexdigest()[:10]
         dest = os.path.join(cart_g, f"{g['tipo']}-{chiave}.mov")
-        disegno = vg.grafica(g, acc) if os.path.exists(dest) else vg.crea(g, acc, dest)
+        if g["tipo"] == "scena":   # si disegnano tutte insieme, dopo
+            disegno = vs.Scena(g, acc)
+            if not os.path.exists(dest):
+                scene_da_fare.append((g, dest))
+        else:
+            disegno = vg.grafica(g, acc) if os.path.exists(dest) else vg.crea(g, acc, dest)
         x = {"g": g, "file": dest, "buco": disegno.buco, "copre": disegno.copre, "area": disegno.area,
              "suoni": [] if g.get("suono") is False else
                       [(t, g["suono"] if isinstance(g.get("suono"), str) else f) for t, f in disegno.suoni(g)]}
@@ -120,7 +129,10 @@ def prepara_grafiche(cart, piano, acc):
             if disegno.buco:
                 x["maschera"] = os.path.join(cart_g, "maschera-%dx%d.png" % disegno.buco[2:])
                 disegno.maschera(x["maschera"])
+        if hasattr(disegno, "ritardo_buco"):
+            x["ritardo_buco"] = disegno.ritardo_buco
         out.append(x)
+    vs.disegna_tutte(scene_da_fare, acc, cart, faccia, vg.FPS, vg.FPS_TESTO)
     return out
 
 
@@ -172,7 +184,8 @@ def grafo(grafiche, faccia, subs):
                 filtri.append(f"[{m}:v]format=gray,setpts=PTS-STARTPTS+{da:.3f}/TB[mk{j}]")
                 filtri.append(f"[pq{j}][mk{j}]alphamerge[pp{j}]")
             else:             # nella grafica a schermo pieno il buco si apre dopo l'entrata
-                filtri.append(f"[p{j}]trim=start={g['da'] + vg.ENTRA - 0.04:.3f}:end={g['a'] - vg.ESCE + 0.04:.3f},"
+                ri_da, ri_a = x.get("ritardo_buco", (vg.ENTRA - 0.04, vg.ESCE - 0.04))
+                filtri.append(f"[p{j}]trim=start={g['da'] + ri_da:.3f}:end={g['a'] - ri_a:.3f},"
                               f"{taglio_persona(faccia, bw, bh)}[pp{j}]")
             sopra(f"pp{j}", bx, by)
             j += 1
@@ -369,6 +382,9 @@ def tempi_di_controllo(grafiche, dur):
         for k, (v, t) in enumerate(g.get("voci", [])):
             if t > g["da"]:   # le voci già comparse prima (stessa lista che torna) non servono
                 tempi.append((t + 0.5, f"voce {k + 1}"))
+        for k, p in enumerate(g.get("pezzi", [])):   # scena libera: ogni pezzo appena entrato
+            if p.get("quando", g["da"]) > g["da"] + 0.8:
+                tempi.append((p["quando"] + 0.45, f"pezzo {k + 1}"))
         tempi.append((g["a"] - 0.5, "prima di uscire"))
     liberi = [t for t in (dur * 0.2, dur * 0.55) if not any(x["g"]["da"] - 1 < t < x["g"]["a"] + 1 for x in grafiche)]
     tempi += [(t, "senza grafiche") for t in liberi]
@@ -392,7 +408,7 @@ def main():
             sys.exit(f"Grafica fuori dal video: {g}")
 
     print("Preparo le grafiche...")
-    grafiche = prepara_grafiche(cart, piano, acc)
+    grafiche = prepara_grafiche(cart, piano, acc, faccia)
     subs = None
     if piano.get("sottotitoli", True):
         subs = os.path.join(cart, "sottotitoli.ass")
