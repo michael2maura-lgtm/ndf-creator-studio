@@ -26,8 +26,11 @@ con `-X utf8`).
    Montserrat se non li chiede lui.
 5. **La chiamata all'azione** che usa di solito alla fine dei reel (es. "COMMENTA INFO", "SCRIVIMI IN DM",
    "CLICCA QUI SOTTO").
-6. **Un reel che ama** (link o file), e cosa gli piace di lui: colori, scritte, ritmo, scene. Serve solo come
-   nota per il montaggio, non si copia.
+6. **Un reel che ama** (link o file), e cosa gli piace di lui: colori, scritte, ritmo, scene. Se lo manda, chiedi:
+   «Vuoi che i tuoi video somiglino proprio a questo, oppure ti piace solo qualcosa (il ritmo, le scritte...)?»
+   - **Proprio a questo:** finita l'intervista, lo stile si fa copiando l'aspetto di quel reel, ma con il colore e il
+     carattere scelti dal cliente nelle risposte 2-4: segui `STUDIO/regole/replica.md` al posto di `nuovo_stile.py`.
+   - **Solo qualcosa:** resta una nota per il montaggio (va in `--note`), il reel non si copia.
 7. **Cosa non vuole vedere mai** (es. emoji, troppe scritte, musica, certi colori).
 
 Prima di creare, controlla che non ci siano contraddizioni (es. "pacato" ma vuole ritmo velocissimo) e chiedi
