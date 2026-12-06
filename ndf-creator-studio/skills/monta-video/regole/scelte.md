@@ -7,7 +7,7 @@ cambia). L'utente non sceglie niente reel per reel.
 ## Stile
 Le scelte le usa `costruisci.py` da solo: tu nel piano scrivi lo stile scelto (scelte.json "stile"; se è vuoto,
 "pulito") e basta. Un altro stile solo se il cliente l'ha chiesto in chat, con "stile_chiesto": true nel piano: se no
-costruisci.py si ferma (STILE DIVERSO). Uno stile tolto non si usa nemmeno così: costruisci.py monta in quello nuovo.
+costruisci.py si ferma (STILE DIVERSO). Uno stile tolto non esiste più e non ha un sostituto: se il cliente l'aveva scelto, chiedigli quale usare.
 
 ## Le chiavi di scelte.json
 - `modello`: pulito, ads, animato. **ads** = gancio forte nei primi 2 s, ritmo veloce, finale "CLICCA QUI SOTTO"

@@ -114,7 +114,7 @@ poca = il gancio e poi al massimo uno ogni 15 secondi, la giusta = uno ogni 8-10
 secondi; è in scelte.json "grafica" e nella riga SCELTE DEL CLIENTE), **Schermo diviso** (`diviso-forte`, per gli how
 to e i tutorial: titolo grosso in alto e un disegno per ogni frase, la persona in una cornice, sempre fisso; quando
 usare ogni disegno in `stili/diviso-forte/stile.md`; le foto vere degli oggetti nominati le scegli e le scarichi da
-solo, senza chiedere), **Confronto** (`confronto`), **Domanda e risposta** (`domanda`), **Lavagna** (`lavagna`) e
+solo, senza chiedere), **Confronto** (`confronto`), **Domanda e risposta** (`domanda`) e
 **Colonne** (`colonne`): regole nel loro `stile.md`. Se l'utente non sa quale scegliere, consiglia Talking head con
 grafica la giusta. Gli stili vecchi non esistono più e non hanno un sostituto (Michael, 05/12/2026). Ads non è uno stile: se il video è per le ads, finale "CLICCA QUI SOTTO", mai "commenta".
 "Come il 22" (Michael) non è uno stile ma un modo di montare, in qualsiasi stile: grafica forte nei primi 15-20 s,
@@ -207,7 +207,8 @@ Frasi pronte: dille così, o con parole sue se il momento è diverso.
 - Inizio: "Monto in Talking head, con i sottotitoli Semplici e i tuoi 5 effetti." (la riga SCELTE DEL CLIENTE)
 - Attesa lunga: "Sto creando il video: ci vogliono circa N minuti. Ti scrivo appena è pronto."
 - Un effetto saltato: "Il Podio l'ho lasciato fuori: nel video non c'è una classifica."
-- Uno stile che non c'è più: "Lo stile che avevi salvato non c'è più: l'ho montato in Talking head."
+- Uno stile che non c'è più ("Non trovo lo stile"): "Lo stile che avevi scelto non c'è più. Scegline un altro nella
+  pagina, oppure dimmi quale uso." Non si monta in un altro stile da soli.
 - Qualcosa si è fermato: "Il video non è uscito perché <motivo semplice>. Ho già riprovato; adesso <cosa faccio o
   cosa ti chiedo>."
 - Consegna: "Ecco il reel. Ti ho aperto la pagina del video: fermalo dove vuoi cambiare qualcosa."

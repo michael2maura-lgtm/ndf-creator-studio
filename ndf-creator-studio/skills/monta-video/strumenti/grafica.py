@@ -2478,7 +2478,7 @@ class Reel:
 
     def p_telefoni(self, m, n, da, a, cy):
         """Tre telefoni in fila con l'anteprima di uno stile ciascuno (quella dello studio, stili/<nome>/anteprima.jpg),
-        che entrano uno alla volta quando li indichi ("così, così o così"). m = {"stili": ["pulito", "diviso-forte", "lavagna"],
+        che entrano uno alla volta quando li indichi ("così, così o così"). m = {"stili": ["pulito", "diviso-forte", "confronto"],
         "tempi": [secondo, ...], "nomi": ["Talking head", ...] (facoltativo)}."""
         stili, tempi = m["stili"][:3], m.get("tempi") or [da + 0.3 * j for j in range(3)]
         larg, gap = 280, 36

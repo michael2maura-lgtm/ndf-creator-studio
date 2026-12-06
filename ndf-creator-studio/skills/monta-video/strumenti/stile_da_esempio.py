@@ -3,7 +3,7 @@
 Uso:  PY strumenti/stile_da_esempio.py <nome> --base <stile> --esempio <nome dell'esempio>[,<altro esempio>...]
       --base: lo stile pronto più vicino all'esempio, da cui si parte (motore, font, suoni):
               pulito (Talking head: sottotitoli, zoom, sfumatura e gli effetti), diviso-forte (Schermo diviso:
-              grafica in alto, persona sotto), colonne, confronto, domanda, lavagna. I modelli sono questi:
+              grafica in alto, persona sotto), colonne, confronto, domanda. I modelli sono questi:
               parti sempre da uno di loro.
 
 Scrive DATI/stili/<nome>/: la copia dello stile base (senza anteprima e registro) e uno stile.md con la scheda da

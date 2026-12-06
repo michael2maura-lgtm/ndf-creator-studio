@@ -18,7 +18,7 @@ più simile che c'è). Di' quale usi al posto dell'originale. Mai un font a paga
    Più esempi: un messaggio solo, "di ognuno ho visto questo (una riga): cosa prendi da quale?".
    Solo un'immagine (foto, screenshot, pin): prendi_esempio e studia la accettano (foto.png, dettagli.jpg, colori).
    Non dice ritmo, movimento e suono: una domanda, o scelte calme e lo dici.
-2. **Crea lo stile e scrivilo.** `PY STUDIO/strumenti/stile_da_esempio.py <nome> --base <il modello più vicino: pulito, diviso-forte, colonne, confronto, domanda o lavagna>
+2. **Crea lo stile e scrivilo.** `PY STUDIO/strumenti/stile_da_esempio.py <nome> --base <il modello più vicino: pulito, diviso-forte, colonne, confronto o domanda>
    --esempio <nome>[,<altro>]`, poi compila `stile.md` (una riga per aspetto, niente "come nell'esempio") e cambia
    `stile.json` (colori, font, sottotitoli, transizione, mirino, finale, effetti).
 3. **Rifallo sul video dell'utente**: le sue parole, le sue riprese, la sua durata. Si copia il ritmo, non i tempi.
