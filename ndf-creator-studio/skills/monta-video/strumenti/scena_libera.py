@@ -11,8 +11,8 @@ Nel piano (tempi del video TAGLIATO, misure in px su 1080x1920, x e y sono il CE
        sfocato = la persona resta dietro, sfocata e più scura
   "sottotitoli": true,            false = spariscono mentre c'è la scena (quando un pezzo scrive già le parole dette)
   "pezzi": [
-    {"cosa": "testo", "testo": "80%", "x": 540, "y": 640, "misura": 220, "font": "titoli" | "corsivo" | "testo" | "mono",
-     "colore": "chiaro" | "scuro" | "accento" | "#RRGGBB", "fondo": null | "accento" | "vetro" | "carta" | "scuro",
+    {"cosa": "testo", "testo": "80%", "x": 540, "y": 640, "misura": 220, "font": "titoli" | "corsivo" | "testo" | "mono" | "File.ttf" (con "peso", "corsivo"),
+     "colore": "chiaro" | "scuro" | "accento" | "#RRGGBB", "fondo": null | "accento" | "vetro" | "carta" | "scuro" | "pillola" | "#RRGGBB",
      "maiuscolo": false, "ruota": -3, "largo": 900, "quando": 12.2, "esce": 16.0, "entra": "sale",
      "conta": {"da": 0, "a": 80, "prima": "", "dopo": "%"}},           il numero che sale fino al valore detto
     {"cosa": "scheda", "x", "y", "w", "h", "stile": "vetro" | "carta" | "accento" | "scuro", "ruota", "quando", "entra",
@@ -51,7 +51,17 @@ def _colore(r, nome, di_serie="chiaro"):
             "accento": c["accento"], "luce": c.get("accento_luce", c["accento"])}.get(nome, c.get("testo", "#F9F7F4"))
 
 
-def _font(r, nome):
+def _font(r, nome, peso=None, corsivo=False):
+    """Uno dei 4 font dello stile, oppure un file della cartella font dello studio (es. "BodoniModa.ttf"),
+    per avere il carattere che la referenza usa davvero. "peso" e "corsivo" valgono per i file."""
+    if isinstance(nome, str) and nome.lower().endswith((".ttf", ".otf")):
+        r.font_extra(nome)
+        fam = "SL-" + os.path.splitext(nome)[0]
+        if fam not in r.__dict__.setdefault("libera_font", set()):
+            r.libera_font.add(fam)
+            r.corpo.append(f"<style>@font-face{{font-family:'{fam}';src:url('assets/{nome}');font-weight:100 900}}</style>")
+        stile = ";font-style:italic" if corsivo and "Italic" not in nome else ""
+        return f"font-family:'{fam}';font-weight:{peso or 700}{stile}"
     ft, fm = r.stile["font"]["titoli"], r.stile["font"]["mono"]
     if nome == "corsivo":
         r.font_extra("InstrumentSerif-Italic.ttf")
@@ -66,9 +76,13 @@ def _font(r, nome):
 
 def _fondo_box(r, stile):
     acc = r.stile["colori"]["accento"]
+    if isinstance(stile, str) and stile.startswith(("#", "rgb")):   # un colore preciso, misurato sulla referenza
+        return (f"background:{stile};border:1.5px solid rgba(255,255,255,.22);"
+                "backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 14px 36px rgba(0,0,0,.28)")
     return {"vetro": "background:rgba(18,18,20,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);"
                      "border:2px solid rgba(255,255,255,.16);box-shadow:0 18px 50px rgba(0,0,0,.35)",
             "carta": "background:#F6F2EA;box-shadow:0 18px 44px rgba(0,0,0,.22)",
+            "pillola": "background:rgba(12,12,12,.92);box-shadow:0 12px 30px rgba(0,0,0,.3)",   # la pillola nera con la parola chiave
             "accento": f"background:{acc};box-shadow:0 16px 40px rgba(0,0,0,.3)",
             "scuro": f"background:{r.stile['colori'].get('scuro', '#140E0A')};box-shadow:0 16px 40px rgba(0,0,0,.35)"}.get(stile or "", "")
 
@@ -164,13 +178,13 @@ def libera(r, e, faccia):
             ombra = "text-shadow:0 4px 22px rgba(0,0,0,.45);" if fondo in ("no", "sfocato") and not box else ""
             dentro = E(testo)
             righe = testo.split("\n")
-            fattore = {"corsivo": 0.44, "testo": 0.56, "mono": 0.62}.get(p.get("font"), 0.78)
+            fattore = p.get("fattore") or {"corsivo": 0.44, "testo": 0.56, "mono": 0.62}.get(p.get("font"), 0.78 if not str(p.get("font", "")).endswith(".ttf") else 0.6)
             p["misura"] = min(p.get("misura", 90), int((p.get("largo", 960) - (60 if box else 0)) / max(1, max(len(x) for x in righe) * fattore)))
             if p.get("conta"):
                 c = p["conta"]
                 dentro = E(f'{c.get("prima", "")}{c.get("da", 0)}{c.get("dopo", "")}')
             out.append(_in(pid, p, rot, f'<div class="sl-p sl-fit" id="__ID__" style="'
-                       f'{_font(r, p.get("font", "titoli"))};font-size:{p.get("misura", 90)}px;'
+                       f'{_font(r, p.get("font", "titoli"), p.get("peso"), p.get("corsivo"))};font-size:{p.get("misura", 90)}px;'
                        f'line-height:1.05;color:{col};{ombra}{box};{pad}text-align:center;white-space:pre" data-largo="{p.get("largo", 960)}">'
                        f'<span id="{pid}t">{dentro}</span></div>'))
             if p.get("entra") == "scrivi":
@@ -188,7 +202,7 @@ def libera(r, e, faccia):
         elif cosa == "scheda":
             w, h = p.get("w", 600), p.get("h", 260)
             col = _colore(r, p.get("colore"), "scuro" if p.get("stile") == "carta" else "chiaro")
-            testo = (f'<div style="{_font(r, p.get("font", "titoli"))};font-size:{p.get("misura", 60)}px;line-height:1.05;color:{col}">'
+            testo = (f'<div style="{_font(r, p.get("font", "titoli"), p.get("peso"), p.get("corsivo"))};font-size:{p.get("misura", 60)}px;line-height:1.05;color:{col}">'
                      f'{E(str(p["testo"]))}</div>') if p.get("testo") else ""
             sotto = (f'<div style="{_font(r, "testo")};font-size:{max(26, p.get("misura", 60) * 0.45):.0f}px;margin-top:12px;'
                      f'color:{col};opacity:.75">{E(str(p["sotto"]))}</div>') if p.get("sotto") else ""

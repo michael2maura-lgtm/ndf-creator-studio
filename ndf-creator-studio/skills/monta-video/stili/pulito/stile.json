@@ -2,18 +2,18 @@
  "nome": "Stile Talking head",
  "motore": "grafica",
  "colori": {
-  "accento": "#E86530",
-  "accento_luce": "#FF8A4C",
-  "testo": "#F9F7F4",
-  "scuro": "#140E0A",
-  "banda": "#4A2412"
+  "accento": "#FFD60A",
+  "accento_luce": "#FFE45C",
+  "testo": "#FFFFFF",
+  "scuro": "#0C0C0C",
+  "banda": "#2B2B2B"
  },
  "font": {
   "titoli": {
-   "file": "../../font/Archivo.ttf",
-   "famiglia": "Archivo",
+   "file": "../../font/Inter-Italic.ttf",
+   "famiglia": "Inter Corsivo",
    "peso": 900,
-   "larghezza": 125
+   "larghezza": 100
   },
   "mono": {
    "file": "../../font/JetBrainsMono.ttf",
@@ -32,10 +32,11 @@
   "click": "../../suoni/stili/click.mp3",
   "sfumatura": "../../suoni/stili/sfumatura.mp3"
  },
- "descrizione": "Tu che parli in camera, con il ritmo dei talking head che funzionano: l'inquadratura cambia spesso, le parole forti e i numeri diventano scene create apposta su quello che dici, musica bassa sotto la voce e la luce quando cambi argomento.",
+ "descrizione": "Tu che parli in camera, con il ritmo dei talking head che funzionano: scritte grandi in corsivo pesante, la pillola nera con la parola chiave, schermate chiare che spiegano, b-roll con le etichette. Le scene si creano ogni volta da quello che dici.",
  "sottotitoli_nome": "b-semplici",
  "effetti": [
-  "zoom"
+  "zoom",
+  "broll"
  ],
  "versione": "semplice",
  "transizione": "sfumatura",

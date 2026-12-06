@@ -153,7 +153,8 @@ SENZA_RESPIRO = {"scena", "pannello", "zoom", "bianconero", "luce", "dietro", "s
                  "scorri", "immagini", "fondale", "mosaico", "carosello", "dentro", "sfocato", "raggi", "collage", "reel",
                  "fondo", "numeri", "nastro", "adesivo",
                  "barra", "scontrino", "carrello", "sondaggio", "voto", "top", "citazione",   # queste ondeggiano già da sole
-                 "libera"}   # la scena libera fa respirare i suoi pezzi da sola
+                 "libera",   # la scena libera fa respirare i suoi pezzi da sola
+                 "broll"}    # a tutto schermo: dentro il contenitore prendeva l'altezza del lampo e copriva sottotitoli e scritte
 JS_RESPIRO = """document.querySelectorAll('.resp').forEach(w => {
   const da = +w.dataset.da, a = +w.dataset.a, R = w.getBoundingClientRect(), k = R.width / 1080 || 1;
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, z = 0, pieno = false;
