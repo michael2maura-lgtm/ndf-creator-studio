@@ -25,7 +25,8 @@ Nel piano (tempi del video TAGLIATO, misure in px su 1080x1920, x e y sono il CE
     {"cosa": "barra", "x", "y", "w", "h": 28, "valore": 0.8, "quando", "riempi": 12.8}
   ]}
 Ogni pezzo può avere anche "suono": un suono dello stile ("pop", "impatto", "click", "ding", "livello", "tastiera") o
-della libreria ("ndf-effetti/..."), e "vol" (di serie 0.3). Nessun suono se non lo scrivi.
+della libreria ("ndf-effetti/...", "kit/..."), "vol" (di serie 0.3) e "suono_a" (il secondo in cui parte: la fine della
+parola detta, di serie quando entra il pezzo). Più suoni: "suoni": [[nome, secondo, vol], ...]. Nessun suono se non lo scrivi.
 
 Entrate ("entra"): "taglio", "sale", "pop", "scala", "da_sinistra", "da_destra", "scrivi" (testo lettera per lettera),
 "disegna" (svg tracciato). Di serie "sale". Un pezzo che resta più di 1,5 s respira piano (non sta mai fermo).
@@ -252,11 +253,12 @@ def libera(r, e, faccia):
             _respira(r, f"#{pid}", t, fine)
         if fine < a - 0.05:
             r.tl.append(f'tl.to("#{pid}",{{opacity:0,duration:.12}},{fine - 0.12:.3f});')
-        if p.get("suono"):
-            if p["suono"] in r.stile.get("suoni", {}):
-                r.suono(p["suono"], t, p.get("vol", 0.3))
+        suoni = p.get("suoni") or ([[p["suono"], p.get("suono_a", t), p.get("vol", 0.3)]] if p.get("suono") else [])
+        for nome, quando, vol in suoni:   # il suono parte a fine parola ("suono_a"), non sull'inizio
+            if nome in r.stile.get("suoni", {}):
+                r.suono(nome, quando, vol)
             else:
-                r.suono_libreria(p["suono"], t, p.get("vol", 0.3))
+                r.suono_libreria(nome, quando, vol)
     if fondo in ("scuro", "chiaro"):
         c = r.stile["colori"]
         bg = (f"radial-gradient(ellipse 90% 70% at 50% 40%,{c.get('banda', '#2A2622')} 0%,{c.get('scuro', '#140E0A')} 78%)"

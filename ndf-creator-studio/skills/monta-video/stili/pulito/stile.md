@@ -41,10 +41,12 @@ Misure in px su 1080x1920; x e y sono il centro del pezzo.
 - **Sottotitoli:** quelli scelti nella pagina (di serie "Semplici": una riga bianca sul petto, la parola chiave
   nel colore del brand). Si nascondono ("sottotitoli": false) quando la scena scrive già le parole dette.
 - **Parole chiave** ("parole_chiave"): poche, una ogni 2-3 frasi.
-- **Musica:** sempre, bassa sotto la voce, con l'emozione di quello che si dice (regole/suoni.md).
-  Niente musica solo se il cliente l'ha spenta nella pagina o lo dice.
-- **Suoni:** solo sulle cose che entrano, scelti sul significato ("pop" sulla parola forte, "tastiera" su quello
-  che si scrive). Al massimo uno ogni 3-4 s.
+- **Musica:** sempre, bassa sotto la voce, con l'emozione di quello che si dice (regole/suoni.md). Lo stile non ha
+  una musica sua: si sceglie per ogni video con `musiche.py scegli <tono>` (SKILL.md) e va nel piano ("musica").
+  1-2 "frasi_chiave" (la frase che pesa di più). Niente musica solo se il cliente l'ha spenta nella pagina o lo dice.
+- **Suoni:** tutti quelli di regole/suoni.md, sempre: un whoosh su ogni b-roll e ogni inserto che entra, "pop" sulle
+  parole forti, "livello" su ogni voce di un elenco, il suono dell'oggetto (soldi = cassa + monete, X = errore,
+  scrivere = tastiera), un colpo nei 2-3 momenti più forti. Partono a fine parola ("suono_a" o "suoni" nel pezzo).
 - **Finale:** quello scelto nella pagina. Con "niente", il video finisce sulla persona che parla.
 
 ## Le scene (create ogni volta)
@@ -62,7 +64,10 @@ La scena nasce da quella frase, con le sue parole e i suoi numeri.
 - **Vero, non inventato:**
   - parole, numeri e nomi sono solo quelli detti nel video;
   - se si nomina un'app o un marchio, si mostra il logo vero o la pagina vera ("cosa": "immagine"), mai un disegno generico;
-  - il b-roll viene prima dalle clip del cliente (DATI/broll o la cartella del video), poi dalla libreria.
+  - il b-roll viene prima dalle clip del cliente (la cosa vera della storia: il suo posto, il suo cliente, il suo
+    prodotto). Se non c'è, si cerca per QUELLA frase una clip precisa e bella (regole/clip.md: 3-4 candidate, si guarda
+    il fotogramma, si tiene la migliore). Mai una clip generica presa perché c'era già. Belli o niente (Michael,
+    06/12/2026): se nessuna è bella, al posto del b-roll va una scena grafica.
 - **Gli effetti accesi nella pagina** dicono COSA il cliente vuole vedere (numeri, liste, confronti...): si fanno
   come scene libere in questa forma, sulle frasi in cui c'entrano.
 

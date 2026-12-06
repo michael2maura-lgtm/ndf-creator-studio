@@ -464,6 +464,7 @@ class Reel:
         if brano:
             src = next((q for q in (brano, os.path.join(DATI, "musica", brano)) if os.path.isfile(q)), src)
         if not src:
+            print('NOTA MUSICA: il piano chiede la musica ma lo stile non ne ha una: scegline una con musiche.py scegli <tono>')
             return
         dest = os.path.join(self.assets, "musica.m4a")
         subprocess.run([FFMPEG, "-v", "error", "-y", "-stream_loop", "-1", "-i", src,
