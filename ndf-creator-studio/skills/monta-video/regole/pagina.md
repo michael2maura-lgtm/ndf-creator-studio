@@ -31,7 +31,7 @@ pagina (dal passo «Gli effetti» di «Crea il tuo»): il cliente accende quelli
 La scheda **VSL** (`pagina/vsl.html`) è un reparto a sé: non salva niente, mostra «VSL 1» e «VSL 2» (si tocca
 quella che piace) e fa copiare la frase «Montami la VSL in stile 1» o «… in stile 2», che porta a `regole/vsl.md`.
 La pagina (telefono con anteprima e i passi del reparto) salva in `DATI/scelte.json` solo il reparto scelto.
-Le 3 caselle "stili salvati" stanno in `DATI/stili-salvati.json`: le usa la pagina, non serve toccarle. I 20 sottotitoli a scelta stanno in
+I 3 «preferiti» (ultimo passo di «Crea il tuo») stanno in `DATI/stili-salvati.json`: le usa la pagina, non serve toccarle. I 20 sottotitoli a scelta stanno in
 `strumenti/sottotitoli.py`; le loro anteprime le rifà `anteprima_sottotitoli.py` (solo se ne cambi o aggiungi uno).
 Colore del girato: `strumenti/colore.py` (6 look, la pelle resta naturale). Quello scelto nella pagina lo applica
 `costruisci.py` da solo; per un video solo scrivi "colore" nel piano. Se l'utente chiede "che colore ci sta?",

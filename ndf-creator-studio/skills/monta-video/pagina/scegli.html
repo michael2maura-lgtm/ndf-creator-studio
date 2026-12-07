@@ -20,8 +20,7 @@ h1{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:clamp(64px,9vw,
 h1 i{font-family:"Instrument Serif",serif;font-style:italic;text-transform:none;color:var(--acc);font-size:.62em;display:block;letter-spacing:0;line-height:1.1}
 .sub{color:var(--cr2);max-width:640px;line-height:1.55;margin:0 0 24px;font-size:17px}
 .sub b{color:var(--cr)}
-.slots{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 30px}
-.slots span.t{margin-right:6px}
+.slots{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0}
 .slot{display:flex;border:1px solid var(--ln2);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.03)}
 .slot button{border:0;background:none;padding:9px 14px;font-size:13px}
 .slot .usa{border-right:1px solid var(--ln2);font-weight:600}
@@ -130,7 +129,7 @@ textarea{min-height:110px;resize:vertical}
 .grande:hover{background:var(--acc2)}
 .avviso{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--cr);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:10px;z-index:30;display:none;max-width:90vw}
 /* i tre reparti (Michael, 07/12/2026): Formati, Stili pronti, Crea il tuo. Si guarda dove si vuole, si sceglie UNA cosa */
-.reparti{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 26px}
+.reparti{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 30px}
 .rep{position:relative;border:1px solid var(--ln2);border-radius:14px;background:rgba(255,255,255,.03);padding:16px 18px 16px;text-align:left}
 .rep:hover{border-color:var(--cr2)}
 .rep .ic{font-size:26px;line-height:1}
@@ -152,7 +151,6 @@ a.bt{display:inline-block;text-decoration:none}
  <h1>Scegli come montare.<i>Una scelta sola</i></h1>
  <p class="sub">Guarda i tre reparti e scegli <b>una cosa sola</b>: un formato, uno stile pronto, oppure crea il tuo pezzo per pezzo. Ogni scelta la vedi subito sul telefono. Quando ti piace premi <b>Salva</b>, poi in chat scrivi <b>monta questo video</b>.</p>
  <div class="reparti" id="reparti"></div>
- <div class="slots" id="slots"><span class="t">I tuoi stili salvati</span></div>
 
  <div class="grid">
   <div class="tel-col">
@@ -493,6 +491,10 @@ function disegna() {
    7: () => passo(7, "Le tue note per il montaggio", S.note ? "Scritte" : "Facoltative",
      blocco("Scrivi qui", `<p class="spieg">Scrivi con parole tue quello che vuoi in più: una scritta in grande, una frase da togliere, una foto da mostrare. Le note valgono più delle scelte sopra.</p>
        <textarea id="note" placeholder="Per esempio: quando dico tre errori fai la lista con i tre errori">${esc(S.note)}</textarea>`)),
+   // i preferiti (Michael, 07/12/2026): prima stavano in alto in tutti i reparti e non si capivano; servono solo qui
+   9: () => passo(9, "I tuoi preferiti", (D.slot.filter(Boolean).length ? D.slot.filter(Boolean).length + " salvati" : "Facoltativo"),
+     blocco("Salvalo per la prossima volta", `<p class="spieg">Ti piace come l'hai costruito? Salvalo qui con un nome: la prossima volta lo riprendi con un clic, senza rifare tutti i passi.</p>
+       <div class="slots" id="slots"></div>`)),
    8: () => passo(8, "Gli effetti", (nEffetti() ? nEffetti() + " accesi" : "Nessuno acceso") + ", grafica " + GRAFICA.find(g => g[0] === S.grafica)[1].toLowerCase(),
      blocco("Quanta grafica", scelte("Quanta grafica", "grafica", S.grafica, GRAFICA.map(([v, n]) => [v, n]))
        + `<p class="spieg" style="margin:6px 0 0">${GRAFICA.find(g => g[0] === S.grafica)[2]}.</p>`)
@@ -520,11 +522,11 @@ function disegna() {
       ${miei().length ? `<label class="l">I tuoi stili</label><div class="carte">${miei().map(m => `<button class="carta ${S.stile === m.chiave ? "si" : ""}" data-mio="${m.chiave}">
        ${m.anteprima ? `<img class="mini" src="/file/anteprima-${m.chiave}-jpg" alt="">` : `<div class="mini"></div>`}<span class="pill c">TUO</span>
        <div class="n">${esc(m.nome.replace(/^Stile /, ""))}</div><div class="d">${esc(m.descrizione || "Creato da te")}</div></button>`).join("")}</div>` : ""}`)
-      + (S.stile ? PASSO[2]() + PASSO[3]() + PASSO[4]() + (S.stile === "pulito" ? PASSO[8]() : "") + PASSO[5]() + PASSO[6]() + PASSO[7]()
+      + (S.stile ? PASSO[2]() + PASSO[3]() + PASSO[4]() + (S.stile === "pulito" ? PASSO[8]() : "") + PASSO[5]() + PASSO[6]() + PASSO[7]() + PASSO[9]()
                  : inizia("Tocca <b>Da zero</b> oppure uno dei tuoi stili: poi qui sotto scegli ogni pezzo."));
   }
   $("#passi").innerHTML = html;
-  disegnaReparti(); riassunto(); disegnaSopra(); stringi();
+  disegnaReparti(); disegnaSlot(); riassunto(); disegnaSopra(); stringi();
 }
 function disegnaReparti() {
   $("#reparti").innerHTML = Object.entries(REPARTI).map(([k, r]) => `<button class="rep ${vista === k ? "vista" : ""}" data-vista="${k}">
@@ -663,21 +665,22 @@ $("#salva").onclick = async () => {
 };
 
 // i 3 stili salvati
-function disegnaSlot() {
-  $("#slots").innerHTML = `<span class="t">I tuoi stili salvati</span>` + D.slot.map((s, i) => `<div class="slot">
-    <button class="usa" data-usa="${i}" ${s ? "" : "disabled"}>${i + 1} · ${s ? esc(s.nome) : "vuoto"}</button><button class="salva" data-salvaslot="${i}">Salva qui</button></div>`).join("");
+function disegnaSlot() {   // dentro il passo «I tuoi preferiti» di Crea il tuo (c'è solo quando è aperto quel reparto)
+  const box = $("#slots"); if (!box) return;
+  box.innerHTML = D.slot.map((s, i) => `<div class="slot">
+    <button class="usa" data-usa="${i}" ${s ? "" : "disabled"}>${i + 1} · ${s ? esc(s.nome) + " · ↺ Riprendi" : "vuoto"}</button><button class="salva" data-salvaslot="${i}">Salva qui</button></div>`).join("");
 }
 $("#voce").addEventListener("click", e => { e.stopPropagation(); const v = $("#vid"); v.muted = !v.muted; voceSpenta = v.muted; voceIcona(); if (!v.muted) v.play().catch(() => {}); });
-$("#slots").addEventListener("click", async e => {
-  const t = e.target.closest("button"); if (!t) return;
+document.addEventListener("click", async e => {
+  const t = e.target.closest("#slots button"); if (!t) return;
   if (t.dataset.usa) { const s = D.slot[+t.dataset.usa]; if (!s) return; if (D.brand && !s.scelte.accento) s.scelte.accento = D.brand; prendi(s.scelte); disegna(); base(); avviso("Ho ripreso " + s.nome); return; }
-  if (t.dataset.salvaslot) { if (!scelto) return avviso("Prima scegli una cosa: un formato, uno stile pronto o crea il tuo");
-    const n = +t.dataset.salvaslot; const nome = prompt("Come lo chiami?", D.slot[n]?.nome || "Il mio stile " + (n + 1));
+  if (t.dataset.salvaslot) { if (scelto !== "crea") return avviso("Prima tocca Da zero o uno dei tuoi stili");
+    const n = +t.dataset.salvaslot; const nome = prompt("Come lo chiami?", D.slot[n]?.nome || "Il mio preferito " + (n + 1));
     if (nome === null) return;
     let r;
     try { r = await fetch("/slot", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({n, nome, scelte:corpo()})}); }
     catch (e) { return stacca(); }
-    if (r.ok) { D.slot = await r.json(); disegnaSlot(); avviso("Salvato come " + nome); } else avviso("Non sono riuscito a salvare"); }
+    if (r.ok) { D.slot = await r.json(); disegna(); avviso("Salvato come " + nome); } else avviso("Non sono riuscito a salvare"); }
 });
 // le scelte salvate prima dei reparti non ne hanno uno: un formato va in Formati, tutto il resto in Crea il tuo
 // (com'erano: Talking head con i suoi effetti e le scelte del cliente)
@@ -718,7 +721,7 @@ fetch("/dati").then(r => r.json()).then(d => {
 @font-face{font-family:'Plus Jakarta Sans';src:url('/file/font/PlusJakartaSans.ttf');font-weight:200 800}`;
   for (const k in STATI) { if (d.brand) STATI[k].accento = d.brand; if (d.parola_brand) STATI[k].parola = d.parola_brand; }
   if (d.scelte) { const h = location.hash.slice(1); prendi(d.scelte); if (REPARTI[h] && h !== vista) vai(h, false); }
-  disegnaSlot(); disegna(); base();
+  disegna(); base();
   leggiMio().then(f => { if (f && !mioVideo) { mioVideo = URL.createObjectURL(f); $("#torna").hidden = false; base(); } });
 }).catch(e => { console.error("avvio", e); avviso("La pagina non si è caricata: chiudila e riaprila"); });
 </script>
