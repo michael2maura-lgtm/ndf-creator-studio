@@ -232,6 +232,9 @@ let vista = ["pronti", "crea"].includes(hashVista()) ? hashVista() : "pronti", s
 const formato = k => { const st = k && stileDi(k); return !!(st && st.modello && !st.mio && k !== "pulito"); };
 let D, R, S = STATI[vista];
 let aperto = 1, mioVideo = null, replicaAperta = false;
+// «Crea il tuo» parte scarno (Michael, 08/12/2026): sul telefono solo la persona finché non tocchi un passo; i sottotitoli «Semplici» restano scelti
+let scarno = true;
+const vuotoTel = () => scarno && vista === "crea" && S.stile === "pulito" && !mioVideo;
 
 const stileDi = k => D.stili.find(s => s.chiave === k);
 const miei = () => D.stili.filter(s => s.mio);
@@ -407,6 +410,7 @@ function disegnaSopra() {
   document.documentElement.style.setProperty("--brand", S.accento);
   $("#tela").style.transform = `scale(${$("#schermo").clientWidth / 1080})`;
   disegnaTitolo(); disegnaSott();
+  $("#tela").style.visibility = vuotoTel() ? "hidden" : "";
   const fx = $("#fisso"); fx.hidden = !S.testo_fisso; fx.textContent = S.testo_fisso; $("#tit").style.top = S.testo_fisso ? "330px" : "";   // col testo fisso il titolo scende per fargli posto
   const f = S.titoli.font && F(S.titoli.font);
   fx.style.fontFamily = `'${f ? f.nome : TIT_BASE.fam}'`;
@@ -607,6 +611,7 @@ function metti(chiave, v) { const [a, b] = chiave.split("."); if (b) S[a][b] = v
 // clic: tutto passa da qui (la pagina si ridisegna, il telefono mostra la scelta)
 document.addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t) return;
+  const ps = t.closest("#passi .passo"); if (ps && ps.dataset.n !== "1" && scarno) { scarno = false; disegnaSopra(); }   // toccato un passo: il telefono mostra le scelte
   if (t.classList.contains("testa")) { const n = +t.closest(".passo").dataset.n, prima = aperto; aperto = n; disegna();
     const sm = S.stile && stileDi(S.stile); if (sm && sm.telefono && (prima === 3) !== (aperto === 3)) base();   // entra o esce dal passo 3: cambia il video
     return; }
@@ -634,6 +639,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("input", e => {
   const t = e.target;
+  if (scarno && t.closest("#passi .passo")) scarno = false;
   if (t.id === "ricevi") { S.ricevi = t.value.slice(0, 40); disegnaSopra(); }
   if (t.id === "parola") { S.parola = t.value.toUpperCase().replace(/[^A-ZÀ-Ý0-9]/g, ""); riassunto(); disegnaSopra(); }
   if (t.id === "fisso-t") { S.testo_fisso = t.value; disegnaSopra(); }
@@ -711,6 +717,7 @@ function repartoDi(sc) {
   return sc.reparto === "pronti" ? "pronti" : "crea";   // un formato ("formati") sta dentro il reparto Formati
 }
 function prendi(sc) {   // rimette nella pagina delle scelte salvate, nel loro reparto
+  scarno = false;   // scelte già fatte: il telefono le fa vedere
   const r = repartoDi(sc), T = STATI[r] = vuoto();
   for (const k of ["stile", "modello", "grafica", "colore", "sottotitoli", "velocita", "chiusura", "parola", "ricevi", "durata", "punti", "testo_fisso", "note"]) if (sc[k] != null) T[k] = sc[k];
   for (const k of ["titoli", "sott", "fisso"]) if (sc[k]) Object.assign(T[k], sc[k]);
