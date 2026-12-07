@@ -5,10 +5,13 @@ riquadro): cambia COSA si vede, che nasce ogni volta da quello che dice la perso
 
 In vsl.json (tempi in secondi del video tagliato, misure in px su 1920x1080, x e y sono il CENTRO del pezzo):
  {"tipo": "scena", "da": 40.2, "a": 46.0,
-  "fondo": "no" | "scuro" | "chiaro" | "sfocato",
+  "fondo": "no" | "scuro" | "chiaro" | "nero" | "brand" | "sfocato",
        no = i pezzi sopra la persona (nello spazio libero accanto a lei); scuro/chiaro = schermo pieno nel fondo del
-       brand; sfocato = la persona resta dietro, sfocata e più scura
-  "persona": "grande" | "media" | "piccola",   solo con fondo scuro/chiaro: la persona nel riquadro a destra
+       brand (stile 1, con la griglia leggera); nero = quasi nero con una luce calda del brand in basso, senza griglia
+       (stile 2); brand = tutto nel colore del brand (stile 2, per la frase più forte); sfocato = la persona resta
+       dietro, sfocata e più scura
+  "persona": "grande" | "media" | "piccola" | "bolla",   solo a schermo pieno: la persona nel riquadro a destra,
+       o nel cerchio in basso a destra (stile 2)
   "sottotitoli": true,                          false = spariscono mentre c'è la scena
   "pezzi": [...]}                               gli stessi mattoncini della scena libera dei reel (strumenti/scena_libera.py):
        testo, scheda, svg (un disegno fatto per la frase: una lancetta, una freccia, una curva), immagine (un logo,
@@ -21,6 +24,7 @@ tagliano: una VSL di 15 minuti con 40 scene apre il browser una volta, non 40.
 """
 import copy
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -41,6 +45,7 @@ SUONI = {"pop": "pop.wav", "click": "click.wav", "whoosh": "whoosh.wav", "impatt
          "livello": "livello.wav", "tastiera": "tastiera.wav", "ding": "notifica.wav", "soldi": "cassa.wav",
          "monete": "monete.wav", "swish": "swish.wav"}
 TEMPI = ("da", "a", "quando", "esce", "suono_a", "riempi")
+PIENI = ("scuro", "chiaro", "nero", "brand")   # i fondi a schermo pieno
 
 
 def _hex(c):
@@ -100,10 +105,13 @@ class Scena(vg.Grafica):
     def __init__(self, g, acc):
         self.g = g
         self.dur = g["a"] - g["da"]
-        pieno = g.get("fondo", "no") in ("scuro", "chiaro")
+        pieno = g.get("fondo", "no") in PIENI
         self.buco = vg.PERSONA.get(g.get("persona")) if pieno and g.get("persona") else None
         self.copre = pieno or g.get("sottotitoli") is False
-        self.ritardo_buco = (0.0, 0.0)   # il riquadro della persona c'è da subito (la scena entra con un taglio)
+        # il riquadro della persona c'è da subito (la scena entra con un taglio) e finisce con l'ultimo fotogramma
+        # della scena (n fotogrammi interi; dopo l'ultimo ffmpeg la toglie): se finisse prima si vedrebbe il fondo nel
+        # buco, dopo la persona quadrata senza cornice
+        self.ritardo_buco = (0.0, max(0.0, self.dur - (round(self.dur * vg.FPS) - 1) / vg.FPS - 0.001))
 
     def suoni(self, g):
         r = _Pagina("#E86530", tempfile.gettempdir(), None)
@@ -117,7 +125,7 @@ class Scena(vg.Grafica):
 def _buco_html(e, acc):
     """Il riquadro della persona nella scena a schermo pieno: un buco nel fondo, con la cornice nel colore del brand."""
     x, y, w, h = vg.PERSONA[e["persona"]]
-    R = vg.RAGGIO
+    R = vg.raggio_di((x, y, w, h))
     svg = (f"<svg xmlns='http://www.w3.org/2000/svg' width='{LARGO}' height='{ALTO}'><path fill-rule='evenodd' fill='white' "
            f"d='M0 0H{LARGO}V{ALTO}H0Z M{x + R} {y}H{x + w - R}A{R} {R} 0 0 1 {x + w} {y + R}V{y + h - R}A{R} {R} 0 0 1 "
            f"{x + w - R} {y + h}H{x + R}A{R} {R} 0 0 1 {x} {y + h - R}V{y + R}A{R} {R} 0 0 1 {x + R} {y}Z'/></svg>")
@@ -146,10 +154,19 @@ def disegna_tutte(lavori, acc, cart_lavoro, faccia, fps, fps_testo):
         for g, dest in lavori:
             n = round((g["a"] - g["da"]) * fps)
             e = _sposta(g, t0 - g["da"])
+            fondo = e.get("fondo", "no")
+            if fondo in ("nero", "brand"):   # si disegna come lo scuro, poi si cambia il fondo
+                e["fondo"] = "scuro"
             pezzi = len(r.corpo)
             print(f"Scena {g['da']:.1f}-{g['a']:.1f} s:")
-            sl.libera(r, e, f if e.get("fondo", "no") == "no" else None)
-            if len(r.corpo) > pezzi and e.get("persona") and e.get("fondo") in ("scuro", "chiaro"):
+            sl.libera(r, e, f if fondo == "no" else None)
+            if len(r.corpo) > pezzi and fondo in ("nero", "brand"):
+                a = vg.rgb(acc)
+                bg = (f"radial-gradient(ellipse 55% 65% at 12% 100%,rgba({a[0]},{a[1]},{a[2]},.26),transparent 70%),#0C0B0B"
+                      if fondo == "nero" else acc)
+                r.corpo[-1] = (f"<style>#sl{pezzi}:before{{display:none}}</style>"
+                               + re.sub(r"background:radial-gradient\([^)]*\)", "background:" + bg, r.corpo[-1], count=1))
+            if len(r.corpo) > pezzi and e.get("persona") and fondo in PIENI:
                 maschera, cornice = _buco_html(e, acc)
                 # la maschera in un foglio di stile (dentro style="..." le virgolette del disegno romperebbero la pagina)
                 r.corpo[-1] = (f'<style>#sl{pezzi}{{-webkit-mask-image:{maschera};mask-image:{maschera}}}</style>'

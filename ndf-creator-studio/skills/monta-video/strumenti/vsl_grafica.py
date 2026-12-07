@@ -36,9 +36,17 @@ FONT = os.path.join(STUDIO, "font", "Poppins-Bold.ttf")
 FONT_2 = os.path.join(STUDIO, "font", "Poppins-SemiBold.ttf")
 # riquadro della persona (x, y, larghezza, altezza), 3:4. La grandezza si adatta: grande quando la grafica ha poco da
 # mostrare (fino a 3 numeri), più piccola quando serve spazio; sopra le clip è piccolo, in basso a destra.
-PERSONA = {"grande": (1340, 230, 450, 600), "media": (1420, 290, 360, 480), "piccola": (1480, 330, 300, 400)}
-PERSONA_CLIP = {"grande": (1400, 470, 390, 520), "media": (1480, 540, 330, 440), "piccola": (1570, 610, 270, 360)}
+# "bolla": la persona in un cerchio in basso a destra, sopra le scene e le clip (stile 2, dalla VSL di Michael)
+PERSONA = {"grande": (1340, 230, 450, 600), "media": (1420, 290, 360, 480), "piccola": (1480, 330, 300, 400),
+           "bolla": (1580, 740, 290, 290)}
+PERSONA_CLIP = {"grande": (1400, 470, 390, 520), "media": (1480, 540, 330, 440), "piccola": (1570, 610, 270, 360),
+                "bolla": (1580, 740, 290, 290)}
 RAGGIO = 28
+
+
+def raggio_di(buco):
+    """Gli angoli del riquadro della persona: il cerchio quando il riquadro è quadrato (la bolla)."""
+    return buco[2] // 2 if buco and buco[2] == buco[3] else RAGGIO
 
 
 def _font(p, s):
@@ -308,13 +316,14 @@ class Clip(Grafica):
         self.cornice = Image.new("RGBA", (LARGO, ALTO), (0, 0, 0, 0))
         if self.buco:
             x, y, w, h = self.buco
+            R = raggio_di(self.buco)
             om = Image.new("RGBA", (LARGO, ALTO), (0, 0, 0, 0))
-            ImageDraw.Draw(om).rounded_rectangle([x + 6, y + 12, x + w + 6, y + h + 12], RAGGIO, fill=(0, 0, 0, 140))
+            ImageDraw.Draw(om).rounded_rectangle([x + 6, y + 12, x + w + 6, y + h + 12], R, fill=(0, 0, 0, 140))
             self.cornice.alpha_composite(om.filter(ImageFilter.GaussianBlur(16)))
-            ImageDraw.Draw(self.cornice).rounded_rectangle([x - 5, y - 5, x + w + 5, y + h + 5], RAGGIO + 5,
+            ImageDraw.Draw(self.cornice).rounded_rectangle([x - 5, y - 5, x + w + 5, y + h + 5], R + 5,
                                                            fill=self.acc + (255,))
             buco = Image.new("L", (LARGO, ALTO), 255)
-            ImageDraw.Draw(buco).rounded_rectangle([x, y, x + w, y + h], RAGGIO, fill=0)
+            ImageDraw.Draw(buco).rounded_rectangle([x, y, x + w, y + h], R, fill=0)
             self.cornice.putalpha(Image.fromarray(np.minimum(np.array(self.cornice.getchannel("A")), np.array(buco))))
         if g.get("nome"):   # chi si vede nella clip (cliente, testimonianza): etichetta in basso a sinistra
             f = _font(FONT, 36)
@@ -331,7 +340,7 @@ class Clip(Grafica):
         """Angoli arrotondati per la persona: bianco dentro, nero fuori (la usa ffmpeg con alphamerge)."""
         x, y, w, h = self.buco
         m = Image.new("L", (w, h), 0)
-        ImageDraw.Draw(m).rounded_rectangle([0, 0, w - 1, h - 1], RAGGIO, fill=255)
+        ImageDraw.Draw(m).rounded_rectangle([0, 0, w - 1, h - 1], raggio_di(self.buco), fill=255)
         m.save(dest)
 
 
