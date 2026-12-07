@@ -38,7 +38,7 @@ def main():
     prima = (conf.get("clip"), conf.get("finiti"))
     clip = os.path.abspath(os.path.expanduser(opzione("--clip") or conf.get("clip") or cartelle.CLIP_DI_SERIE))
     finiti = os.path.abspath(os.path.expanduser(opzione("--finiti") or conf.get("finiti") or cartelle.FINITI_DI_SERIE))
-    for c in (clip, finiti):
+    for c in (clip, finiti, os.path.join(clip, "VSL")):   # la VSL ha la sua cartella dentro le clip da montare
         os.makedirs(c, exist_ok=True)
     conf.update({"clip": clip, "finiti": finiti})
     conf.setdefault("primo_avvio", time.strftime("%Y-%m-%d"))

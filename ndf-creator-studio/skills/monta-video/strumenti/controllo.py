@@ -350,6 +350,8 @@ def cartelle_cliente():
         c = os.path.expanduser(conf.get(chiave) or di_serie)
         try:
             os.makedirs(c, exist_ok=True)
+            if chiave == "clip":   # anche chi ha già lo studio trova la cartella della VSL
+                os.makedirs(os.path.join(c, "VSL"), exist_ok=True)
         except OSError:
             ok = False
     stato("cartelle", ok, "" if ok else "non riesco a creare le cartelle scelte al primo avvio", grave=False)

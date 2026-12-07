@@ -11,7 +11,7 @@ Due posti, e basta:
            desktop, che parte fuori dall'app, non lo trovava; fino alla 0.2.5 era in %LOCALAPPDATA%\\NDFCreatorStudio)
   Il robot di prova la sposta con NDF_STUDIO_CASA (e i soli dati con NDF_STUDIO_DATI).
 Le cartelle che il cliente vede (dove arrivano le clip e dove vanno i video finiti) sono scritte in CASA/config.json,
-scelte al primo avvio: di serie "1 - Clip da montare" e "2 - Video finiti" in ~/NDF Creator Studio.
+scelte al primo avvio: di serie "1 - Clip da montare" (con dentro "VSL") e "2 - Video finiti" in ~/NDF Creator Studio.
 """
 import json
 import os
@@ -77,6 +77,12 @@ def config():
 
 def cartella_clip():
     return os.path.expanduser(config().get("clip") or CLIP_DI_SERIE)
+
+
+def cartella_vsl():
+    """La cartella della VSL, dentro le clip da montare: il girato della VSL e i materiali (foto, testimonianze, clip,
+    musica). C'è già dall'installazione, così il cliente sa dove metterli (Michael, 07/12/2026)."""
+    return os.path.join(cartella_clip(), "VSL")
 
 
 def cartella_finiti():

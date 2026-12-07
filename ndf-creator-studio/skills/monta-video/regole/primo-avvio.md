@@ -21,7 +21,8 @@ Ordine deciso da Michael (2026-12-03): **il brand è la prima cosa**, appena ins
    `--clip "<cartella>" --finiti "<cartella>"`.
 5. Poi, in UN messaggio, le cartelle e il primo video: "Ti ho aperto la cartella **1 - Clip da montare**: metti lì
    il video (o trascinalo qui in chat) e dimmi: monta il video. I video finiti li trovi in **2 - Video finiti**.
-   Tutte e due le trovi anche sulla Scrivania, in NDF Creator Studio - Video."
+   Tutte e due le trovi anche sulla Scrivania, in NDF Creator Studio - Video. Dentro le clip c'è anche la cartella
+   **VSL**: quando vorrai il video di vendita lungo, il girato e i materiali vanno lì."
 
 Rifare il primo avvio ("cambia le cartelle"): mostra in due righe le cartelle di adesso e cambia solo quello che
 chiede, con `primo_avvio.py --clip/--finiti`. Mai cancellare stili, scelte o cartelle.

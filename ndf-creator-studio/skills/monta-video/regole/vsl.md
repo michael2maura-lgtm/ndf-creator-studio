@@ -10,9 +10,10 @@ Video di vendita orizzontale (16:9) da un girato lungo: motore a parte (`vsl_*.p
 Il cliente scrive solo la frase: niente prompt da incollare, niente domande sullo stile. Il modo di lavorare, le
 grafiche, il ritmo, la musica e le misure sono in `regole/vsl.md`: leggilo tutto prima di cominciare e seguilo.
 Durata finale 10, al massimo 15 minuti. Colori e font sono quelli del suo brand (passo 0: manca il brand, prima quello).
-1. **Materiali.** NOME = nome breve della VSL. `PY STUDIO/strumenti/vsl_materiali.py "NOME"`: crea la cartella, la
-   apre da sola sullo schermo e stampa la riga da dirgli (cosa metterci e dove si trova): dilla così. Intanto trova il
-   girato come per i reel (il video lungo più recente) e fai partire la trascrizione (passo 2), che è lunga.
+1. **Materiali.** NOME = nome breve della VSL. `PY STUDIO/strumenti/vsl_materiali.py "NOME"`: apre la cartella
+   «VSL» (dentro «1 - Clip da montare», c'è già dall'installazione) e stampa la riga da dirgli (cosa metterci e dove
+   si trova): dilla così. Intanto trova il girato: il video lungo più recente nella cartella VSL, se non c'è in
+   «1 - Clip da montare», e fai partire la trascrizione (passo 2), che è lunga.
    Quando scrive "fatto": `vsl_materiali.py "NOME" --guarda`, guarda i file e chiedi SOLO quello che manca e che
    serve a quello che dice nel video, una domanda per messaggio. Se non ha niente, si va avanti con le clip.
 2. **Trascrizione e tagli.** `PY STUDIO/strumenti/prepara.py "<video>" NOME` in background (20 minuti di grezzo:
@@ -26,7 +27,8 @@ Durata finale 10, al massimo 15 minuti. Colori e font sono quelli del suo brand 
    Correggi `vsl.json` e riguarda solo i fotogrammi cambiati (`--anteprima --tempi 12.5,40`), finché è giusto.
 5. **Un render solo.** `PY STUDIO/strumenti/vsl_monta.py NOME` in background (15 minuti di VSL: circa 8-9 minuti).
    Controlla le misure stampate (-16 LUFS, picco sotto -1 dBTP), mettigli il video in Download con un nome chiaro e
-   di' in una riga quanto dura e dove si trova.
+   di' in una riga quanto dura e dove si trova. Quando la approva: `vsl_materiali.py "NOME" --archivia` sposta girato
+   e materiali in «VSL/Già usati/NOME», così la cartella resta pronta per la prossima.
 **Correzioni** solo sul pezzo che ha detto: cambi quella grafica o quel taglio, riguardi solo quei fotogrammi, poi un
 render. Cambiata solo la musica: `vsl_monta.py NOME --solo-audio` (secondi). Tagli cambiati: rifai `vsl_taglia.py`
 e sposta i tempi di `vsl.json` dopo il pezzo cambiato.
@@ -49,11 +51,11 @@ momenti decisivi (con la persona in un riquadro piccolo a destra). Durata tipica
 
 ## Passi (PY = il Python dello studio, riga `STATO PY:` del controllo nel Passo 0)
 
-0. **Cartella dei materiali** (decisa da Michael). All'installazione non si crea niente. Quando il cliente scrive
-   "monta la mia VSL": `PY strumenti/vsl_materiali.py "<nome VSL>"` crea `<cartella utente>/NDF Creator Studio/<nome VSL> - materiali`, la APRE da
-   sola sullo schermo (Finder sul Mac, Esplora file su Windows) e stampa la riga da dire al cliente: cosa trascinarci
-   (foto delle clienti, chat, foto o video del prodotto, la sua musica se ne ha una) e dove si trova, in parole
-   semplici: "La trovi nella cartella NDF Creator Studio → <nome VSL> - materiali".
+0. **Cartella dei materiali** (decisa da Michael, 07/12/2026). È «VSL» dentro «1 - Clip da montare»: la crea
+   l'installazione (e l'avvio, per chi ha già lo studio), così il cliente ce l'ha già. Quando scrive "monta la mia
+   VSL": `PY strumenti/vsl_materiali.py "<nome VSL>"` la APRE sullo schermo (Finder sul Mac, Esplora file su Windows)
+   e stampa la riga da dire al cliente: cosa trascinarci (il video della VSL, foto delle clienti, chat, foto o video
+   del prodotto, la sua musica se ne ha una) e dove si trova: "NDF Creator Studio → 1 - Clip da montare → VSL".
    Quando scrive "fatto": `PY strumenti/vsl_materiali.py "<nome VSL>" --guarda` elenca cosa c'è. Guarda i file
    (le foto e un fotogramma dei video) e chiedi SOLO quello che manca, legato a quello che dice nel video, una
    domanda per messaggio: "Parli di Paola al minuto 4: hai la sua foto?". Il materiale del cliente viene prima
