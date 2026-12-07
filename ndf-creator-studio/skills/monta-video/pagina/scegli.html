@@ -527,7 +527,8 @@ function disegna() {
     // Formati (Michael, 08/12/2026): «Crea il tuo» è la prima carta e, se non hai scelto altro, è già presa
     if (!scelto && !S.stile && modelli().some(m => m.chiave === "pulito")) prendiQui("pulito");
     const base = modelli().find(m => m.chiave === "pulito"), fm = modelli().filter(m => formato(m.chiave)), conF = formato(S.stile);
-    const solo = `<button class="carta ${base && base.anteprima ? "" : "senza"} ${S.stile === "pulito" ? "si" : ""}" data-crea="1">${base && base.anteprima ? `<img class="mini" src="/file/anteprima-pulito-jpg" alt="">` : ""}
+    // «Crea il tuo» è da vuoto: sulla carta solo la persona, senza sottotitoli né grafiche (Michael, 08/12/2026)
+    const solo = `<button class="carta ${D.telefono ? "" : "senza"} ${S.stile === "pulito" ? "si" : ""}" data-crea="1">${D.telefono ? `<img class="mini" src="/file/telefono-jpg" alt="">` : ""}
         <span class="pill c">DA VUOTO</span><div class="n">Crea il tuo</div><div class="d">Parti da vuoto: ci sei tu a tutto schermo e scegli tu tutto, grafiche, effetti e look, qui sotto.</div></button>`;
     const cartaF = m => carta(m).replace('<div class="n">', '<span class="pill">FORMATO</span><div class="n">');
     html = `<div class="come"><div><b>1</b>Scegli come vuoi il tuo video: crea il tuo da vuoto, oppure parti da un formato.</div><div><b>2</b>Scegli i pezzi qui sotto: li vedi subito sul telefono.</div><div><b>3</b>Premi Salva, poi in chat scrivi «monta questo video».</div></div>`
