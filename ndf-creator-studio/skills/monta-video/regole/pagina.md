@@ -19,6 +19,8 @@ durata, testo fisso in alto, note. Finiscono in scelte.json ("titoli", "sott", "
 `strumenti/ritocchi.py` da solo, in qualsiasi stile: tu nel piano non scrivi niente. Il colore del brand non è nella
 pagina: sta in `DATI/profilo.json` ("colore": "#RRGGBB"), fatto in chat all'inizio (`regole/brand.md`). Gli effetti hanno la loro
 pagina (scheda Effetti): il cliente accende quelli che gli piacciono, dove metterli lo decidi tu.
+La scheda **VSL** (`pagina/vsl.html`) è un reparto a sé: non salva niente, mostra «VSL 1» e fa copiare la frase
+«Montami la VSL in stile 1», che porta a `regole/vsl.md`.
 La pagina (telefono con anteprima e 8 passi) salva tutto in `DATI/scelte.json`.
 Le 3 caselle "stili salvati" stanno in `DATI/stili-salvati.json`: le usa la pagina, non serve toccarle. I 20 sottotitoli a scelta stanno in
 `strumenti/sottotitoli.py`; le loro anteprime le rifà `anteprima_sottotitoli.py` (solo se ne cambi o aggiungi uno).

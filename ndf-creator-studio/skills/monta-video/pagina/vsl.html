@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La VSL · NDF Creator Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--acc:#E86530;--acc2:#FF7A3D;--fondo:#141416;--nero:#0B0B0C;--cr:#F4EDE0;--cr2:#DDD5C6;--ink:#1A0E06;--gr:#A79E8E;--ln:rgba(244,237,224,.14);--ln2:rgba(244,237,224,.3)}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--cr);font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--fondo)}
+body{background:radial-gradient(900px 520px at 85% -5%,rgba(232,101,48,.22),transparent 60%),var(--fondo);min-height:100vh}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:inherit}
+.top{background:var(--nero);border-bottom:1px solid var(--ln)}
+.top .in{max-width:1180px;margin:0 auto;padding:12px 28px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:"Bebas Neue",sans-serif;font-size:24px;letter-spacing:.06em}
+.logo b{color:var(--acc);font-weight:400}
+.mono{font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gr)}
+.mono .p{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:8px;box-shadow:0 0 10px var(--acc)}
+.wrap{max-width:1180px;margin:0 auto;padding:30px 28px 150px}
+h1{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:clamp(64px,9vw,124px);line-height:.88;margin:10px 0 14px;text-transform:uppercase}
+h1 i{font-family:"Instrument Serif",serif;font-style:italic;text-transform:none;color:var(--acc);font-size:.62em;display:block;line-height:1.1}
+.sub{color:var(--cr2);max-width:680px;line-height:1.55;margin:0 0 26px;font-size:17px}
+.sub b{color:var(--cr)}
+.vsl{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;align-items:start;border-radius:16px;padding:18px;
+ background:rgba(255,255,255,.04);box-shadow:0 0 0 3px var(--acc),0 18px 40px -16px rgba(232,101,48,.6)}
+.vsl video{width:100%;aspect-ratio:16/9;border-radius:12px;background:#0E0E12;display:block;object-fit:cover}
+.vsl .n{font-family:"Bebas Neue",sans-serif;font-size:56px;line-height:1;margin:2px 0 6px}
+.vsl .per{font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:12px}
+.vsl ul{margin:0;padding-left:18px;line-height:1.55;color:var(--cr2);font-size:15px}
+.vsl ul b{color:var(--cr)}
+.come{margin-top:30px}
+.come h2{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:44px;margin:0 0 12px;line-height:1;text-transform:uppercase}
+.passi{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:18px}
+.p{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.5;padding:14px;border-radius:12px;background:rgba(255,255,255,.04);box-shadow:0 0 0 1px var(--ln)}
+.p i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-style:normal;font-weight:800;display:grid;place-items:center}
+.frase{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.frase code{padding:12px 16px;border-radius:10px;background:#0e0c0b;color:#fff;font-size:17px}
+.copia{border:0;border-radius:10px;padding:12px 20px;background:var(--acc);color:#fff;font-weight:800;font-size:15px}
+.barra{position:fixed;left:0;right:0;bottom:0;background:var(--nero);border-top:1px solid var(--ln);z-index:20}
+.barra .in{max-width:1180px;margin:0 auto;padding:12px 28px;display:flex;align-items:center;gap:18px}
+.schede{display:flex;border:1px solid var(--ln2);border-radius:10px;overflow:hidden}
+.schede a{padding:9px 16px;text-decoration:none;font-weight:700;font-size:14px}
+.schede a.qui{background:var(--acc);color:var(--ink)}
+.riass{flex:1;min-width:0}
+.riass .cosa{font-family:"Bebas Neue",sans-serif;font-size:24px;letter-spacing:.03em;text-transform:uppercase}
+.grande{background:var(--acc);color:var(--ink);border:0;border-radius:8px;padding:12px 34px;font-family:"Bebas Neue",sans-serif;font-size:30px;letter-spacing:.04em;box-shadow:0 10px 30px -8px rgba(232,101,48,.7)}
+.avviso{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--cr);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:10px;z-index:30;display:none;max-width:90vw}
+@media (max-width:860px){.vsl{grid-template-columns:1fr}.grande{font-size:22px;padding:10px 18px}.schede a{padding:8px 10px}}
+</style></head>
+<body>
+<div class="top"><div class="in"><div class="logo">NDF <b>CREATOR STUDIO</b></div><div class="mono"><span class="p"></span>La tua VSL</div></div></div>
+<div class="wrap">
+ <h1>La tua VSL.<i>Lo studio la monta per te</i></h1>
+ <p class="sub">Il video di vendita lungo, in orizzontale. Non devi scegliere niente: <b>copia la frase</b> qui sotto, incollala in chat e lo studio fa il resto.</p>
+
+ <div class="vsl">
+  <video src="/vsl-1.mp4" poster="/vsl-1.jpg" muted loop playsinline autoplay></video>
+  <div>
+   <div class="n">VSL 1</div>
+   <div class="per">Orizzontale 16:9 · 10-15 minuti</div>
+   <ul>
+    <li><b>Tu quasi sempre in video</b>, con i sottotitoli parola per parola e gli zoom a ogni taglio.</li>
+    <li><b>Il colore del tuo brand</b> su scritte, riquadri e chiusura.</li>
+    <li><b>Le scene nascono dalle tue parole</b>: quando spieghi il problema, il metodo o un esempio, lo studio lo disegna mentre lo dici. Ogni VSL è diversa.</li>
+    <li><b>Le tue clip, foto e testimonianze</b> vanno prima di tutto: le metti in una cartella che ti apro io.</li>
+    <li>Musica energica sotto la voce, volume giusto per il web, chiusura con il pulsante.</li>
+   </ul>
+  </div>
+ </div>
+
+ <div class="come">
+  <h2>Come si fa</h2>
+  <div class="passi">
+   <div class="p"><i>1</i><span><b>Copia la frase</b> con il pulsante qui sotto.</span></div>
+   <div class="p"><i>2</i><span><b>Incollala in chat</b> a Claude e premi invio.</span></div>
+   <div class="p"><i>3</i><span>Ti apro la <b>cartella dei materiali</b>: mettici clip, foto e testimonianze (anche niente va bene), poi scrivi <b>fatto</b>.</span></div>
+  </div>
+  <div class="frase"><code>Montami la VSL in stile 1</code><button class="copia" data-copia="Montami la VSL in stile 1">Copia la frase</button></div>
+ </div>
+</div>
+<div class="barra"><div class="in">
+ <div class="schede"><a href="/">Stile</a><a href="/effetti">Effetti</a><a href="/vsl" class="qui">VSL</a></div>
+ <div class="riass"><span class="mono">La frase</span><div class="cosa">Montami la VSL in stile 1</div></div>
+ <button class="grande" data-copia="Montami la VSL in stile 1">Copia la frase</button>
+</div></div>
+<div class="avviso" id="avviso"></div>
+<script>
+const $ = s => document.querySelector(s);
+function avviso(t, resta) { const a = $("#avviso"); a.textContent = t; a.style.display = "block"; clearTimeout(a._t);
+  if (!resta) a._t = setTimeout(() => { if (staccata) avviso(STACCATA, true); else a.style.display = "none"; }, 2600); }
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-copia]"); if (!b) return;
+  navigator.clipboard.writeText(b.dataset.copia).then(() => avviso("Frase copiata: incollala in chat"),
+    () => avviso("Scrivi in chat: " + b.dataset.copia));
+});
+const STACCATA = "La pagina si è staccata: scrivi in chat apri la pagina";
+let staccata = false;
+function stacca() { staccata = true; avviso(STACCATA, true); }   // lo studio non risponde più: lo si dice, sempre
+function riattacca() { if (staccata) { staccata = false; $("#avviso").style.display = "none"; } }
+async function ping() { try { const r = await fetch("/ping", {method:"POST", body:"{}"}); if (r.ok) riattacca(); else stacca(); } catch (e) { stacca(); } }
+setInterval(ping, 5000);
+ping();
+// Chrome rallenta i timer delle schede in secondo piano: al ritorno sulla scheda si avvisa subito lo studio
+document.addEventListener("visibilitychange", () => { if (!document.hidden) ping(); });
+</script>
+</body></html>

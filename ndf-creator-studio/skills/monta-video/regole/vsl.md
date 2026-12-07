@@ -2,6 +2,9 @@
 
 Si legge quando il cliente dice "monta la mia VSL", "montami la VSL", "fai la VSL". Leggi tutto il file prima di
 cominciare e seguilo. PY e STUDIO sono quelli di SKILL.md.
+La pagina dello studio ha una scheda **VSL** a sé (`pagina/vsl.html`), separata da stili ed effetti: c'è una sola
+VSL, «VSL 1» (questa: l'aspetto di sempre con le scene create dal testo), e il cliente copia la frase «Montami la
+VSL in stile 1». Quella frase vuol dire questo giro, da capo; le scelte della pagina dei reel non c'entrano.
 
 Video di vendita orizzontale (16:9) da un girato lungo: motore a parte (`vsl_*.py`), i reel non si toccano.
 Il cliente scrive solo la frase: niente prompt da incollare, niente domande sullo stile. Il modo di lavorare, le

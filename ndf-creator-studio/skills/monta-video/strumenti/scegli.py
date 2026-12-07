@@ -53,6 +53,8 @@ PAGINA = os.path.join(STUDIO, "pagina", "scegli.html")
 # secondo piano (un ping al minuto o meno): il server si spegneva con la pagina ancora aperta e il telefono restava nero.
 SPEGNI_DOPO = 2 * 60 * 60
 PAGINA_EFFETTI = os.path.join(STUDIO, "pagina", "effetti.html")   # gli effetti: il cliente accende quelli che gli piacciono
+PAGINA_VSL = os.path.join(STUDIO, "pagina", "vsl.html")   # la VSL: un reparto a sé, si copia la frase e si incolla in chat
+FILE_VSL = ("vsl-1.mp4", "vsl-1.jpg")   # le anteprime della pagina VSL (testi d'esempio, nessun cliente)
 TIPI = {".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4", ".mp4": "video/mp4", ".ttf": "font/ttf",
         ".jpg": "image/jpeg", ".png": "image/png"}
 
@@ -398,9 +400,12 @@ class Pagina(BaseHTTPRequestHandler):
         percorso = self.path.split("?")[0]
         if percorso == "/chi":   # quale studio risponde: lo chiede main() prima di lanciarne un altro
             return self._manda(200, json.dumps({"studio": STUDIO}).encode())
-        if percorso in ("/", "/effetti"):
-            with open({"/": PAGINA, "/effetti": PAGINA_EFFETTI}[percorso], "rb") as f:
+        if percorso in ("/", "/effetti", "/vsl"):
+            with open({"/": PAGINA, "/effetti": PAGINA_EFFETTI, "/vsl": PAGINA_VSL}[percorso], "rb") as f:
                 return self._manda(200, f.read(), "text/html; charset=utf-8")
+        if percorso[1:] in FILE_VSL:
+            with open(os.path.join(STUDIO, "pagina", percorso[1:]), "rb") as f:
+                return self._manda(200, f.read(), TIPI[os.path.splitext(percorso)[1]])
         if percorso == "/dati":
             Pagina.dati, Pagina.file = raccogli()
             return self._manda(200, json.dumps(Pagina.dati, ensure_ascii=False).encode())
