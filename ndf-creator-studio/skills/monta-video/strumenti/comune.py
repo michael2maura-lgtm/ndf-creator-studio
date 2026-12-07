@@ -144,10 +144,13 @@ def con_le_scelte(nome_stile, stile):
         nuovo["colore_scelto"] = sc["colore"]
     if sc.get("velocita"):
         nuovo["velocita"] = sc["velocita"]
-    g = sc.get("grafica") if sc.get("grafica") in GRAFICA else None
+    # la pagina a tre reparti (Michael, 07/12/2026): un formato o uno stile pronto si usa com'è, niente effetti
+    # scelti e niente "quanta grafica"; quelli valgono solo con «Crea il tuo» (o con le scelte di prima, senza reparto)
+    crea = sc.get("reparto") not in ("formati", "pronti")
+    g = sc.get("grafica") if sc.get("grafica") in GRAFICA and crea else None
     if g and nome_stile == "pulito":   # solo Talking head: quanto spesso mettere gli effetti scelti (Michael, 2026-11-30)
         nuovo["grafica"] = g
-    if sc.get("effetti") is not None:  # None = quelli dello stile; [] = nessuno (li piazza Claude dove servono)
+    if sc.get("effetti") is not None and crea:  # None = quelli dello stile; [] = nessuno (li piazza Claude dove servono)
         nuovo["effetti_scelti"] = sc["effetti"]
     if sc.get("sott"):
         nuovo["ritocchi_sott"] = sc["sott"]
@@ -300,14 +303,16 @@ def riepilogo_scelte():
         sott = None
     try:
         import effetti
-        eff = [effetti.CATALOGO[k]["nome"] for k in (sc.get("effetti") or []) if k in effetti.CATALOGO and k != "zoom"]
+        eff = [effetti.CATALOGO[k]["nome"] for k in (sc.get("effetti") or []) if k in effetti.CATALOGO and k != "zoom"
+               and sc.get("reparto") not in ("formati", "pronti")]
     except Exception:  # noqa: BLE001
         eff = []
-    pezzi = [f"stile {stile}" + ("" if sc.get("stile") else " (nella pagina non è salvato nessuno stile: uso Talking head)")]
+    reparto = {"formati": "formato ", "pronti": "stile pronto ", "crea": "crea il tuo, base "}.get(sc.get("reparto"), "stile ")
+    pezzi = [reparto + stile + ("" if sc.get("stile") else " (nella pagina non è salvato nessuno stile: uso Talking head)")]
     if sott:
         pezzi.append(f"sottotitoli {sott}")
     pezzi.append(f"{len(eff)} effetti: {', '.join(eff)}" if eff else "nessun effetto acceso")
-    if (sc.get("stile") or "pulito") == "pulito":
+    if (sc.get("stile") or "pulito") == "pulito" and sc.get("reparto") != "pronti":
         g = sc.get("grafica") if sc.get("grafica") in GRAFICA else "la giusta"
         pezzi.append(f"grafica {g} ({GRAFICA_FRASE[g]})")
     m = sc.get("musica")

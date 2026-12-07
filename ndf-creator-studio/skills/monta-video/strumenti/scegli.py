@@ -223,7 +223,7 @@ def raccogli():
     scelte = None
     try:
         sc = leggi(SCELTE)
-        scelte = {"strada": sc.get("strada", "pronto"), "stile": sc.get("stile"),
+        scelte = {"strada": sc.get("strada", "pronto"), "reparto": sc.get("reparto"), "stile": sc.get("stile"),
                   "suoni": {m: ("" if v == "" else per_percorso.get(os.path.realpath(v)))
                             for m, v in sc.get("suoni", {}).items()},
                   "sottotitoli": sc.get("sottotitoli"), "effetti": sc.get("effetti"), "colore": sc.get("colore"), "velocita": sc.get("velocita"),
@@ -482,13 +482,18 @@ class Pagina(BaseHTTPRequestHandler):
             look = corpo.get("colore") if corpo.get("colore") in colore.LOOK and corpo.get("colore") != "originale" else None
             vel = corpo.get("velocita") if corpo.get("velocita") in (1, 1.2) else None  # None = di serie (comune.VELOCITA)
             prima = leggi(SCELTE) if os.path.exists(SCELTE) else {}
-            scrivi(SCELTE, {"strada": "crea", "stile": st["chiave"] if st else None, "colore": look, "velocita": vel,
+            # i tre reparti (Michael, 07/12/2026): si sceglie UNA cosa sola. Un formato e uno stile pronto si usano
+            # com'è: gli effetti della pagina Effetti restano salvati ma valgono solo con «Crea il tuo» (comune.py)
+            reparto = corpo.get("reparto") if corpo.get("reparto") in ("formati", "pronti", "crea") else None
+            e = extra(corpo)
+            if reparto in ("formati", "pronti"):
+                e.pop("grafica", None)
+            scrivi(SCELTE, {"strada": "crea", "reparto": reparto, "stile": st["chiave"] if st else None, "colore": look, "velocita": vel,
                             "sottotitoli": sott, "effetti": prima.get("effetti"),   # gli effetti li salva la pagina Effetti
                             "suoni": suoni,
-                            "musica": musica, **extra(corpo),
+                            "musica": musica, **e,
                             "aggiornato": datetime.datetime.now().isoformat(timespec="seconds")})
-            e = extra(corpo)
-            print(f"SCELTE SALVATE modello={st['chiave'] if st else 'nessuno'} look={look or 'naturale'} sottotitoli={sott or 'dello stile'} "
+            print(f"SCELTE SALVATE reparto={reparto or 'nessuno'} modello={st['chiave'] if st else 'nessuno'} look={look or 'naturale'} sottotitoli={sott or 'dello stile'} "
                   f"titoli={e.get('titoli', 'dello stile')} ritocchi sottotitoli={e.get('sott', 'nessuno')} "
                   f"musica={'nessuna' if musica == 'nessuna' else ('cambiata' if musica else 'di serie')} velocita={vel or 'di serie'}", flush=True)
             return self._manda(200, b"{}")

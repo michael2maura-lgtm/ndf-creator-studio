@@ -10,6 +10,8 @@ Le scelte le usa `costruisci.py` da solo: tu nel piano scrivi lo stile scelto (s
 costruisci.py si ferma (STILE DIVERSO). Uno stile tolto non esiste più e non ha un sostituto: se il cliente l'aveva scelto, chiedigli quale usare.
 
 ## Le chiavi di scelte.json
+- `reparto`: formati, pronti o crea (la pagina a tre reparti, `regole/pagina.md`). Con **formati** e **pronti** lo
+  stile si usa com'è: niente effetti scelti nella pagina e niente "quanta grafica" (comune.py li toglie già).
 - `modello`: pulito, ads, animato. **ads** = gancio forte nei primi 2 s, ritmo veloce, finale "CLICCA QUI SOTTO"
   (mai "commenta").
 - `accento`: il colore del brand. Nel piano del motore grafica `"colori": {"accento": "<accento>"}`; negli altri sulle
@@ -31,7 +33,7 @@ costruisci.py si ferma (STILE DIVERSO). Uno stile tolto non esiste più e non ha
 ## Effetti
 Effetti (motion graphics del motore grafica): catalogo in `strumenti/effetti.py`. Ogni
 stile ha i suoi pochi effetti accesi (stile.json "effetti"); nella pagina l'utente accende quelli che gli piacciono
-(scelte.json "effetti"). Nel piano usa SOLO gli effetti accesi, e solo dove c'entrano con la frase detta (lo stile.md
+(scelte.json "effetti"), ma valgono solo con il reparto «Crea il tuo» (o senza reparto). Nel piano usa SOLO gli effetti accesi, e solo dove c'entrano con la frase detta (lo stile.md
 dice quando): grafica.py salta gli altri con una NOTA. Gli effetti che l'utente ha acceso nella pagina vincono sempre
 sullo stile: anche se lo stile.md dice "niente grafiche" (Talking head), se scelte.json "effetti" ne ha di accesi li
 metti nel reel, pochi (uno ogni 6-10 secondi) e sulle frasi giuste. Se nessuno c'entra con quello che dice, nel
