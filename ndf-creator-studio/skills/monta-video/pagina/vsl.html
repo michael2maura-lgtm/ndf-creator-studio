@@ -24,9 +24,14 @@ h1 b{color:var(--ar);font-weight:900}
 .sub strong{color:var(--chiaro);font-weight:700}
 .voce{font-family:"Instrument Serif",serif;font-style:italic;font-size:30px;color:var(--chiaro);margin:6px 0 54px}
 .voce:before{content:"";display:block;width:36px;height:3px;background:var(--ar);border-radius:2px;margin-bottom:14px}
-.vsl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:34px;align-items:center;background:var(--card);
+.vsl{cursor:pointer;transition:border-color .15s;margin-bottom:22px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:34px;align-items:center;background:var(--card);
  border:1px solid var(--ln);border-radius:16px;padding:22px;position:relative}
-.vsl:before{content:"";position:absolute;left:0;top:22px;bottom:22px;width:4px;border-radius:0 4px 4px 0;background:var(--ar)}
+.vsl:before{content:"";position:absolute;left:0;top:22px;bottom:22px;width:4px;border-radius:0 4px 4px 0;background:var(--ar);opacity:0;transition:opacity .15s}
+.vsl:hover{border-color:var(--ln2)}
+.vsl.scelta{border-color:rgba(255,107,0,.55)}
+.vsl.scelta:before{opacity:1}
+.vsl .presa{display:none;margin-left:10px;font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--chiaro)}
+.vsl.scelta .presa{display:inline-block}
 .vsl video{width:100%;aspect-ratio:16/9;border-radius:12px;background:#0E0E12;display:block;object-fit:cover}
 .badge{display:inline-block;font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ar);background:rgba(255,107,0,.12);padding:6px 10px;border-radius:8px}
 .vsl h2{font-family:"Arial Black","Arial Bold",Arial,sans-serif;font-weight:900;font-size:44px;line-height:1;margin:14px 0 6px}
@@ -69,13 +74,13 @@ h1 b{color:var(--ar);font-weight:900}
 
  <span class="etich">VSL · Video di vendita</span>
  <h1>La tua VSL, montata <b>sulle tue parole.</b></h1>
- <p class="sub">Tu registri e basta. Lo studio taglia le pause, scrive i sottotitoli e <strong>disegna le scene mentre parli</strong>: ogni VSL nasce dal tuo testo, nessuna è uguale a un'altra.</p>
+ <p class="sub">Scegli lo stile, poi copia la frase. Tu registri e basta. Lo studio taglia le pause e <strong>disegna le scene mentre parli</strong>: ogni VSL nasce dal tuo testo, nessuna è uguale a un'altra.</p>
  <p class="voce">Tu parli. Al resto pensa lo studio.</p>
 
- <div class="vsl">
+ <div class="vsl scelta" data-stile="1">
   <video src="/vsl-1.mp4" poster="/vsl-1.jpg" muted loop playsinline autoplay></video>
   <div>
-   <span class="badge">Stile 1</span>
+   <span class="badge">Stile 1</span><span class="presa">✓ Scelta</span>
    <h2>VSL 1</h2>
    <div class="per">Orizzontale 16:9 · da 10 a 15 minuti</div>
    <ul>
@@ -88,24 +93,40 @@ h1 b{color:var(--ar);font-weight:900}
   </div>
  </div>
 
+ <div class="vsl" data-stile="2">
+  <video src="/vsl-2.mp4" poster="/vsl-2.jpg" muted loop playsinline autoplay></video>
+  <div>
+   <span class="badge">Stile 2</span><span class="presa">✓ Scelta</span>
+   <h2>VSL 2</h2>
+   <div class="per">Orizzontale 16:9 · da 10 a 15 minuti</div>
+   <ul>
+    <li><b>Fondo quasi nero, tu nella bolla tonda</b> in basso a destra, e a tutto schermo nei momenti in cui parli.</li>
+    <li><b>Scritte grandi che entrano sfocate</b>, con le parole chiave nel colore del tuo brand e l'evidenziatore.</li>
+    <li><b>Numeri grandi con la luce dietro</b>, schede a confronto, passi con le frecce, liste 01 · 02 · 03.</li>
+    <li><b>Tante clip</b> su quello che dici, e le frasi forti da sole a tutto schermo.</li>
+    <li>Senza sottotitoli, musica energica sotto la voce, volume giusto per il web.</li>
+   </ul>
+  </div>
+ </div>
+
  <div class="come">
   <span class="etich">Come si fa</span>
-  <h3>Tre passi, <b>zero scelte.</b></h3>
+  <h3>Tre passi, <b>una scelta sola.</b></h3>
   <div class="passi">
    <div class="p"><div class="n">1</div><div class="t">Metti il video nella cartella VSL</div>
     <div class="d">Il girato della VSL e, se li hai, foto delle clienti, testimonianze, chat, foto del prodotto. Anche solo il video va bene.</div>
     <span class="dove">NDF Creator Studio → 1 - Clip da montare → VSL</span></div>
-   <div class="p"><div class="n">2</div><div class="t">Copia la frase</div>
-    <div class="d">Con il pulsante qui sotto.</div></div>
+   <div class="p"><div class="n">2</div><div class="t">Scegli lo stile e copia la frase</div>
+    <div class="d">Tocca la VSL che ti piace, poi il pulsante qui sotto.</div></div>
    <div class="p"><div class="n">3</div><div class="t">Incollala in chat</div>
     <div class="d">Premi invio. Lo studio guarda i tuoi materiali, ti chiede solo quello che manca e ti consegna la VSL.</div></div>
   </div>
-  <div class="frase"><span class="l">La frase</span><code>Montami la VSL in stile 1</code><button class="bott" data-copia="Montami la VSL in stile 1">Copia la frase</button></div>
+  <div class="frase"><span class="l">La frase</span><code id="frase">Montami la VSL in stile 1</code><button class="bott" data-copia="Montami la VSL in stile 1">Copia la frase</button></div>
  </div>
 </div>
 <div class="barra"><div class="in">
  <div class="schede"><a href="/">Stile</a><a href="/effetti">Effetti</a><a href="/vsl" class="qui">VSL</a></div>
- <div class="riass">In chat: <b>Montami la VSL in stile 1</b></div>
+ <div class="riass">In chat: <b id="frase2">Montami la VSL in stile 1</b></div>
  <button class="bott" data-copia="Montami la VSL in stile 1">Copia la frase</button>
 </div></div>
 <div class="avviso" id="avviso"></div>
@@ -113,7 +134,14 @@ h1 b{color:var(--ar);font-weight:900}
 const $ = s => document.querySelector(s);
 function avviso(t, resta) { const a = $("#avviso"); a.textContent = t; a.style.display = "block"; clearTimeout(a._t);
   if (!resta) a._t = setTimeout(() => { if (staccata) avviso(STACCATA, true); else a.style.display = "none"; }, 2600); }
+function scegli(n) {   // la VSL scelta: cambiano la frase e i pulsanti
+  document.querySelectorAll(".vsl").forEach(v => v.classList.toggle("scelta", v.dataset.stile === n));
+  const f = "Montami la VSL in stile " + n;
+  $("#frase").textContent = f; $("#frase2").textContent = f;
+  document.querySelectorAll("[data-copia]").forEach(b => b.dataset.copia = f);
+}
 document.addEventListener("click", e => {
+  const v = e.target.closest(".vsl"); if (v) { scegli(v.dataset.stile); return; }
   const b = e.target.closest("[data-copia]"); if (!b) return;
   navigator.clipboard.writeText(b.dataset.copia).then(() => avviso("Frase copiata: incollala in chat"),
     () => avviso("Scrivi in chat: " + b.dataset.copia));

@@ -2,9 +2,13 @@
 
 Si legge quando il cliente dice "monta la mia VSL", "montami la VSL", "fai la VSL". Leggi tutto il file prima di
 cominciare e seguilo. PY e STUDIO sono quelli di SKILL.md.
-La pagina dello studio ha una scheda **VSL** a sé (`pagina/vsl.html`), separata da stili ed effetti: c'è una sola
-VSL, «VSL 1» (questa: l'aspetto di sempre con le scene create dal testo), e il cliente copia la frase «Montami la
-VSL in stile 1». Quella frase vuol dire questo giro, da capo; le scelte della pagina dei reel non c'entrano.
+La pagina dello studio ha una scheda **VSL** a sé (`pagina/vsl.html`), separata da stili ed effetti, con due VSL:
+- «VSL 1», frase «Montami la VSL in stile 1»: l'aspetto di sempre (fondo scuro con la griglia, persona nel riquadro
+  a destra, sottotitoli) con le scene create dal testo;
+- «VSL 2», frase «Montami la VSL in stile 2»: l'aspetto della VSL di Michael («VSL Michael DEF»), sezione «Lo stile
+  2» qui sotto (07/12/2026).
+Tutte e due vogliono dire questo giro, da capo; cambia solo l'aspetto delle grafiche. Se il cliente dice solo «monta
+la mia VSL» senza stile, è la VSL 1. Le scelte della pagina dei reel non c'entrano.
 
 Video di vendita orizzontale (16:9) da un girato lungo: motore a parte (`vsl_*.py`), i reel non si toccano.
 Il cliente scrive solo la frase: niente prompt da incollare, niente domande sullo stile. Il modo di lavorare, le
@@ -137,6 +141,41 @@ immagine, barra) nell'aspetto della VSL.
   frase che chiude. Niente whoosh.
 - **Tempo:** tutte le scene si disegnano insieme in un passaggio solo (8 scene, 78 secondi: circa 3-7 minuti), poi
   restano pronte: cambiando una scena si ridisegnano solo quelle cambiate.
+
+## Lo stile 2 (VSL 2, frase «Montami la VSL in stile 2»)
+
+Decisione di Michael (07/12/2026, «Mi piace» sui minuti 3-6 della VSL della personal trainer): la VSL ha l'aspetto
+della SUA VSL («VSL Michael DEF», guardata tutta, un fotogramma ogni 4 secondi). Il giro, i tagli, le misure e la
+musica restano quelli di sopra; cambiano le grafiche. Le scene restano create ogni volta dal testo.
+- **Fondo e persona:** le scene a schermo pieno hanno `"fondo": "nero"` (quasi nero con la luce calda del brand in
+  basso) e la persona nella bolla tonda in basso a destra (`"persona": "bolla"`); anche le clip hanno
+  `"persona": "bolla"`. La frase più forte del pezzo (una ogni 2-3 minuti) va su `"fondo": "brand"`.
+- **Niente sottotitoli** (`"sottotitoli": false` in vsl.json): nella VSL di Michael non ci sono.
+- **Le scritte:** entrano tutte con `"entra": "sfuma"` (da sfocate a nitide), la frase intera insieme, non parola per
+  parola. Titoli in "titoli" con `"ricco": true`: *parola* nel colore del brand, _parola_ in corsivo elegante del
+  brand, ==parola== con l'evidenziatore (si stende con `"evidenzia": secondo`), ~~parola~~ grigia barrata. Sopra,
+  un'etichetta piccola in maiuscolo (font "JetBrainsMono.ttf", 24 px, colore "luce") che dice di cosa si parla.
+  I testi lunghi a sinistra (`"allinea": "sinistra"`, x 150), quelli corti al centro. Grandi: titoli 80-130 px,
+  parole da sole 130-170 px, numeri 150-330 px (per i titoli `"largo": 1500, "fattore": .56`).
+- **I numeri** detti (297, 8 ore, -2 kg) grandi in "corsivo" nel colore del brand con `"bagliore": true`; il numero
+  che conta sale con "conta".
+- **Le parole da sole:** ogni 30-40 secondi una frase breve detta in quel momento, grande, al centro, SENZA la bolla
+  (scena senza "persona"): «Due settimane di _illusione._», «Esiste davvero _un modo?_».
+- **Forme di scena** (dalla VSL di Michael; il contenuto viene sempre dal testo, mai due uguali di fila):
+  1. tre schede in fila (`"cosa": "scheda"`, stile "scuro", l'ultima "accento") con un numero e la riga piccola sotto:
+     «0 carboidrati · -2 kg · +2 kg con un piatto di pasta», «10 outfit · 3 taglie · 1 aperitivo»;
+  2. tre passi con le frecce disegnate in mezzo, l'ultimo nel colore del brand: «Cammini → Si contrae → Spinge su»;
+  3. la lista 01. 02. 03. con il numero in corsivo, il titolo e la riga piccola sotto (l'ordine, i passi del metodo);
+  4. due schede a confronto, quella spenta con la lista barrata e quella nel colore del brand con la risposta:
+     «Un bicchiere» contro «Lo scarico»;
+  5. la lista con i pallini del brand (chi è la persona, cosa si fa insieme);
+  6. le storie: nome grande, il tempo in etichetta, i risultati in numeri corsivi con la riga sotto;
+  7. la frase in corsivo tra virgolette (un pensiero, un'obiezione);
+  8. parole che si accumulano una sotto l'altra («Fatica. Sudore. Nessun *risultato.*»).
+- **Clip:** di più che nella VSL 1, come Michael: una ogni 15-25 secondi, 2,5-4 secondi l'una, su quello che dice in
+  quel momento; tra le scene torna la faccia a schermo pieno.
+- **Suono:** "carta" (il foglio appoggiato) sulle scritte che entrano; niente pop, click o impatto (Michael:
+  «quel suono lì non mi piace», 07/12/2026).
 
 ## Ritmo: se la persona è lenta, la VSL si fa più dinamica da sola
 

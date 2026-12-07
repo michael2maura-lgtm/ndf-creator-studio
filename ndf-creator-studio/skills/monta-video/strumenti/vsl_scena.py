@@ -17,7 +17,8 @@ In vsl.json (tempi in secondi del video tagliato, misure in px su 1920x1080, x e
        testo, scheda, svg (un disegno fatto per la frase: una lancetta, una freccia, una curva), immagine (un logo,
        una schermata, una foto vera del cliente: file nella cartella del lavoro o percorso intero), barra.
        "font": "titoli" = Poppins Bold come le altre grafiche della VSL; "corsivo" = la riga piccola elegante.
-       Suoni: "suono": "pop" | "click" | "whoosh" | "impatto" | "livello" | "tastiera" | "ding" | "<file del kit>.wav"
+       Suoni: "suono": "pop" | "click" | "whoosh" | "impatto" | "livello" | "tastiera" | "ding" | "carta" | "<file del kit>.wav"
+       ("carta" = il foglio appoggiato: il suono delle scritte della VSL 2, scelto da Michael il 07/12/2026)
 
 Tutte le scene di una VSL si disegnano in UN solo passaggio (una pagina sola, una scena dopo l'altra), poi si
 tagliano: una VSL di 15 minuti con 40 scene apre il browser una volta, non 40.
@@ -43,7 +44,7 @@ GSAP = "https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"
 # i suoni con il nome dello stile → i file del kit
 SUONI = {"pop": "pop.wav", "click": "click.wav", "whoosh": "whoosh.wav", "impatto": "impact.wav", "colpo": "boom.wav",
          "livello": "livello.wav", "tastiera": "tastiera.wav", "ding": "notifica.wav", "soldi": "cassa.wav",
-         "monete": "monete.wav", "swish": "swish.wav"}
+         "monete": "monete.wav", "swish": "swish.wav", "carta": "carta.wav"}
 TEMPI = ("da", "a", "quando", "esce", "suono_a", "riempi", "evidenzia")
 PIENI = ("scuro", "chiaro", "nero", "brand")   # i fondi a schermo pieno
 

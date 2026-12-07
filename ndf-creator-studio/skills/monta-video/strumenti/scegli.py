@@ -54,7 +54,7 @@ PAGINA = os.path.join(STUDIO, "pagina", "scegli.html")
 SPEGNI_DOPO = 2 * 60 * 60
 PAGINA_EFFETTI = os.path.join(STUDIO, "pagina", "effetti.html")   # gli effetti: il cliente accende quelli che gli piacciono
 PAGINA_VSL = os.path.join(STUDIO, "pagina", "vsl.html")   # la VSL: un reparto a sé, si copia la frase e si incolla in chat
-FILE_VSL = ("vsl-1.mp4", "vsl-1.jpg")   # le anteprime della pagina VSL (testi d'esempio, nessun cliente)
+FILE_VSL = ("vsl-1.mp4", "vsl-1.jpg", "vsl-2.mp4", "vsl-2.jpg")   # le anteprime della pagina VSL (testi d'esempio, nessun cliente)
 TIPI = {".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4", ".mp4": "video/mp4", ".ttf": "font/ttf",
         ".jpg": "image/jpeg", ".png": "image/png"}
 

@@ -52,7 +52,7 @@ subito, prima di andare avanti.
 | `regole/clip.md` | prima del piano, quando il reel ha clip o foto a tutto schermo |
 | `regole/correzioni.md` | la pagina di revisione stampa `CORREGGI`; il cliente chiede di cambiare un video già fatto |
 | `regole/replica.md` | "replica questo reel", "voglio uno stile come questo", manda il link di un reel che gli piace |
-| `regole/vsl.md` | "monta la mia VSL", "montami la VSL", "fai la VSL", "montami la VSL in stile 1" (la frase della scheda VSL della pagina) (tutta, prima di cominciare) |
+| `regole/vsl.md` | "monta la mia VSL", "montami la VSL", "fai la VSL", "montami la VSL in stile 1" o "in stile 2" (le frasi della scheda VSL della pagina) (tutta, prima di cominciare) |
 Le schede del montaggio che si leggono sempre sono citate nel loro passo (taglio, gancio, suoni, zoom, didascalia, critico).
 
 ## Passo 0, ogni volta: il controllo silenzioso
