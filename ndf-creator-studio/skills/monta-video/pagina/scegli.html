@@ -128,7 +128,7 @@ textarea{min-height:110px;resize:vertical}
 .grande{background:var(--acc);color:var(--ink);border:0;border-radius:8px;padding:12px 34px;font-family:"Bebas Neue",sans-serif;font-size:30px;letter-spacing:.04em;box-shadow:0 10px 30px -8px rgba(232,101,48,.7)}
 .grande:hover{background:var(--acc2)}
 .avviso{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--cr);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:10px;z-index:30;display:none;max-width:90vw}
-/* i reparti (Michael, 07/12/2026): Stili pronti e Crea il tuo (con i formati dentro). Si guarda dove si vuole, si sceglie UNA cosa */
+/* i reparti (Michael, 07/12/2026): Stili pronti e Formati (con «Crea il tuo» come prima carta, 08/12). Si guarda dove si vuole, si sceglie UNA cosa */
 .reparti{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 30px}
 .rp{position:relative;border:1px solid var(--ln2);border-radius:14px;background:rgba(255,255,255,.03);padding:16px 18px 16px;text-align:left}
 .rp:hover{border-color:var(--cr2)}
@@ -159,7 +159,7 @@ a.bt{display:inline-block;text-decoration:none}
 <div class="top"><div class="in"><div class="logo">NDF <b>CREATOR STUDIO</b></div><div class="mono"><span class="p"></span>Scegli come montare</div></div></div>
 <div class="wrap">
  <h1>Scegli come montare.<i>Una scelta sola</i></h1>
- <p class="sub">Scegli <b>una cosa sola</b>: uno stile pronto, già finito, oppure crea il tuo pezzo per pezzo. Ogni scelta la vedi subito sul telefono. Quando ti piace premi <b>Salva</b>, poi in chat scrivi <b>monta questo video</b>.</p>
+ <p class="sub">Scegli <b>una cosa sola</b>: uno stile pronto, già finito, oppure un formato, che costruisci tu pezzo per pezzo. Ogni scelta la vedi subito sul telefono. Quando ti piace premi <b>Salva</b>, poi in chat scrivi <b>monta questo video</b>.</p>
  <div class="reparti" id="reparti"></div>
 
  <div class="grid">
@@ -191,7 +191,7 @@ a.bt{display:inline-block;text-decoration:none}
 </div>
 
 <div class="barra"><div class="in">
- <div class="schede" id="schede"><a href="/#pronti" data-vista="pronti">Stili pronti</a><a href="/#crea" data-vista="crea">Crea il tuo</a><a href="/vsl">VSL</a></div>
+ <div class="schede" id="schede"><a href="/#pronti" data-vista="pronti">Stili pronti</a><a href="/#formati" data-vista="crea">Formati</a><a href="/vsl">VSL</a></div>
  <div class="riass"><span class="mono">Hai scelto</span><div class="cosa" id="riass"></div></div>
  <button class="grande" id="salva">Salva le mie scelte</button>
 </div></div>
@@ -222,13 +222,13 @@ const vuoto = () => ({modello:null, stile:null, grafica:"la giusta", colore:null
 // si salva. Si sceglie UNA cosa sola: scegliendo in un reparto, quello scelto negli altri si spegne.
 const REPARTI = {
   pronti:  {ic:"★", nome:"Stili pronti", d:"Video già finiti: le scene le crea lo studio da quello che dici. Lo scegli e basta."},
-  crea:    {ic:"✎", nome:"Crea il tuo", d:"Lo costruisci tu: solo tu in camera o con un formato (confronto, colonne...), poi sottotitoli, musica, chiusura e il resto."},
+  crea:    {ic:"✎", nome:"Formati", d:"Crea il tuo da vuoto, oppure parti da un formato (confronto, colonne...); poi sottotitoli, musica, chiusura e il resto."},
 };
 const COMUNI = ["accento", "chiusura", "parola", "ricevi", "durata", "musica", "velocita"];   // valgono in tutti i reparti
 const STATI = {pronti: vuoto(), crea: vuoto()};
-const hashVista = () => { const h = location.hash.slice(1); return h === "formati" ? "crea" : h; };   // i link vecchi a #formati portano a Crea il tuo
+const hashVista = () => { const h = location.hash.slice(1); return h === "formati" ? "crea" : h; };   // il reparto si chiama «Formati» (chiave interna "crea"); anche i link vecchi a #crea
 let vista = ["pronti", "crea"].includes(hashVista()) ? hashVista() : "pronti", scelto = null;
-// un formato pronto (Confronto, Colonne...): dentro Crea il tuo è la base del video, e le grafiche le fa lui
+// un formato pronto (Confronto, Colonne...): dentro Formati è la base del video, e le grafiche le fa lui
 const formato = k => { const st = k && stileDi(k); return !!(st && st.modello && !st.mio && k !== "pulito"); };
 let D, R, S = STATI[vista];
 let aperto = 1, mioVideo = null, replicaAperta = false;
@@ -524,13 +524,15 @@ function disegna() {
       <div class="carte">${pr.map(carta).join("")}</div>`)
       + (S.stile ? PASSO[5]() : inizia("Tocca lo stile che ti piace: poi qui sotto scegli solo chiusura, durata e musica."));
   } else {
+    // Formati (Michael, 08/12/2026): «Crea il tuo» è la prima carta e, se non hai scelto altro, è già presa
+    if (!scelto && !S.stile && modelli().some(m => m.chiave === "pulito")) prendiQui("pulito");
     const base = modelli().find(m => m.chiave === "pulito"), fm = modelli().filter(m => formato(m.chiave)), conF = formato(S.stile);
     const solo = `<button class="carta ${base && base.anteprima ? "" : "senza"} ${S.stile === "pulito" ? "si" : ""}" data-crea="1">${base && base.anteprima ? `<img class="mini" src="/file/anteprima-pulito-jpg" alt="">` : ""}
-        <div class="n">Solo tu in camera</div><div class="d">Tu a tutto schermo. Le grafiche, gli effetti e il look li scegli tu, qui sotto.</div></button>`;
+        <span class="pill c">DA VUOTO</span><div class="n">Crea il tuo</div><div class="d">Parti da vuoto: ci sei tu a tutto schermo e scegli tu tutto, grafiche, effetti e look, qui sotto.</div></button>`;
     const cartaF = m => carta(m).replace('<div class="n">', '<span class="pill">FORMATO</span><div class="n">');
-    html = `<div class="come"><div><b>1</b>Scegli come vuoi il tuo video: solo tu in camera, oppure con un formato.</div><div><b>2</b>Scegli i pezzi qui sotto: li vedi subito sul telefono.</div><div><b>3</b>Premi Salva, poi in chat scrivi «monta questo video».</div></div>`
-      + passo(1, "Come vuoi il tuo video?", S.stile ? (S.stile === "pulito" ? "Solo tu in camera" : stileDi(S.stile).nome.replace(/^Stile /, "")) : "Da scegliere",
-        `<p class="spieg">Puoi esserci <b>solo tu in camera</b>, e le grafiche le scegli tu. Oppure partire da un <b>formato</b>: lo schermo ha già la sua forma (per esempio due lati a confronto) e le grafiche le disegna lui. Con un formato cambi sottotitoli, font, musica e chiusura.</p>
+    html = `<div class="come"><div><b>1</b>Scegli come vuoi il tuo video: crea il tuo da vuoto, oppure parti da un formato.</div><div><b>2</b>Scegli i pezzi qui sotto: li vedi subito sul telefono.</div><div><b>3</b>Premi Salva, poi in chat scrivi «monta questo video».</div></div>`
+      + passo(1, "Come vuoi il tuo video?", S.stile ? (S.stile === "pulito" ? "Crea il tuo" : stileDi(S.stile).nome.replace(/^Stile /, "")) : "Da scegliere",
+        `<p class="spieg">Con <b>Crea il tuo</b> parti da vuoto: ci sei tu e le grafiche le scegli tu. Oppure parti da un <b>formato</b>: lo schermo ha già la sua forma (per esempio due lati a confronto) e le grafiche le disegna lui. Con un formato cambi sottotitoli, font, musica e chiusura.</p>
       <div class="carte">${solo}${fm.map(cartaF).join("")}${replica}</div>
       ${replicaInfo}
       ${miei().length ? `<label class="l">I tuoi stili</label><div class="carte">${miei().map(m => `<button class="carta ${S.stile === m.chiave ? "si" : ""}" data-mio="${m.chiave}">
@@ -557,7 +559,7 @@ function vai(v, scorri = true) {
   if (!REPARTI[v] || v === vista) return;
   for (const k of COMUNI) STATI[v][k] = S[k];
   vista = v; S = STATI[v]; aperto = 1; replicaAperta = false;
-  history.replaceState(null, "", "#" + v);
+  history.replaceState(null, "", "#" + (v === "crea" ? "formati" : v));
   disegna(); base(); if (scorri) window.scrollTo({top: $("#reparti").offsetTop - 20, behavior: "smooth"});
 }
 // una scelta sola: scegliere qui spegne quello scelto negli altri reparti
@@ -570,10 +572,10 @@ function prendiQui(chiave) {
 }
 
 function riassunto() {
-  if (!scelto) { $("#riass").textContent = "Niente: scegli uno stile pronto o crea il tuo"; return; }
+  if (!scelto) { $("#riass").textContent = "Niente: scegli uno stile pronto o un formato"; return; }
   const T = STATI[scelto], st = stileDi(T.stile);
   const cosa = scelto === "pronti" ? "Stile pronto " + st.nome.replace(/^Stile /, "")
-             : "Crea il tuo · " + (formato(T.stile) ? "Formato " : "") + (T.stile === "pulito" ? "Solo tu in camera" : st.nome.replace(/^Stile /, ""));
+             : T.stile === "pulito" ? "Crea il tuo" : (formato(T.stile) ? "Formato " : "") + st.nome.replace(/^Stile /, "");
   $("#riass").textContent = [cosa, CHIUSURE.find(c => c.k === T.chiusura).nome + (T.chiusura === "commenta" ? " " + T.parola : ""), "max " + T.durata + "s"].join(" · ");
 }
 const TONI_MUSICA = [["calma","Calme","storie e racconti"],["positiva","Positive","consigli e spiegazioni"],["morbida","Morbide","bellezza e benessere"],["carica","Cariche","sport e motivazione"],["energica","Energiche","annunci, ritmo alto"]];
@@ -676,7 +678,7 @@ function corpo() {
           titoli:pieno ? T.titoli : v.titoli, sott:pieno ? T.sott : v.sott, fisso:tutto ? T.fisso : v.fisso};
 }
 $("#salva").onclick = async () => {
-  if (!scelto) return avviso("Prima scegli una cosa: uno stile pronto o crea il tuo");
+  if (!scelto) return avviso("Prima scegli una cosa: uno stile pronto o un formato");
   let r;
   try { r = await fetch("/salva", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corpo())}); }
   catch (e) { return stacca(); }   // mai più un Salva che fallisce in silenzio
@@ -685,7 +687,7 @@ $("#salva").onclick = async () => {
 };
 
 // i 3 stili salvati
-function disegnaSlot() {   // dentro il passo «I tuoi preferiti» di Crea il tuo (c'è solo quando è aperto quel reparto)
+function disegnaSlot() {   // dentro il passo «I tuoi preferiti» di Formati (c'è solo quando è aperto quel reparto)
   const box = $("#slots"); if (!box) return;
   box.innerHTML = D.slot.map((s, i) => `<div class="slot">
     <button class="usa" data-usa="${i}" ${s ? "" : "disabled"}>${i + 1} · ${s ? esc(s.nome) + " · ↺ Riprendi" : "vuoto"}</button><button class="salva" data-salvaslot="${i}">Salva qui</button></div>`).join("");
@@ -702,10 +704,10 @@ document.addEventListener("click", async e => {
     catch (e) { return stacca(); }
     if (r.ok) { D.slot = await r.json(); disegna(); avviso("Salvato come " + nome); } else avviso("Non sono riuscito a salvare"); }
 });
-// le scelte salvate prima dei reparti non ne hanno uno: vanno in Crea il tuo (anche un formato), com'erano
+// le scelte salvate prima dei reparti non ne hanno uno: vanno in Formati (anche un formato), com'erano
 // (com'erano: Talking head con i suoi effetti e le scelte del cliente)
 function repartoDi(sc) {
-  return sc.reparto === "pronti" ? "pronti" : "crea";   // un formato ("formati") sta dentro Crea il tuo
+  return sc.reparto === "pronti" ? "pronti" : "crea";   // un formato ("formati") sta dentro il reparto Formati
 }
 function prendi(sc) {   // rimette nella pagina delle scelte salvate, nel loro reparto
   const r = repartoDi(sc), T = STATI[r] = vuoto();
@@ -717,7 +719,7 @@ function prendi(sc) {   // rimette nella pagina delle scelte salvate, nel loro r
   if (r === "crea" && !T.stile && !sc.reparto) T.stile = T.modello = "pulito";   // senza stile salvato lo studio usava Talking head
   for (const k in STATI) if (k !== r) { STATI[k].stile = STATI[k].modello = null; for (const c of COMUNI) STATI[k][c] = T[c]; }
   scelto = T.stile ? r : null; vista = r; S = T; aperto = 1;
-  history.replaceState(null, "", "#" + r);
+  history.replaceState(null, "", "#" + (r === "crea" ? "formati" : r));
 }
 
 const STACCATA = "La pagina si è staccata: scrivi in chat apri la pagina";

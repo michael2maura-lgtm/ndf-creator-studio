@@ -12,18 +12,18 @@ La pagina ha **due reparti** (Michael, 07/12/2026) e il cliente sceglie **una co
 quello scelto nell'altro si spegne. scelte.json "reparto" dice quale:
 - **Stili pronti** ("pronti"): per ora Talking head. Lo sceglie e basta: lo studio crea le scene dal testo; il cliente
   sceglie solo chiusura, durata e musica.
-- **Crea il tuo**: la prima domanda è «Come vuoi il tuo video?». **Solo tu in camera** (Talking head, "crea") e poi
+- **Formati** (08/12/2026): la prima domanda è «Come vuoi il tuo video?». La prima carta è **Crea il tuo** (da vuoto: Talking head, "crea") e poi
   sceglie tutto: look, font, sottotitoli, effetti e quanta grafica, chiusura, testo fisso, note. Oppure **un formato**
   (Confronto, Colonne, Schermo diviso, Domanda e risposta: "reparto": "formati") con la sua forma fissa: cambia solo
   font, sottotitoli, chiusura, durata e musica; gli altri pezzi restano in pagina con il lucchetto e il perché.
   Oppure da uno stile suo (anche da un reel che gli piace: link in chat, lo studi con `regole/replica.md`, o con
   l'abilità `crea-stile` se chiede l'intervista). I passi sono sempre aperti; l'ultimo è «I tuoi preferiti».
-Gli effetti della pagina Effetti e "quanta grafica" valgono solo con «Crea il tuo»: con un formato o uno stile pronto
+Gli effetti della pagina Effetti e "quanta grafica" valgono solo con «Crea il tuo» (in Formati): con un formato o uno stile pronto
 `comune.py` usa gli effetti dello stile. Senza "reparto" (scelte salvate prima del 07/12) valgono come prima.
-Ai clienti i reparti si chiamano sempre così: Stili pronti, Crea il tuo (con dentro «Solo tu in camera» e i formati).
+Ai clienti i reparti si chiamano sempre così: Stili pronti, Formati (con dentro «Crea il tuo», da vuoto, come prima carta, poi i formati).
 Quando scrive `SCELTE SALVATE`, di' in una riga cosa ha scelto.
 
-In «Crea il tuo» ci sono: come vuoi il tuo video, look del video, font dei titoli (grandezza, grassetto, corsivo, maiuscolo,
+In «Formati», con «Crea il tuo», ci sono: come vuoi il tuo video, look del video, font dei titoli (grandezza, grassetto, corsivo, maiuscolo,
 ombra), sottotitoli (stile, font del testo, font delle parole in evidenza, lettere, colori), effetti e quanta grafica,
 chiusura e durata, testo fisso in alto, note. Finiscono in scelte.json ("titoli", "sott", "testo_fisso", "fisso") e le
 applica `strumenti/ritocchi.py` da solo, in qualsiasi stile: tu nel piano non scrivi niente. Il colore del brand non è nella
@@ -32,7 +32,7 @@ pagina (dal passo «Gli effetti» di «Crea il tuo»): il cliente accende quelli
 La scheda **VSL** (`pagina/vsl.html`) è un reparto a sé: non salva niente, mostra «VSL 1» e «VSL 2» (si tocca
 quella che piace) e fa copiare la frase «Montami la VSL in stile 1» o «… in stile 2», che porta a `regole/vsl.md`.
 La pagina (telefono con anteprima e i passi del reparto) salva in `DATI/scelte.json` solo il reparto scelto.
-I 3 «preferiti» (ultimo passo di «Crea il tuo») stanno in `DATI/stili-salvati.json`: le usa la pagina, non serve toccarle. I 20 sottotitoli a scelta stanno in
+I 3 «preferiti» (ultimo passo di «Formati») stanno in `DATI/stili-salvati.json`: le usa la pagina, non serve toccarle. I 20 sottotitoli a scelta stanno in
 `strumenti/sottotitoli.py`; le loro anteprime le rifà `anteprima_sottotitoli.py` (solo se ne cambi o aggiungi uno).
 Colore del girato: `strumenti/colore.py` (6 look, la pelle resta naturale). Quello scelto nella pagina lo applica
 `costruisci.py` da solo; per un video solo scrivi "colore" nel piano. Se l'utente chiede "che colore ci sta?",
