@@ -208,7 +208,7 @@ CATALOGO = {
 # perché c'è la versione uguale al Creator Studio: passi -> checklist, contatore -> contachilometri / numero gigante,
 # targhette -> pillole, chat -> prompt, telefono -> telefono 3D.
 NASCOSTI = {"passi", "contatore", "targhette", "chat", "telefono", "numeri", "intervista", "carta", "prove", "prova", "miste"}
-# Effetti nostri, né di Cecilia né del Creator Studio (Michael, 21/11: "tutti quelli nostri li togli"): la pagina non
+# Effetti nostri, non di altri studi (Michael, 21/11: "tutti quelli nostri li togli"): la pagina non
 # li mostra più. Quelli che fanno parte di un modello pronto restano nel motore (vedi DEL_MODELLO), gli altri non li usa nessuno.
 NASCOSTI |= {"titolo", "gigante", "bianconero", "targhetta", "mappa", "barrate", "forte", "fondo", "pila", "schermata",
              "numeri", "evidenza", "scheda", "spunte", "frase", "intervista", "carta", "prove", "prova", "miste"}

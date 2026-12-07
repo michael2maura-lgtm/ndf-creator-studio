@@ -1,4 +1,4 @@
-"""Il format Domanda e risposta (Michael, 2026-11-30), con il metodo del reel di Andrei: si apre con un titolo in alto e
+"""Il format Domanda e risposta (Michael, 2026-11-30), con il metodo di un reel di riferimento: si apre con un titolo in alto e
 l'adesivo del commento di Instagram (riquadro bianco, foto tonda, nome, la domanda, "Rispondi"), già fermo dal primo
 fotogramma finché parte la risposta. Poi la risposta: pannelli scuri sopra la testa, o lo schermo scuro con un
 disegno grande e la persona in un cerchio. Serve a educare e spiegare. Grafica e codice nostri.

@@ -1,7 +1,7 @@
 # Stile Domanda e risposta
 
-Il format per educare e spiegare (Michael, 2026-11-30), con il metodo del reel di Andrei (andrei.marketing.god, "Il
-sito web non serve a niente"): si apre con la domanda, poi la risposta con le cose importanti disegnate. Grafica e
+Il format per educare e spiegare (Michael, 2026-11-30), con il metodo di un reel di riferimento ("Il sito web non
+serve a niente"): si apre con la domanda, poi la risposta con le cose importanti disegnate. Grafica e
 codice nostri. Motore: strumenti/grafica.py con `"layout": "domanda"`, pezzi in `strumenti/effetti_domanda.py`.
 
 ## Prima di montare: la domanda e il nome (una domanda alla volta)
