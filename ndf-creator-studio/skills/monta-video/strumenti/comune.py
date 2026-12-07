@@ -144,7 +144,7 @@ def con_le_scelte(nome_stile, stile):
         nuovo["colore_scelto"] = sc["colore"]
     if sc.get("velocita"):
         nuovo["velocita"] = sc["velocita"]
-    # la pagina a tre reparti (Michael, 07/12/2026): un formato o uno stile pronto si usa com'è, niente effetti
+    # la pagina a reparti (Michael, 07/12/2026): un formato o uno stile pronto si usa com'è, niente effetti
     # scelti e niente "quanta grafica"; quelli valgono solo con «Crea il tuo» (o con le scelte di prima, senza reparto)
     crea = sc.get("reparto") not in ("formati", "pronti")
     g = sc.get("grafica") if sc.get("grafica") in GRAFICA and crea else None

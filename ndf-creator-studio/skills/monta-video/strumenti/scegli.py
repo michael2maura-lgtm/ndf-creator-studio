@@ -482,7 +482,7 @@ class Pagina(BaseHTTPRequestHandler):
             look = corpo.get("colore") if corpo.get("colore") in colore.LOOK and corpo.get("colore") != "originale" else None
             vel = corpo.get("velocita") if corpo.get("velocita") in (1, 1.2) else None  # None = di serie (comune.VELOCITA)
             prima = leggi(SCELTE) if os.path.exists(SCELTE) else {}
-            # i tre reparti (Michael, 07/12/2026): si sceglie UNA cosa sola. Un formato e uno stile pronto si usano
+            # i reparti (Michael, 07/12/2026): si sceglie UNA cosa sola; un formato sta dentro Crea il tuo. Un formato e uno stile pronto si usano
             # com'è: gli effetti della pagina Effetti restano salvati ma valgono solo con «Crea il tuo» (comune.py)
             reparto = corpo.get("reparto") if corpo.get("reparto") in ("formati", "pronti", "crea") else None
             e = extra(corpo)

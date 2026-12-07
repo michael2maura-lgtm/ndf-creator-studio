@@ -10,7 +10,7 @@ Le scelte le usa `costruisci.py` da solo: tu nel piano scrivi lo stile scelto (s
 costruisci.py si ferma (STILE DIVERSO). Uno stile tolto non esiste più e non ha un sostituto: se il cliente l'aveva scelto, chiedigli quale usare.
 
 ## Le chiavi di scelte.json
-- `reparto`: formati, pronti o crea (la pagina a tre reparti, `regole/pagina.md`). Con **formati** e **pronti** lo
+- `reparto`: pronti, crea (Solo tu in camera) o formati (un formato scelto dentro Crea il tuo; `regole/pagina.md`). Con **formati** e **pronti** lo
   stile si usa com'è: niente effetti scelti nella pagina e niente "quanta grafica" (comune.py li toglie già).
 - `modello`: pulito, ads, animato. **ads** = gancio forte nei primi 2 s, ritmo veloce, finale "CLICCA QUI SOTTO"
   (mai "commenta").
