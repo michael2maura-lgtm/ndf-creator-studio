@@ -108,7 +108,9 @@ immagine, barra) nell'aspetto della VSL.
   riquadro e i numeri solo se nessuna scena dice meglio la stessa cosa.
 - **Due modi:**
   - accanto alla persona (`"fondo": "no"`): pezzi piccoli nello spazio libero di lato (guarda il fotogramma), mai
-    sulla faccia; su una parete chiara le scritte vanno su pillola nera o scheda di vetro, mai bianche nude;
+    sulla faccia; su una parete chiara le scritte vanno su pillola nera o scheda di vetro, mai bianche nude
+    (anche la riga piccola in corsivo); sul vetro scuro il colore del brand si usa nella versione chiara
+    (`"colore": "luce"`), perché quello pieno si legge poco;
   - a schermo pieno (`"fondo": "scuro"`, `"persona": "piccola"` o `"media"`): la persona resta nel riquadro a destra
     e la scena sta a sinistra (x fino a circa 1250 con "piccola", 1200 con "media"). Mai più di 20 secondi di fila.
 - **Esempi di forma** (provati sulla VSL della personal trainer, 07/12/2026; il contenuto viene sempre dal testo):
