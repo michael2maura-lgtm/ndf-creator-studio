@@ -147,9 +147,10 @@ immagine, barra) nell'aspetto della VSL.
 Decisione di Michael (07/12/2026, «Mi piace» sui minuti 3-6 della VSL della personal trainer): la VSL ha l'aspetto
 della SUA VSL («VSL Michael DEF», guardata tutta, un fotogramma ogni 4 secondi). Il giro, i tagli, le misure e la
 musica restano quelli di sopra; cambiano le grafiche. Le scene restano create ogni volta dal testo.
-- **Fondo e persona:** le scene a schermo pieno hanno `"fondo": "nero"` (quasi nero con la luce calda del brand in
-  basso) e la persona nella bolla tonda in basso a destra (`"persona": "bolla"`); anche le clip hanno
-  `"persona": "bolla"`. La frase più forte del pezzo (una ogni 2-3 minuti) va su `"fondo": "brand"`.
+- **Fondo e persona:** le scene a schermo pieno hanno `"fondo": "nero"`: il colore del brand del cliente molto scuro
+  (stessa tinta: viola notte, marrone caldo, verde bosco, blu notte) con la sua luce in basso. Mai quasi nero per
+  tutti: Michael, 07/12/2026, «il fondo deve essere inerente al brand della persona». La persona sta
+  nella bolla tonda in basso a destra (`"persona": "bolla"`); anche le clip hanno `"persona": "bolla"`. La frase più forte del pezzo (una ogni 2-3 minuti) va su `"fondo": "brand"`.
 - **Niente sottotitoli** (`"sottotitoli": false` in vsl.json): nella VSL di Michael non ci sono.
 - **Le scritte:** entrano tutte con `"entra": "sfuma"` (da sfocate a nitide), la frase intera insieme, non parola per
   parola. Titoli in "titoli" con `"ricco": true`: *parola* nel colore del brand, _parola_ in corsivo elegante del

@@ -7,8 +7,8 @@ In vsl.json (tempi in secondi del video tagliato, misure in px su 1920x1080, x e
  {"tipo": "scena", "da": 40.2, "a": 46.0,
   "fondo": "no" | "scuro" | "chiaro" | "nero" | "brand" | "sfocato",
        no = i pezzi sopra la persona (nello spazio libero accanto a lei); scuro/chiaro = schermo pieno nel fondo del
-       brand (stile 1, con la griglia leggera); nero = quasi nero con una luce calda del brand in basso, senza griglia
-       (stile 2); brand = tutto nel colore del brand (stile 2, per la frase più forte); sfocato = la persona resta
+       brand (stile 1, con la griglia leggera); nero = il colore del brand molto scuro con la sua luce in basso, senza
+       griglia (stile 2; il nome è rimasto «nero», ma il fondo è del brand: scuro_brand()); brand = tutto nel colore del brand (stile 2, per la frase più forte); sfocato = la persona resta
        dietro, sfocata e più scura
   "persona": "grande" | "media" | "piccola" | "bolla",   solo a schermo pieno: la persona nel riquadro a destra,
        o nel cerchio in basso a destra (stile 2)
@@ -75,6 +75,16 @@ class _Pagina:
 
     def suono_libreria(self, rel, da, vol=0.3):
         self.suono(rel, da, vol)
+
+
+def scuro_brand(acc, luce=0.10):
+    """Il fondo della VSL 2: il colore del brand molto scuro (stessa tinta, luce 10%, saturazione al massimo 50%), così
+    le scritte bianche si leggono e il fondo resta del cliente: viola notte, marrone caldo, verde bosco, blu notte.
+    Michael, 07/12/2026: «il fondo deve essere inerente al brand della persona», non quasi nero per tutti."""
+    import colorsys
+    r, g, b = (x / 255 for x in vg.rgb(acc))
+    h, _, sat = colorsys.rgb_to_hls(r, g, b)
+    return "#%02X%02X%02X" % tuple(round(x * 255) for x in colorsys.hls_to_rgb(h, luce, min(sat, 0.5)))
 
 
 def _faccia_vsl(faccia):
@@ -163,10 +173,13 @@ def disegna_tutte(lavori, acc, cart_lavoro, faccia, fps, fps_testo):
             sl.libera(r, e, f if fondo == "no" else None)
             if len(r.corpo) > pezzi and fondo in ("nero", "brand"):
                 a = vg.rgb(acc)
-                bg = (f"radial-gradient(ellipse 55% 65% at 12% 100%,rgba({a[0]},{a[1]},{a[2]},.26),transparent 70%),#0C0B0B"
+                bg = (f"radial-gradient(ellipse 55% 65% at 12% 100%,rgba({a[0]},{a[1]},{a[2]},.26),transparent 70%),{scuro_brand(acc)}"
                       if fondo == "nero" else acc)
-                r.corpo[-1] = (f"<style>#sl{pezzi}:before{{display:none}}</style>"
-                               + re.sub(r"background:radial-gradient\([^)]*\)", "background:" + bg, r.corpo[-1], count=1))
+                corpo = re.sub(r"background:radial-gradient\([^)]*\)", "background:" + bg, r.corpo[-1], count=1)
+                if fondo == "nero":   # le schede scure nella stessa tinta, un po' più chiare del fondo
+                    corpo = corpo.replace(f"background:{r.stile['colori']['scuro']};box-shadow",
+                                          f"background:{scuro_brand(acc, 0.15)};border:1px solid rgba(255,255,255,.07);box-shadow")
+                r.corpo[-1] = f"<style>#sl{pezzi}:before{{display:none}}</style>" + corpo
             if len(r.corpo) > pezzi and e.get("persona") and fondo in PIENI:
                 maschera, cornice = _buco_html(e, acc)
                 # la maschera in un foglio di stile (dentro style="..." le virgolette del disegno romperebbero la pagina)
