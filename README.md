@@ -23,8 +23,7 @@ apportare modifiche?", clicca **Sì**). Poi chiudi del tutto l'app, riaprila, ap
 l'app (Esci, non solo la finestra), riaprila e riscrivilo in una chat nuova.
 
 **Oppure con i pulsanti.** Su Windows serve prima Git: in Code apri una chat nuova, scrivi *Installa Git su questo
-computer con winget* e clicca **Consenti**. Poi chiudi del tutto l'app (icona di Claude vicino all'orologio, tasto
-destro, **Esci**) e riaprila.
+computer con winget* e clicca **Consenti**. Poi chiudi definitivamente l'app Claude e riaprila.
 1. Apri l'app Claude e vai nella scheda **Code**.
 2. Clicca il **+** accanto alla casella dei messaggi, poi **Plugins**, poi **Browse plugins**.
 3. In alto a destra clicca **Add**, poi **Add marketplace**, poi **Add from a repository**.

@@ -42,8 +42,7 @@ def url(percorso):
     return f"https://raw.githubusercontent.com/{GITHUB}/{ramo()}/{percorso}"
 
 if sys.platform == "win32":
-    CHIUDI = ("chiudi del tutto l'app Claude (tasto destro sull'icona di Claude vicino all'orologio, poi Esci), "
-              "riaprila e apri una nuova sessione in Code")
+    CHIUDI = "chiudi definitivamente l'app Claude, riaprila e apri una nuova sessione in Code"
 else:
     CHIUDI = ("chiudi del tutto l'app Claude (con l'app davanti premi Cmd+Q: chiudere la finestra non basta), "
               "riaprila e apri una nuova sessione in Code")
