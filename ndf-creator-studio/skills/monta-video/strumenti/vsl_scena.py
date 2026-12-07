@@ -44,7 +44,7 @@ GSAP = "https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"
 SUONI = {"pop": "pop.wav", "click": "click.wav", "whoosh": "whoosh.wav", "impatto": "impact.wav", "colpo": "boom.wav",
          "livello": "livello.wav", "tastiera": "tastiera.wav", "ding": "notifica.wav", "soldi": "cassa.wav",
          "monete": "monete.wav", "swish": "swish.wav"}
-TEMPI = ("da", "a", "quando", "esce", "suono_a", "riempi")
+TEMPI = ("da", "a", "quando", "esce", "suono_a", "riempi", "evidenzia")
 PIENI = ("scuro", "chiaro", "nero", "brand")   # i fondi a schermo pieno
 
 

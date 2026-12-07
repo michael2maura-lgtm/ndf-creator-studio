@@ -29,7 +29,12 @@ della libreria ("ndf-effetti/...", "kit/..."), "vol" (di serie 0.3) e "suono_a" 
 parola detta, di serie quando entra il pezzo). Più suoni: "suoni": [[nome, secondo, vol], ...]. Nessun suono se non lo scrivi.
 
 Entrate ("entra"): "taglio", "sale", "pop", "scala", "da_sinistra", "da_destra", "scrivi" (testo lettera per lettera),
-"disegna" (svg tracciato). Di serie "sale". Un pezzo che resta più di 1,5 s respira piano (non sta mai fermo).
+"disegna" (svg tracciato), "sfuma" (da sfocato a nitido, come nella VSL di Michael). Di serie "sale".
+Solo per i testi (VSL stile 2, 07/12/2026), tutti facoltativi:
+ "ricco": true   dentro il testo: *parola* nel colore del brand, _parola_ in corsivo elegante del brand,
+                 ==parola== con l'evidenziatore del brand sotto (si stende dopo l'entrata), ~~parola~~ grigia e barrata
+ "allinea": "sinistra"   il testo allineato a sinistra: x è il bordo SINISTRO (y resta il centro)
+ "bagliore": true        una luce calda del brand dietro al testo (per i numeri grandi) Un pezzo che resta più di 1,5 s respira piano (non sta mai fermo).
 Il programma avvisa se un pezzo esce dalla zona sicura di Instagram o copre la faccia: si sposta e si rifà.
 """
 import html
@@ -88,13 +93,44 @@ def _fondo_box(r, stile):
             "scuro": f"background:{r.stile['colori'].get('scuro', '#140E0A')};box-shadow:0 16px 40px rgba(0,0,0,.35)"}.get(stile or "", "")
 
 
+SEGNI = re.compile(r"(\*[^*\n]+\*|_[^_\n]+_|==[^=\n]+==|~~[^~\n]+~~)")
+
+
+def _pulito(p):
+    """Il testo senza i segni del testo ricco (per misurarlo)."""
+    t = str(p.get("testo", ""))
+    return SEGNI.sub(lambda m: m.group(0).strip("*_=~"), t) if p.get("ricco") else t
+
+
+def _ricco(r, testo):
+    """*brand* _corsivo_ ==evidenziato== ~~barrato~~ → html."""
+    acc = r.stile["colori"]["accento"]
+    out = []
+    for pezzo in SEGNI.split(testo):
+        if not pezzo:
+            continue
+        if pezzo.startswith("*") and pezzo.endswith("*") and len(pezzo) > 2:
+            out.append(f'<span style="color:{acc}">{E(pezzo[1:-1])}</span>')
+        elif pezzo.startswith("_") and pezzo.endswith("_") and len(pezzo) > 2:
+            out.append(f'<span style="font-family:\'Instrument Serif\';font-style:italic;font-weight:400;font-size:1.12em;'
+                       f'letter-spacing:-.01em;color:{acc}">{E(pezzo[1:-1])}</span>')
+        elif pezzo.startswith("==") and pezzo.endswith("==") and len(pezzo) > 4:
+            out.append(f'<span class="sl-ev" style="background-image:linear-gradient({acc},{acc});background-repeat:no-repeat;'
+                       f'background-position:0 88%;background-size:0% 34%;padding:0 .06em">{E(pezzo[2:-2])}</span>')
+        elif pezzo.startswith("~~") and pezzo.endswith("~~") and len(pezzo) > 4:
+            out.append(f'<span style="opacity:.5;text-decoration:line-through;text-decoration-thickness:.08em">{E(pezzo[2:-2])}</span>')
+        else:
+            out.append(E(pezzo))
+    return "".join(out)
+
+
 def _misure(p):
     """Larghezza e altezza del pezzo (stimate per i testi), per i controlli di zona e faccia."""
     if p.get("w") and p.get("h"):
         return p["w"], p["h"]
     if p["cosa"] == "testo":
         m = p.get("misura", 90)
-        righe = str(p.get("testo", "")).split("\n")
+        righe = _pulito(p).split("\n")
         lungo = max(len(x) for x in righe) if righe else 1
         w = min(p.get("largo", 960), lungo * m * {"corsivo": 0.42, "testo": 0.52, "mono": 0.6}.get(p.get("font"), 0.72) + (60 if p.get("fondo") else 0))
         return w, m * 1.12 * len(righe) + (40 if p.get("fondo") else 0)
@@ -103,7 +139,8 @@ def _misure(p):
 
 def _controlla(i, p, faccia, sopra_persona):
     w, h = _misure(p)
-    x0, y0, x1, y1 = p["x"] - w / 2, p["y"] - h / 2, p["x"] + w / 2, p["y"] + h / 2
+    cx = p["x"] + w / 2 if p.get("allinea") == "sinistra" else p["x"]
+    x0, y0, x1, y1 = cx - w / 2, p["y"] - h / 2, cx + w / 2, p["y"] + h / 2
     s, a, d, b = ZONA
     if x0 < s or x1 > d or y0 < a or y1 > b:
         print(f'NOTA ZONA: pezzo {i} ({p["cosa"]}) esce dalla zona sicura ({x0:.0f},{y0:.0f})-({x1:.0f},{y1:.0f}): spostalo dentro')
@@ -118,7 +155,8 @@ def _controlla(i, p, faccia, sopra_persona):
 def _in(pid, p, rot, inner):
     """Il pezzo dentro un contenitore che lo mette al suo posto (centro in x, y, inclinato): le animazioni muovono
     solo il pezzo dentro, così non cancellano la posizione."""
-    return (f'<div class="sl-w" style="left:{p["x"]}px;top:{p["y"]}px;transform:translate(-50%,-50%) {rot}">'
+    tx = "0" if p.get("allinea") == "sinistra" else "-50%"
+    return (f'<div class="sl-w" style="left:{p["x"]}px;top:{p["y"]}px;transform:translate({tx},-50%) {rot}">'
             + inner.replace("__ID__", pid) + '</div>')
 
 
@@ -129,6 +167,8 @@ def _entra(r, sel, modo, t, testo_len=0):
         r.tl.append(f'tl.fromTo("{sel}",{{opacity:0,scale:.6}},{{opacity:1,scale:1,duration:.32,ease:"back.out(2.2)",immediateRender:false}},{t:.3f});')
     elif modo == "scala":
         r.tl.append(f'tl.fromTo("{sel}",{{opacity:0,scale:1.18}},{{opacity:1,scale:1,duration:.24,ease:"power3.out",immediateRender:false}},{t:.3f});')
+    elif modo == "sfuma":
+        r.tl.append(f'tl.fromTo("{sel}",{{opacity:0,filter:"blur(16px)",y:10}},{{opacity:1,filter:"blur(0px)",y:0,duration:.42,ease:"power2.out",immediateRender:false}},{t:.3f});')
     elif modo in ("da_sinistra", "da_destra"):
         dx = -140 if modo == "da_sinistra" else 140
         r.tl.append(f'tl.fromTo("{sel}",{{opacity:0,x:{dx}}},{{opacity:1,x:0,duration:.38,ease:"power3.out",immediateRender:false}},{t:.3f});')
@@ -177,8 +217,11 @@ def libera(r, e, faccia):
             if p.get("maiuscolo"):
                 testo = testo.upper()
             ombra = "text-shadow:0 4px 22px rgba(0,0,0,.45);" if fondo in ("no", "sfocato") and not box else ""
-            dentro = E(testo)
-            righe = testo.split("\n")
+            dentro = _ricco(r, testo) if p.get("ricco") else E(testo)
+            righe = _pulito(dict(p, testo=testo)).split("\n")
+            if p.get("bagliore"):
+                ombra = f"text-shadow:0 0 40px {r.stile['colori']['accento']}88,0 0 110px {r.stile['colori']['accento']}55;"
+            allinea = "left" if p.get("allinea") == "sinistra" else "center"
             fattore = p.get("fattore") or {"corsivo": 0.44, "testo": 0.56, "mono": 0.62}.get(p.get("font"), 0.78 if not str(p.get("font", "")).endswith(".ttf") else 0.6)
             p["misura"] = min(p.get("misura", 90), int((p.get("largo", 960) - (60 if box else 0)) / max(1, max(len(x) for x in righe) * fattore)))
             if p.get("conta"):
@@ -186,7 +229,7 @@ def libera(r, e, faccia):
                 dentro = E(f'{c.get("prima", "")}{c.get("da", 0)}{c.get("dopo", "")}')
             out.append(_in(pid, p, rot, f'<div class="sl-p sl-fit" id="__ID__" style="'
                        f'{_font(r, p.get("font", "titoli"), p.get("peso"), p.get("corsivo"))};font-size:{p.get("misura", 90)}px;'
-                       f'line-height:1.05;color:{col};{ombra}{box};{pad}text-align:center;white-space:pre" data-largo="{p.get("largo", 960)}">'
+                       f'line-height:{p.get("interlinea", 1.05)};color:{col};{ombra}{box};{pad}text-align:{allinea};white-space:pre" data-largo="{p.get("largo", 960)}">'
                        f'<span id="{pid}t">{dentro}</span></div>'))
             if p.get("entra") == "scrivi":
                 r.tl.append(f'tl.set("#{pid}",{{opacity:1}},{t:.3f});'
@@ -194,6 +237,8 @@ def libera(r, e, faccia):
                             f'tl.to(o,{{v:s.length,duration:{max(0.25, len(testo) * 0.04):.2f},ease:"none",onUpdate:()=>{{el.textContent=s.slice(0,Math.round(o.v));}}}},{t:.3f});}})();')
             else:
                 _entra(r, f"#{pid}", p.get("entra", "sale"), t)
+            if p.get("ricco") and "==" in testo:   # l'evidenziatore si stende da sinistra dopo l'entrata
+                r.tl.append(f'tl.to("#{pid} .sl-ev",{{backgroundSize:"100% 34%",duration:.45,ease:"power2.out",stagger:.12}},{p.get("evidenzia", t + 0.35):.3f});')
             if p.get("conta"):
                 c = p["conta"]
                 dec = 1 if isinstance(c.get("a"), float) and not float(c["a"]).is_integer() else 0
