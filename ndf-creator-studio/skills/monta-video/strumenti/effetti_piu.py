@@ -130,17 +130,46 @@ def _via(r, sel, a, dur=0.25):
 
 
 def sparse(r, e, faccia):
+    """Parole sparse (rifatte il 10/12/2026): le prime parole cadono una alla volta sul petto, su due righe larghe, di
+    misure diverse; quelle già arrivate si sfocano. La più grande è "grande" (la parola, o la sua posizione; di solito
+    l'ultima). Le parole non si toccano mai. Silenziose."""
+    from PIL import ImageFont
     _css(r)
+    r.font_extra("InterTight-ExtraBold.ttf")
+    if not getattr(r, "css_sparse", False):
+        r.css_sparse = True
+        r.corpo.append("<style>@font-face{font-family:'InterSp';src:url('assets/InterTight-ExtraBold.ttf')}"
+                       ".px-sp{font-family:InterSp !important}</style>")
     n, da, a = len(r.corpo), e["da"], e["a"]
     parole = e["parole"][:6]
-    y0 = min(faccia["mento"] + 30, 1250)
-    posti = [(0.24, 0), (0.6, 12), (0.84, -6), (0.36, 130), (0.7, 140), (0.5, 260)]
-    taglie = [70, 96, 58, 120, 76, 104]
+    q = len(parole)
+    g = e.get("grande", q - 1)
+    if isinstance(g, str):
+        g = next((k for k, (t, _) in enumerate(parole) if t.lower() == g.lower()), q - 1)
+    taglie = [64, 84, 58, 76, 70, 62][:q]
+    taglie[g] = 122
+    f = ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "font", "InterTight-ExtraBold.ttf"), 100)
+    largo = lambda t, d: f.getlength(t) * d / 100 * 0.97
+    # due righe larghe: la prima metà sopra, il resto sotto; ogni riga centrata, 46 px tra una parola e l'altra
+    sopra = (q + 1) // 2
+    righe = [list(range(sopra)), list(range(sopra, q))]
+    y0 = min(faccia["mento"] + 40, 1230)
+    salti = [0, 14, -8, 10, -4, 6]
     pezzi = []
-    for j, (t, _) in enumerate(parole):
-        x, dy = posti[j]
-        dim = min(taglie[j], int(560 / max(len(t) * 0.55, 1)))
-        pezzi.append(f'<div class="px-sp" id="ps{n}w{j}" style="left:{x * 1080:.0f}px;top:{y0 + dy:.0f}px;font-size:{dim}px">{E(t)}</div>')
+    for rr, idx in enumerate(righe):
+        if not idx:
+            continue
+        dims = [taglie[k] for k in idx]
+        while sum(largo(parole[k][0], d) for k, d in zip(idx, dims)) + 46 * (len(idx) - 1) > 960:
+            dims = [d * 0.94 for d in dims]
+        tot = sum(largo(parole[k][0], d) for k, d in zip(idx, dims)) + 46 * (len(idx) - 1)
+        x = 540 - tot / 2
+        base = y0 + rr * 150
+        for k, d in zip(idx, dims):
+            w = largo(parole[k][0], d)
+            top = base + salti[k] - d * 0.5
+            pezzi.append(f'<div class="px-sp" id="ps{n}w{k}" style="left:{x + w / 2:.0f}px;top:{top:.0f}px;font-size:{d:.0f}px">{E(parole[k][0])}</div>')
+            x += w + 46
     r.corpo.append("".join(pezzi))
     for j, (_, t) in enumerate(parole):
         r.tl.append(f'tl.set("#ps{n}w{j}",{{xPercent:-50}},0);'
@@ -148,10 +177,8 @@ def sparse(r, e, faccia):
         if j:
             prima = ",".join(f'"#ps{n}w{k}"' for k in range(j))
             r.tl.append(f'tl.to([{prima}],{{opacity:.42,filter:"blur(4px)",duration:.25}},{t:.3f});')
-        r.suono("pop", t, 0.22)
     _via(r, "[" + ",".join(f'"#ps{n}w{k}"' for k in range(len(parole))) + "]", a)
     r.nascondi.append((da, a))
-
 
 def pallini(r, e, faccia):
     _css(r)

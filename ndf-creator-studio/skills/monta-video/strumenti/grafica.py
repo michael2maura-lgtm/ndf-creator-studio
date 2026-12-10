@@ -23,7 +23,7 @@ piano.json (lo scrive Claude, tempi in secondi del video TAGLIATO):
     "passi": [["DOMANDE", 57.24], ["CONTENUTI", 61.84]]},           chat e passi: facoltativi, uno dei due
    {"tipo": "telefono", "da": 29.3, "a": 37.9, "titoli": [["SECONDA COSA", "UN REEL", 29.4], ["ALMENO", "60 SECONDI", 33.0]]},
    con il ritaglio della persona (lento: mezzo minuto per secondo, solo sul pezzo che serve):
-   {"tipo": "dietro", "da": 6.54, "parola": "SEMPLICE", "quando": 8.08, "a": 9.6},     parola dietro la testa
+   {"tipo": "dietro", "da": 8.08, "parola": "SEMPLICE", "a": 9.6},     parola dietro la testa (da 0 = gancio)
    {"tipo": "adesivo", "quando": 19.85, "a": 23.0, "note": [["15 contenuti", 20.3], ["*in 5 minuti*", 21.0]]},
    {"tipo": "schermo", "da": 9.75, "a": 15.3, "file": "ragazza-computer.mp4", "lato": "destra"},
    {"tipo": "luce", "da": 15.5, "a": 19.6, "parole": [["Il tuo settore", 16.16], ["15 domande", 17.66]]},
@@ -148,7 +148,7 @@ PANNELLO = {  # colori dello schermo diviso; uno stile li cambia con "pannello" 
 
 
 # effetti che non ondeggiano: a tutto schermo, legati al muro o alla persona, o che si muovono già da soli
-SENZA_RESPIRO = {"scena", "pannello", "zoom", "bianconero", "luce", "dietro", "schermo", "prima_dopo", "percorso", "gigante",
+SENZA_RESPIRO = {"foglietto", "scena", "pannello", "zoom", "bianconero", "luce", "dietro", "schermo", "prima_dopo", "percorso", "gigante",
                  "cornice", "telefono", "telefono3d", "orbita", "muro", "grafico", "app", "pallini", "cartellini", "rivista",
                  "scorri", "immagini", "fondale", "mosaico", "carosello", "dentro", "sfocato", "raggi", "collage", "reel",
                  "fondo", "numeri", "nastro", "adesivo",
@@ -1016,42 +1016,60 @@ class Reel:
         self.suono("transizione", a, 0.35)
 
     def dietro(self, e, faccia):
-        """Parola dietro la testa: la stanza si spegne mentre tu resti illuminato, la parola forte sbatte dietro la
-        tua testa con un lampo e un colpo di camera, le luci tornano di scatto. e = {"da": inizio della frase,
-        "parola": "SEMPLICE", "quando": secondo in cui la dici, "a": quando le luci tornano}."""
-        c = self.stile["colori"]
-        da, quando, a = e["da"], e["quando"], e["a"]
-        sel = self.ritaglio(da - 0.1, a + 0.1)
-        # parola enorme e spessa in minuscolo (Inter Tight 900), nel colore dello stile, come una scritta sul muro
-        self.font_extra("InterTight.ttf")
-        testo = e["parola"].lower()
-        dim = min(340, int(930 / (max(len(testo), 3) * 0.58)))
-        cima = self.cima_testa(self.ultimo_ritaglio, quando - da + 0.1) \
-            or faccia["occhi"] - (faccia["mento"] - faccia["occhi"]) * 0.95   # dove finisce la testa
-        y = max(cima - dim * 0.45, 230)  # la testa copre più di metà della parola: si vede che è dietro
+        """Parola dietro di te (rifatta il 10/12/2026): una parola in maiuscolo, lettere strette e grossissime (Anton),
+        sopra la testa e dietro di te: la testa ne copre solo il fondo, la parola si legge tutta. Bianca sul
+        buio, quasi nera sul chiaro. La stanza resta com'è, i sottotitoli restano, silenziosa.
+        e = {"da": quando compare, "parola": "VIDEO", "a": quando sparisce} ("quando" vecchio = "da" se c'è).
+        Come gancio: "da": 0 e c'è già dal primo fotogramma (circa 2,5 s); in mezzo al video sale di poco e va a fuoco
+        sulla parola detta (circa 1,5-2 s)."""
+        from PIL import ImageFont
+        da = e.get("quando", e["da"])
+        a = e.get("a", da + 2.0)
+        sel = self.ritaglio(max(da - 0.1, 0), a + 0.1)
+        self.font_extra("Anton-Regular.ttf")
+        parola = e["parola"].upper()
+        f = ImageFont.truetype(os.path.join(STUDIO, "font", "Anton-Regular.ttf"), 1000)
+        largo = lambda caps: f.getlength(parola) * (caps / 0.86) / 1000 * 0.99   # Anton: maiuscole alte 0,86 em
+        cs = [c for c in (faccia.get("campioni") or []) if da - 0.3 <= c["t"] <= a + 0.3 and c.get("h")]
+        if cs:
+            cs.sort(key=lambda c: c["t"])
+            m = cs[len(cs) // 2]
+            cx, fronte, alt = m["x"] + m["l"] / 2, min(c["y"] for c in cs), m["h"]
+        else:
+            cx, alt = 540, faccia["mento"] - faccia["occhi"] + 120
+            fronte = faccia["occhi"] - alt * 0.32
+        sposta = getattr(self, "sposta", 0)
+        testa = fronte - 0.36 * alt          # la cima dei capelli
+        caps = 360
+        while largo(caps) > 960 and caps > 160:
+            caps -= 8
+        # la parola si deve leggere (Michael 10/12): sta sopra la testa e la testa ne copre solo il fondo (15%);
+        # se sopra non c'è posto le lettere diventano più piccole, mai sotto la zona sicura in alto
+        while caps > 160 and testa + 0.15 * caps - caps < 220:
+            caps -= 8
+        base = testa + 0.15 * caps
+        cima = base - caps
+        if cima < 220:
+            cima, base = 220, 220 + caps
+        larg = largo(caps)
+        x = min(max(cx, 60 + larg / 2), 1020 - larg / 2)
+        fondo = self.colore_dietro(da + 0.1, x - larg / 2, cima + sposta, x + larg / 2, base + sposta)
+        colore = "rgba(20,20,20,.9)" if fondo is not None and _luce(fondo) > 0.45 else "rgba(255,255,255,.93)"
         n = len(self.camera)
-        self.camera.insert(0, f'<div class="pdietro" id="p{n}" style="top:{y:.0f}px;font-size:{dim}px;color:{c["accento"]};'
-                              f'text-shadow:0 0 50px {c["accento_luce"]}99">{html.escape(testo)}</div>')
-        m = len(self.corpo)
-        self.corpo.append(f'<div class="buio" id="v{m}"></div>')
-        stanza = "brightness(0.46) contrast(1.1) saturate(0.62)"
-        self.tl.append(f'tl.set("{sel}",{{opacity:1}},{da:.3f});'
-                       f'tl.fromTo("#bg",{{filter:"brightness(1) contrast(1) saturate(1)"}},{{filter:"{stanza}",duration:{min(0.8, quando - da):.3f},ease:"power2.inOut",immediateRender:false}},{da:.3f});'
-                       f'tl.to("#v{m}",{{opacity:1,duration:{min(0.8, quando - da):.3f}}},{da:.3f});'
-                       f'tl.fromTo("#cam",{{scale:1}},{{scale:1.05,duration:{quando - da:.3f},ease:"power1.in",immediateRender:false}},{da:.3f});'
-                       f'tl.set("#p{n}",{{opacity:1}},{quando:.3f});'
-                       f'tl.fromTo("#p{n}",{{scale:1.9,filter:"blur(14px)"}},{{scale:1,filter:"blur(0px)",duration:0.2,ease:"expo.out",immediateRender:false}},{quando:.3f});'
-                       f'tl.fromTo("#cam",{{scale:1.1}},{{scale:1.065,duration:0.34,ease:"power3.out",immediateRender:false}},{quando:.3f});'
-                       f'tl.fromTo("#cam",{{x:0,y:0}},{{keyframes:[{{x:-6,y:4,duration:.033}},{{x:5,y:-4,duration:.033}},{{x:-3,y:2,duration:.033}},{{x:0,y:0,duration:.033}}],immediateRender:false}},{quando:.3f});'
-                       f'tl.to("#p{n}",{{scale:1.035,duration:{max(a - quando - 0.22, 0.05):.3f},ease:"none"}},{quando + 0.21:.3f});'
-                       f'tl.set("#bg",{{filter:"none"}},{a:.3f});tl.set(["{sel}","#p{n}","#v{m}"],{{opacity:0}},{a:.3f});'
-                       f'tl.fromTo("#cam",{{scale:1.065}},{{scale:1,duration:0.34,ease:"power2.out",immediateRender:false}},{a:.3f});')
-        self.flash(quando, 0.28)
-        self.flash(a, 0.5, "#FFFFFF")
-        self.suono("attesa", max(da, quando - 1.6), 0.3)
-        self.suono("impatto", quando, 0.5)
-        self.suono("transizione", a, 0.35)
-        self.nascondi.append((quando, a))
+        if not getattr(self, "css_dietro", False):
+            self.css_dietro = True
+            self.corpo.append("<style>@font-face{font-family:'AntonD';src:url('assets/Anton-Regular.ttf')}"
+                              ".pdt{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0;z-index:2;pointer-events:none;overflow:visible}</style>")
+        self.camera.insert(0, f'<svg class="pdt" id="p{n}" viewBox="0 0 1080 1920" style="top:{sposta}px">'
+                              f'<g id="p{n}g"><text x="{x:.0f}" y="{base:.0f}" text-anchor="middle" font-family="AntonD" '
+                              f'font-size="{caps / 0.86:.0f}" letter-spacing="-2" fill="{colore}">{html.escape(parola)}</text></g></svg>')
+        T = self.tl.append
+        T(f'tl.set(["{sel}","#p{n}"],{{opacity:1}},{da:.3f});')
+        if da > 0.05:   # in mezzo al video: sale di 40 px e va a fuoco
+            T(f'tl.fromTo("#p{n}g",{{y:40,opacity:0,filter:"blur(10px)"}},{{y:0,opacity:1,filter:"blur(0px)",duration:.32,ease:"expo.out",immediateRender:false}},{da:.3f});')
+        T(f'tl.to("#p{n}",{{opacity:0,duration:.25,ease:"power2.in"}},{a - 0.25:.3f});tl.set("{sel}",{{opacity:0}},{a:.3f});')
+        # silenziosa, la stanza resta com'è e i sottotitoli restano
+
 
     def commento(self, e, faccia):
         """Commento: sotto il mento sale il campo dei commenti, la parola si scrive da sola, parte il commento con il
@@ -1345,7 +1363,11 @@ class Reel:
         """Contachilometri: in alto un pannello scuro con le cifre in caselle che girano come un contachilometri fino al
         numero detto (una lettera dopo, tipo la "s" di 100s, resta gialla), sotto una riga gialla e l'etichetta.
         Il numero dopo arriva grande e quello prima si fa piccolo a sinistra.
-        e = {"da", "a", "numeri": [{"valore": "15", "etichetta": "DOMANDE", "sotto": "ogni mese", "da": secondo}, ...]}."""
+        e = {"da", "a", "numeri": [{"valore": "15", "etichetta": "DOMANDE", "sotto": "ogni mese", "da": secondo}, ...]}.
+        Con "versione": "tabellone" (10/12/2026): niente pannello, in alto a sinistra il numero grande con un filo
+        sottile accanto e l'etichetta piccola spaziata sopra; uno alla volta, circa 2,5 s ciascuno. Silenzioso."""
+        if e.get("versione") == "tabellone":
+            return self.tabellone(e, faccia)
         da, a = e["da"], e["a"]
         self.font_extra("InterTight.ttf")
         n = len(self.corpo)
@@ -1371,12 +1393,42 @@ class Reel:
             for c, ch in enumerate(str(nu["valore"])):
                 if ch.isdigit():
                     passi = 20 + int(ch)
-                    T(f'tl.fromTo("#od{n}k{k}c{c}",{{y:0,filter:"blur(5px)"}},{{y:{-passi * 200},filter:"blur(0px)",duration:{0.9 + c * 0.12:.2f},ease:"power3.out",immediateRender:false}},{t:.3f});')
+                    T(f'tl.fromTo("#od{n}k{k}c{c}",{{y:0,filter:"blur(5px)"}},{{y:{-passi * 200},filter:"blur(0px)",duration:{0.6 + c * 0.1:.2f},ease:"power3.out",immediateRender:false}},{t:.3f});')
             if nu.get("sotto"):
                 T(f'tl.fromTo("#od{n}k{k}u",{{opacity:0}},{{opacity:1,duration:0.25,immediateRender:false}},{nu.get("sotto_da", t + 1.2):.3f});')
             if k > 0:   # quello prima si fa piccolo e va a sinistra
                 T(f'tl.to("#od{n}k{k - 1}",{{scale:0.48,x:-420,y:-40,duration:0.4,ease:"power3.inOut"}},{t - 0.35:.3f});')
-            self.suono("livello", t + 0.8, 0.35)
+        # silenzioso (Michael, 10/12/2026)
+
+    def tabellone(self, e, faccia):
+        """Numero che conta, versione tabellone: vedi contachilometri()."""
+        from grafica import GIALLO as _G
+        self.font_extra("InterTight-ExtraBold.ttf")
+        if not getattr(self, "css_tabellone", False):
+            self.css_tabellone = True
+            self.corpo.append("<style>@font-face{font-family:'InterTb';src:url('assets/InterTight-ExtraBold.ttf')}"
+                              ".tbl{position:absolute;left:96px;top:250px;opacity:0;z-index:31;padding-left:26px;font-family:InterTb}"
+                              ".tbl i{position:absolute;left:0;top:6px;bottom:6px;width:4px;border-radius:2px}"
+                              ".tbl-e{font-size:32px;letter-spacing:.12em;line-height:1.2;margin-bottom:4px}"
+                              ".tbl-n{font-size:170px;line-height:.92;letter-spacing:-.02em;font-variant-numeric:tabular-nums}</style>")
+        n = len(self.corpo)
+        col = self.stile.get("colori", {})
+        filo = col.get("accento") or _G
+        numeri = e["numeri"]
+        for k, nu in enumerate(numeri):
+            t0 = max(0.0, nu.get("da", e["da"]) - 2 / 30)
+            t1 = t0 + 2.6
+            if k + 1 < len(numeri):
+                t1 = min(t1, max(t0 + 0.8, numeri[k + 1].get("da", t0 + 2.6) - 2 / 30 - 0.05))
+            t1 = min(t1, e.get("a", t1))
+            fondo = self.colore_dietro(t0 + 0.1, 96, 250, 520, 480)
+            ink = "#141414" if fondo is not None and _luce(fondo) > 0.45 else "#FFFFFF"
+            ombra = "none" if ink == "#141414" else "0 2px 12px rgba(0,0,0,.45)"
+            eti = f'<div class="tbl-e">{html.escape(nu.get("etichetta", "").upper())}</div>' if nu.get("etichetta") else ""
+            self.corpo.append(f'<div class="tbl" id="tbl{n}k{k}" style="color:{ink};text-shadow:{ombra}"><i style="background:{filo}"></i>'
+                              f'{eti}<div class="tbl-n">{html.escape(str(nu["valore"]))}</div></div>')
+            self.tl.append(f'tl.fromTo("#tbl{n}k{k}",{{opacity:0,y:16}},{{opacity:1,y:0,duration:.3,ease:"expo.out",immediateRender:false}},{t0:.3f});'
+                           f'tl.to("#tbl{n}k{k}",{{opacity:0,duration:.2,ease:"power2.in"}},{t1:.3f});')
 
     def pillole(self, e, faccia):
         """Pillole in fila: mentre fai un elenco, sotto i sottotitoli compare una pillola con il bordo bianco per ogni
@@ -1867,7 +1919,11 @@ class Reel:
     def targhetta(self, e, faccia):
         """Targhetta fissa in alto: un riquadro del colore d'accento sopra la testa, con il tema del video su due righe
         (la prima in grassetto, la seconda in corsivo). Entra sfocata e resta fino alla fine (o fino ad "a").
-        e = {"da": secondo, "riga1": "Il metodo NDF", "riga2": "spiegato semplice", "a": facoltativo}."""
+        e = {"da": secondo, "riga1": "Il metodo NDF", "riga2": "spiegato semplice", "a": facoltativo}.
+        Con "versione": "testatina" (10/12/2026) niente riquadro: lettere bianche grosse e spesse in maiuscolo, larghe, su due
+        righe con un filo sottile sotto ognuna, come l'intestazione di una pagina (scure se dietro è chiaro). Silenziosa."""
+        if e.get("versione") == "testatina":
+            return self.testatina(e, faccia)
         self.font_extra("InterTight.ttf")
         self.font_extra("InstrumentSerif-Italic.ttf")
         n = len(self.corpo)
@@ -1881,7 +1937,32 @@ class Reel:
                        f'duration:0.4,ease:"power2.out",immediateRender:false}},{da:.3f});')
         if a < self.D - 0.1:
             self.tl.append(f'tl.to("#tg{n}",{{opacity:0,duration:0.25}},{a - 0.25:.3f});')
-        self.suono("pop", da, 0.25)
+        # silenziosa (Michael, 10/12/2026)
+
+    def testatina(self, e, faccia):
+        """Targhetta, versione testatina: vedi targhetta()."""
+        self.font_extra("InterTight-ExtraBold.ttf")
+        n = len(self.corpo)
+        da, a = e["da"], min(e.get("a", self.D), self.D)
+        cs = faccia.get("campioni") or []
+        testa = min((c["y"] - 0.36 * c["h"] for c in cs if c.get("h")), default=faccia["occhi"] - (faccia["mento"] - faccia["occhi"]) * 0.95)
+        y = int(min(max(testa - 190, 230), 420))   # sopra la testa, mai nella fascia alta che Instagram copre
+        col = "#FFFFFF"
+        fondo = self.colore_dietro(da + 0.2, 250, y, 830, y + 160)
+        if fondo is not None and _luce(fondo) > 0.55:
+            col = "#161616"
+        righe = [x for x in (e.get("riga1", ""), e.get("riga2", "")) if x]
+        html_r = "".join(f'<div style="border-bottom:3px solid {col}">{html.escape(x.upper())}</div>' for x in righe)
+        if not getattr(self, "css_testatina", False):
+            self.css_testatina = True
+            self.corpo.append("<style>@font-face{font-family:'InterTe';src:url('assets/InterTight-ExtraBold.ttf')}"
+                              ".tt{position:absolute;left:0;right:0;text-align:center;z-index:31;opacity:0;font-family:InterTe;"
+                              "font-size:46px;letter-spacing:.1em;line-height:1;text-shadow:0 1px 10px rgba(0,0,0,.4)}"
+                              ".tt-b{display:inline-block}.tt-b div{padding:0 0 14px .1em;margin-bottom:16px}</style>")
+        self.corpo.append(f'<div class="tt" id="tt{n}" style="top:{y}px;color:{col}"><div class="tt-b">{html_r}</div></div>')
+        self.tl.append(f'tl.fromTo("#tt{n}",{{opacity:0,y:-8}},{{opacity:1,y:0,duration:0.35,ease:"power2.out",immediateRender:false}},{da:.3f});')
+        if a < self.D - 0.1:
+            self.tl.append(f'tl.to("#tt{n}",{{opacity:0,duration:0.25}},{a - 0.25:.3f});')
 
     def popup(self, e, faccia):
         """Pop-up (dal reel di esempio 05): quando nomini un'app o una cosa, compare una notifica come quelle del

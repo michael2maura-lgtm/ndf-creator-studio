@@ -14,6 +14,10 @@ Nel piano (tempi del video TAGLIATO):
  {"tipo": "freccia", "da", "a", "testo": "io 3 anni fa", "lato": "sinistra" | "destra"}
  {"tipo": "postit", "da", "a", "testo": "Fatto è meglio di perfetto"}
  {"tipo": "citazione", "da", "a", "testo": "La frase", "autore": "Michael"}
+ {"tipo": "foglietto", "da", "a", "testo": "Fuoco basso e una noce di burro", "chiave": "burro", "etichetta": "NOTA"}
+     Foglietto di carta (10/12/2026): un foglietto bianco caldo appena storto, con un pezzo di nastro, all'altezza del
+     mento senza coprire la faccia; sopra «NOTA» piccolo, sotto la frase in nero; la parola chiave si evidenzia come
+     con un evidenziatore (colore del brand, sennò giallo). Scende di poco e si raddrizza. Silenzioso.
 """
 import html
 
@@ -228,8 +232,54 @@ def citazione(r, e, faccia):
     r.nascondi.append((da, a))
 
 
+def foglietto(r, e, faccia):
+    """Foglietto di carta: vedi in cima al file. Per un consiglio pratico o la promessa del gancio."""
+    from grafica import GIALLO
+    r.font_extra("InterTight-SemiBold.ttf")
+    r.font_extra("JetBrainsMono.ttf")
+    if not getattr(r, "css_foglietto", False):
+        r.css_foglietto = True
+        r.corpo.append(
+            "<style>@font-face{font-family:'InterFo';src:url('assets/InterTight-SemiBold.ttf')}"
+            "@font-face{font-family:'MonoFo';src:url('assets/JetBrainsMono.ttf')}"
+            ".fo-c{position:absolute;left:0;right:0;text-align:center;z-index:40;opacity:0;pointer-events:none}"
+            ".fo-n{position:relative;display:inline-block;text-align:left;max-width:700px;background:#F6F4EF;border-radius:8px;"
+            "padding:30px 40px;box-shadow:0 2px 4px rgba(0,0,0,.12),0 14px 34px rgba(0,0,0,.28);transform-origin:50% 0}"
+            ".fo-t{position:absolute;left:50%;top:-18px;width:132px;height:36px;margin-left:-66px;background:rgba(255,255,255,.6);"
+            "box-shadow:0 1px 3px rgba(0,0,0,.12);transform:rotate(3deg)}"
+            ".fo-e{font-family:MonoFo;font-size:19px;letter-spacing:.14em;line-height:1.2;color:rgba(20,20,20,.5);margin-bottom:14px}"
+            ".fo-f{font-family:InterFo;font-size:58px;line-height:1.12;letter-spacing:-.012em;color:rgba(20,20,20,1);text-wrap:balance}"
+            ".fo-k{position:relative;display:inline-block}"
+            ".fo-h{position:absolute;left:-.06em;right:-.06em;bottom:.04em;height:.5em;opacity:.5;mix-blend-mode:multiply;"
+            "transform-origin:left center;transform:scaleX(0);border-radius:.06em}"
+            ".fo-k b{position:relative;font-weight:inherit}</style>")
+    n, da = len(r.corpo), e["da"]
+    a = e.get("a", da + 2.6)
+    col = r.stile.get("colori", {})
+    acc = col.get("accento_luce") or col.get("accento") or GIALLO
+    chiave = {c.lower().strip(".,!?«»") for c in (e.get("chiave", "") or "").split()}
+    pezzi = []
+    for p in " ".join(e.get("testo", "").split()).split(" "):
+        if p.lower().strip(".,!?«»") in chiave:
+            pezzi.append(f'<span class="fo-k"><i class="fo-h" style="background:{acc}"></i><b>{E(p)}</b></span>')
+        else:
+            pezzi.append(E(p))
+    # sotto il mento, senza coprire la faccia
+    cs = [c for c in (faccia.get("campioni") or []) if da - 0.3 <= c["t"] <= a + 0.3 and c.get("h")]
+    mento = max((c["y"] + c["h"] * 1.08 for c in cs), default=faccia.get("mento", 900)) + getattr(r, "sposta", 0)
+    y = min(max(mento + 30, 420), 1250)
+    r.corpo.append(f'<div class="fo-c" id="fo{n}" style="top:{y:.0f}px"><div class="fo-n" id="fo{n}n"><i class="fo-t" id="fo{n}t"></i>'
+                   f'<div class="fo-e">{E(e.get("etichetta", "NOTA").upper())}</div><div class="fo-f">{" ".join(pezzi)}</div></div></div>')
+    T = r.tl.append
+    T(f'tl.set("#fo{n}",{{opacity:1}},{da:.3f});'
+      f'tl.fromTo("#fo{n}n",{{y:-26,rotation:-6,opacity:0}},{{y:0,rotation:-2,opacity:1,duration:.4,ease:"power3.out",immediateRender:false}},{da:.3f});'
+      f'tl.fromTo("#fo{n}t",{{opacity:0}},{{opacity:1,duration:.2,ease:"power1.out",immediateRender:false}},{da + 0.18:.3f});'
+      f'tl.to("#fo{n} .fo-h",{{scaleX:1,duration:.26,ease:"power3.out",stagger:.06}},{da + 0.42:.3f});'
+      f'tl.to("#fo{n}",{{opacity:0,y:-8,duration:.25,ease:"power2.in"}},{a - 0.25:.3f});')
+    r.nascondi.append((da, a))   # silenzioso; i sottotitoli si nascondono mentre c'è
+
 TIPI = {"barra": barra, "scontrino": scontrino, "carrello": carrello, "sondaggio": sondaggio, "voto": voto, "podio": podio,
-        "top": top, "freccia": freccia, "postit": postit, "citazione": citazione}
+        "top": top, "freccia": freccia, "postit": postit, "citazione": citazione, "foglietto": foglietto}
 
 CSS = """
 @font-face{font-family:'Inter Tight';src:url('assets/InterTight.ttf');font-weight:100 900}

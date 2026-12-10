@@ -21,6 +21,11 @@ riferimento (mai copiato il codice). Motore grafica, tempi del video TAGLIATO. M
      Cartello in alto (10/12/2026): un titolo grande e fermo in alto, come il titolo di un giornale (serif nero pieno,
      con le maiuscole della frase, al massimo due righe). C'è già dal primo fotogramma, sparisce dopo circa 2,5 s e
      restano i sottotitoli. Silenzioso. Per il gancio: la promessa del video detta in una riga.
+     Con "versione": "frase" (Frase che si muove): lettere grosse e dritte, le parole salgono una dopo l'altra un po'
+     sfocate e in mezzo secondo la frase è completa; "chiave": "clienti" colora quella parola (colore del brand se si
+     legge, sennò giallo). Sparisce salendo appena.
+     Con "versione": "fermo" (Fermo immagine): come "frase", ma per il primo secondo ("fermo": 0.9) il video è fermo in
+     bianco e nero, un po' scuro, con una cornice sottile da mirino; poi il colore torna e il video riparte.
 """
 import colorsys
 import html
@@ -284,6 +289,8 @@ def cartello(r, e, faccia):
 
 # ---------------------------------------------------------------- cartello in alto (gancio)
 def cartello_alto(r, e, faccia):
+    if e.get("versione") in ("frase", "fermo"):
+        return _frase_alto(r, e, faccia)
     r.font_extra("PlayfairDisplay.ttf")
     if not getattr(r, "css_cartello_alto", False):
         r.css_cartello_alto = True
@@ -314,5 +321,80 @@ def cartello_alto(r, e, faccia):
     T(f'tl.to("#ca{n}",{{opacity:0,duration:.18,ease:"power1.in"}},{a - 0.18:.3f});')
     # silenzioso e i sottotitoli restano sotto (come nel riferimento)
 
+
+
+def _frase_alto(r, e, faccia):
+    """Cartello in alto, versione «Frase che si muove»: le parole salgono da sotto una riga invisibile una dopo
+    l'altra (70 ms), un po' sfocate; la parola chiave colorata. Silenziosa."""
+    r.font_extra("InterTight-Black.ttf")
+    if not getattr(r, "css_frase_alto", False):
+        r.css_frase_alto = True
+        r.corpo.append(
+            "<style>@font-face{font-family:'InterNeroFa';src:url('assets/InterTight-Black.ttf');font-weight:900}"
+            ".fa-t{position:absolute;left:90px;width:900px;text-align:center;z-index:31;opacity:0;font-family:InterNeroFa;"
+            "font-weight:900;letter-spacing:-0.03em;line-height:1.02;text-wrap:balance;"
+            "text-shadow:0 0 2px rgba(0,0,0,.35),0 3px 12px rgba(0,0,0,.45),0 8px 30px rgba(0,0,0,.35)}"
+            ".fa-m{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .08em}"
+            ".fa-w{display:inline-block;opacity:0}</style>")
+    da = e["da"]
+    a = e.get("a", da + 2.5)
+    n = len(r.corpo)
+    parole = " ".join(e.get("testo", "").split()).split(" ")
+    chiave = {c.lower().strip(".,!?«»") for c in (e.get("chiave", "") or "").split()}
+    testo = " ".join(parole)
+    # al massimo tre righe larghe 900 px: il carattere scende da 92 a 60 se la frase è lunga
+    dim = 92
+    while dim > 60 and len(testo) * dim * 0.52 > 900 * 2 * 0.9:
+        dim -= 2
+    righe = 1 if len(testo) * dim * 0.52 <= 900 * 0.9 else 2
+    alto = righe * dim * 1.02
+    vicini = [c for c in faccia.get("campioni", []) if da - 0.3 <= c["t"] <= a + 0.3 and c.get("h")]
+    testa = min(c["y"] - 0.36 * c["h"] for c in vicini) if vicini else _cima(faccia)
+    y = max(210, testa - alto - 20)
+    riq = (90, y, 990, y + alto)
+    bianco = r.colore_leggibile(da + 0.2, riq, "#FFFFFF")
+    col = r.stile.get("colori", {})
+    # la parola chiave ha sempre un colore: quello del brand se si legge, sennò il giallo (l'ombra la stacca)
+    from grafica import GIALLO, si_legge
+    fondo = r.colore_dietro(da + 0.2, *riq)
+    acc = next((c for c in (col.get("accento_luce"), col.get("accento")) if c and (fondo is None or si_legge(c, fondo))), GIALLO)
+    spans = []
+    for k, p in enumerate(parole):
+        c = f' style="color:{acc}"' if p.lower().strip(".,!?«»") in chiave else ""
+        spans.append(f'<span class="fa-m"><span class="fa-w" id="fa{n}w{k}"{c}>{E(p)}</span></span>')
+    r.corpo.append(f'<div class="fa-t" id="fa{n}" style="top:{y:.0f}px;font-size:{dim}px;color:{bianco}">{" ".join(spans)}</div>')
+    T = r.tl.append
+    T(f'tl.set("#fa{n}",{{opacity:1}},{da:.3f});')
+    T(f'tl.fromTo("#fa{n} .fa-w",{{yPercent:62,opacity:0,filter:"blur(6px)"}},{{yPercent:0,opacity:1,filter:"blur(0px)",'
+      f'duration:.38,ease:"power3.out",stagger:.07,immediateRender:false}},{da:.3f});')
+    T(f'tl.to("#fa{n}",{{opacity:0,y:-8,duration:.22,ease:"power2.in"}},{a - 0.22:.3f});')
+    if e.get("versione") == "fermo":
+        _fermo_immagine(r, e, da, n)
+    # silenziosa; i sottotitoli restano sotto
+
+
+def _fermo_immagine(r, e, da, n):
+    """Il primo attimo fermo in bianco e nero con la cornice da mirino, poi il colore torna e il video riparte."""
+    import os
+    import subprocess
+    from grafica import FFMPEG
+    fermo = min(max(float(e.get("fermo", 0.9)), 0.5), 1.4)
+    foto = f"fermo-{n}.jpg"
+    subprocess.run([FFMPEG, "-v", "error", "-y", "-ss", f"{da + 0.02:.2f}", "-i", os.path.join(r.assets, "tagliato.mp4"),
+                    "-frames:v", "1", "-q:v", "3", os.path.join(r.assets, foto)], check=True)
+    sposta = getattr(r, "sposta", 0)
+    r.corpo.append(
+        f'<div id="fz{n}" style="position:absolute;inset:0;z-index:30;opacity:0;pointer-events:none">'
+        f'<img src="assets/{foto}" style="position:absolute;left:0;top:{sposta}px;width:1080px;height:1920px;object-fit:cover;'
+        f'filter:grayscale(1) brightness(.62) contrast(1.12)">'
+        f'<svg width="1080" height="1920" style="position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay">'
+        f'<filter id="fz{n}g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/></filter>'
+        f'<rect width="1080" height="1920" filter="url(#fz{n}g)"/></svg></div>'
+        f'<div id="fz{n}c" style="position:absolute;left:44px;top:190px;width:992px;height:1330px;border:2px solid rgba(255,255,255,.55);'
+        f'z-index:31;opacity:0;pointer-events:none;transform-origin:540px 665px"></div>')
+    T = r.tl.append
+    T(f'tl.set(["#fz{n}","#fz{n}c"],{{opacity:1}},{da:.3f});'
+      f'tl.to("#fz{n}",{{opacity:0,duration:.16,ease:"power1.out"}},{da + fermo:.3f});'
+      f'tl.to("#fz{n}c",{{scale:1.07,opacity:0,duration:.4,ease:"power2.out"}},{da + fermo:.3f});')
 
 TIPI = {"colora": colora, "carosello": carosello, "tasti": tasti, "fumetto": fumetto, "cartello": cartello, "cartello_alto": cartello_alto}
