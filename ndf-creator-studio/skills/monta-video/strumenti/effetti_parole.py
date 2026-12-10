@@ -17,6 +17,10 @@ riferimento (mai copiato il codice). Motore grafica, tempi del video TAGLIATO. M
  {"tipo": "cartello", "da", "a", "sopra": "CON IL MIO METODO", "testo": "è tutto più semplice"}
      Cartello: la frase che chiude un ragionamento in un cartello scuro un po' storto, in maiuscolo, con una piccola
      etichetta colorata sopra. Per una conclusione, una regola, la frase da ricordare.
+ {"tipo": "cartello_alto", "da", "a", "testo": "Come trovo i primi clienti?"}
+     Cartello in alto (10/12/2026): un titolo grande e fermo in alto, come il titolo di un giornale (serif nero pieno,
+     con le maiuscole della frase, al massimo due righe). C'è già dal primo fotogramma, sparisce dopo circa 2,5 s e
+     restano i sottotitoli. Silenzioso. Per il gancio: la promessa del video detta in una riga.
 """
 import colorsys
 import html
@@ -278,4 +282,37 @@ def cartello(r, e, faccia):
     r.nascondi.append((da, a))
 
 
-TIPI = {"colora": colora, "carosello": carosello, "tasti": tasti, "fumetto": fumetto, "cartello": cartello}
+# ---------------------------------------------------------------- cartello in alto (gancio)
+def cartello_alto(r, e, faccia):
+    r.font_extra("PlayfairDisplay.ttf")
+    if not getattr(r, "css_cartello_alto", False):
+        r.css_cartello_alto = True
+        r.corpo.append(
+            "<style>@font-face{font-family:'PlayCa';src:url('assets/PlayfairDisplay.ttf');font-weight:400 900}"
+            ".ca-t{position:absolute;left:100px;width:880px;text-align:center;z-index:31;opacity:0;font-family:PlayCa;"
+            "font-weight:800;letter-spacing:-0.01em;line-height:1.1;text-wrap:balance;"
+            "text-shadow:0 0 2px rgba(0,0,0,.45),0 3px 12px rgba(0,0,0,.55),0 8px 34px rgba(0,0,0,.4)}</style>")
+    da = e["da"]
+    a = e.get("a", da + 2.5)
+    n = len(r.corpo)
+    testo = " ".join(e.get("testo", "").split())
+    # al massimo due righe larghe 880 px: il carattere scende da 84 a 60 se la frase è lunga (Michael 10/12: più grande)
+    dim = 84
+    while dim > 60 and len(testo) * dim * 0.5 > 880 * 2 * 0.92:
+        dim -= 2
+    righe = 1 if len(testo) * dim * 0.5 <= 880 * 0.92 else 2
+    alto = righe * dim * 1.1
+    # appoggiato sulla testa, in cima alla fronte: la cima della testa nei secondi in cui c'è (il riquadro del viso
+    # parte dalla fronte; i capelli arrivano circa un terzo più su); mai fuori dalla zona sicura in alto
+    vicini = [c for c in faccia.get("campioni", []) if da - 0.3 <= c["t"] <= a + 0.3 and c.get("h")]
+    testa = min(c["y"] - 0.36 * c["h"] for c in vicini) if vicini else _cima(faccia)
+    y = max(210, testa - alto)
+    col = r.colore_leggibile(da + 0.2, (100, y, 980, y + alto), "#FFFFFF")
+    r.corpo.append(f'<div class="ca-t" id="ca{n}" style="top:{y:.0f}px;font-size:{dim}px;color:{col}">{E(testo)}</div>')
+    T = r.tl.append
+    T(f'tl.set("#ca{n}",{{opacity:1}},{da:.3f});')   # già lì dal primo fotogramma, fermo
+    T(f'tl.to("#ca{n}",{{opacity:0,duration:.18,ease:"power1.in"}},{a - 0.18:.3f});')
+    # silenzioso e i sottotitoli restano sotto (come nel riferimento)
+
+
+TIPI = {"colora": colora, "carosello": carosello, "tasti": tasti, "fumetto": fumetto, "cartello": cartello, "cartello_alto": cartello_alto}

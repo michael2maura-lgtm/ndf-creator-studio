@@ -30,7 +30,7 @@ piano.json (lo scrive Claude, tempi in secondi del video TAGLIATO):
    senza ritaglio:
    {"tipo": "commento", "da": 64.6, "parola": "INFO", "scrivi": 65.24, "risposta": "Te lo invio in direct",
     "risposta_da": 66.5, "chip": "Il metodo"},                                      il commento che si scrive
-   {"tipo": "numero", "da": 17.66, "a": 20.8, "numero": "15", "righe": [["DOMANDE", 18.1], ["CONTENUTI", 19.8]]},
+   {"tipo": "numero", "da": 17.66, "a": 20.8, "numero": "15", "righe": [["DOMANDE", 18.1], ["CONTENUTI", 19.8]], "sopra": "ogni giorno"},
    {"tipo": "etichette", "quando": 43.5, "a": 45.3, "voci": [["solo contenuti?", 43.78], ["solo post?", 44.72]]},
    {"tipo": "neon", "da": 7.0, "quando": 8.08, "a": 9.6, "testo": "più semplice"},  insegna sul muro (con ritaglio)
    {"tipo": "percorso", "da": 55.9, "a": 64.6, "etichetta": "IL MIO METODO", "titolo": "dalle domande ai contatti",
@@ -154,6 +154,7 @@ SENZA_RESPIRO = {"scena", "pannello", "zoom", "bianconero", "luce", "dietro", "s
                  "fondo", "numeri", "nastro", "adesivo",
                  "barra", "scontrino", "carrello", "sondaggio", "voto", "top", "citazione",   # queste ondeggiano già da sole
                  "libera",   # la scena libera fa respirare i suoi pezzi da sola
+                 "cartello_alto",   # il titolo del gancio sta fermo, come un titolo di giornale
                  "broll"}    # a tutto schermo: dentro il contenitore prendeva l'altezza del lampo e copriva sottotitoli e scritte
 JS_RESPIRO = """document.querySelectorAll('.resp').forEach(w => {
   const da = +w.dataset.da, a = +w.dataset.a, R = w.getBoundingClientRect(), k = R.width / 1080 || 1;
@@ -225,6 +226,42 @@ def _primo_tempo(voci):
                     cerca(x[k])
     cerca(voci or [])
     return min(tempi) if tempi else None
+
+
+def _rgb(hexa):
+    h = hexa.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def _luce(rgb):   # luminanza relativa (WCAG)
+    v = [c / 255 for c in rgb]
+    v = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in v]
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+
+
+def _tinta(rgb):   # (tinta in gradi, saturazione 0-1)
+    r, g, b = [c / 255 for c in rgb]
+    mx, mn = max(r, g, b), min(r, g, b)
+    if mx == mn:
+        return 0.0, 0.0
+    d = mx - mn
+    t = ((g - b) / d) % 6 if mx == r else (b - r) / d + 2 if mx == g else (r - g) / d + 4
+    return t * 60, d / mx
+
+
+GIALLO = "#FFD84D"   # il secondo colore quando quello del brand non si legge sul video (08/12/2026)
+
+
+def si_legge(colore, fondo):
+    """True se un testo grande nel colore si stacca dal fondo (rgb): abbastanza contrasto e, se tutti e due sono
+    colorati, tinte lontane (l'arancione sulla felpa rossa no)."""
+    c, f = _rgb(colore), fondo
+    l1, l2 = sorted((_luce(c), _luce(f)), reverse=True)
+    if (l1 + 0.05) / (l2 + 0.05) < 2.4:
+        return False
+    (tc, sc), (tf, sf) = _tinta(c), _tinta(f)
+    vicine = min(abs(tc - tf), 360 - abs(tc - tf)) < 45
+    return not (vicine and sc > 0.35 and sf > 0.35)
 
 
 def pannello_dal_colore(acc):
@@ -676,6 +713,26 @@ class Reel:
         righe = np.where((np.frombuffer(r.stdout, np.uint8).reshape(480, 270) > 128).sum(1) > 8)[0]
         return int(righe[0]) * 4 if len(righe) else None
 
+    def colore_dietro(self, t, x0, y0, x1, y1):
+        """Il colore medio (r, g, b) del video montato in quel riquadro al secondo t, o None se non si legge."""
+        x0, y0 = max(0, int(x0)), max(0, int(y0))
+        w, h = max(2, min(1080, int(x1)) - x0), max(2, min(1920, int(y1)) - y0)
+        r = subprocess.run([FFMPEG, "-v", "error", "-ss", f"{max(t, 0):.3f}", "-i", os.path.join(self.assets, "tagliato.mp4"),
+                            "-frames:v", "1", "-vf", f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
+                            f"crop={w}:{h}:{x0}:{y0},scale=1:1:flags=area", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                           capture_output=True)
+        return tuple(r.stdout[:3]) if len(r.stdout) >= 3 else None
+
+    def colore_leggibile(self, t, riquadro, *candidati):
+        """Il primo dei colori che si legge sul video dietro al riquadro; se nessuno, bianco (o quasi nero sul chiaro)."""
+        fondo = self.colore_dietro(t, *riquadro)
+        if fondo is None:
+            return candidati[0]
+        for col in candidati + (GIALLO, "#FFFFFF"):   # il colore del brand; se non si legge, un giallo caldo; poi bianco
+            if si_legge(col, fondo):
+                return col
+        return "#141414" if _luce(fondo) > 0.45 else "#FFFFFF"
+
     def font_extra(self, nome):
         dest = os.path.join(self.assets, nome)
         if not os.path.exists(dest):
@@ -776,19 +833,67 @@ class Reel:
         return c["x"] + c["l"] / 2, c["y"] + c["h"] * 0.42
 
     def zoom(self, e, faccia):
-        """Zoom sul viso, non sul centro: "lento" entra piano, "scatto" entra di colpo con la scia, "fuori" torna
-        indietro di scatto. e = {"mosse": [[da, arrivo, scala, "lento" | "scatto" | "fuori"], ...]}."""
-        for da, arrivo, scala, tipo in e["mosse"]:
-            x, y = self.viso(faccia, arrivo)
-            self.tl.append(f'tl.set("#cam",{{transformOrigin:"{x:.0f}px {y:.0f}px"}},{max(da - 0.01, 0):.3f});')
+        """Zoom sul viso (rifatto il 10/12/2026): gli occhi vanno verso il centro dello schermo, un po' in alto, quanto
+        l'inquadratura lo permette senza bordi vuoti. "lento" entra piano; "scatto" entra di colpo con la scia a raggi
+        che parte dalla faccia; "fuori" torna indietro veloce (di solito a 1). Dopo ogni arrivo continua a entrare
+        pianissimo, non sta mai fermo. Silenzioso.
+        e = {"mosse": [[da, arrivo, scala, "lento" | "scatto" | "fuori"], ...]}. Scale: lento 1.15-1.25, scatto
+        1.35-1.5 (oltre 1.5 il video si sgrana: si ferma lì)."""
+        MIRA = (540, 700)          # dove vanno gli occhi quando l'inquadratura è stretta
+        MASSIMO = 1.5
+        mosse = sorted(e["mosse"], key=lambda m: m[0])
+
+        def posto(s, t):
+            """x, y del #cam (origine in alto a sinistra) perché gli occhi vadano verso MIRA a scala s, senza bordi vuoti."""
+            fx, fy = self.viso(faccia, t)
+            x = min(0.0, max(1080 * (1 - s), MIRA[0] - fx * s))
+            y = min(0.0, max(1920 * (1 - s), MIRA[1] - fy * s))
+            return x, y
+
+        T = self.tl.append
+        T(f'tl.set("#cam",{{transformOrigin:"0px 0px",x:0,y:0}},{max(mosse[0][0] - 0.02, 0):.3f});')
+        for k, (da, arrivo, scala, tipo) in enumerate(mosse):
+            if scala > MASSIMO:
+                print(f"NOTA ZOOM {da:.1f} s: scala {scala} troppo forte, il video si sgranerebbe: la fermo a {MASSIMO}")
+                scala = MASSIMO
+            x, y = posto(scala, arrivo)
             if tipo == "lento":
-                self.tl.append(f'tl.to("#cam",{{scale:{scala},duration:{arrivo - da:.3f},ease:"sine.inOut"}},{da:.3f});')
+                T(f'tl.to("#cam",{{scale:{scala},x:{x:.0f},y:{y:.0f},duration:{max(arrivo - da, 0.2):.3f},ease:"sine.inOut"}},{da:.3f});')
+                inizio = da
             else:
-                dur = 0.12 if tipo == "scatto" else 0.28
-                self.tl.append(f'tl.to("#cam",{{scale:{scala},duration:{dur},ease:"{"power4.out" if tipo == "scatto" else "expo.out"}"}},{arrivo - dur:.3f});'
-                               f'tl.fromTo("#bg",{{filter:"blur({8 if tipo == "scatto" else 4}px)"}},{{filter:"blur(0px)",duration:{dur + 0.08:.2f},ease:"power2.out",immediateRender:false}},{arrivo - dur:.3f});')
-                if not self.stile.get("zoom_muto"):
-                    self.suono("transizione", arrivo - dur, 0.3)
+                dur = 0.13 if tipo == "scatto" else 0.3
+                inizio = arrivo - dur
+                T(f'tl.to("#cam",{{scale:{scala},x:{x:.0f},y:{y:.0f},duration:{dur},ease:"{"power4.out" if tipo == "scatto" else "expo.inOut"}"}},{inizio:.3f});')
+                if tipo == "scatto":
+                    self.scia_zoom(faccia, inizio, dur + 0.06)
+                else:
+                    T(f'tl.fromTo("#bg",{{filter:"blur(5px)"}},{{filter:"blur(0px)",duration:{dur + 0.06:.2f},ease:"power2.out",immediateRender:false}},{inizio:.3f});')
+            # dopo l'arrivo continua a entrare pianissimo fino alla mossa dopo (al massimo 3 s); a 1 resta fermo
+            dopo = mosse[k + 1][0] if k + 1 < len(mosse) else arrivo + 3.0
+            if scala > 1.001 and dopo - arrivo > 0.3:
+                s2 = min(MASSIMO, scala * (1 + 0.025 * min(dopo - arrivo, 3.0)))
+                x2, y2 = posto(s2, dopo)
+                T(f'tl.to("#cam",{{scale:{s2:.3f},x:{x2:.0f},y:{y2:.0f},duration:{dopo - arrivo:.3f},ease:"none"}},{arrivo:.3f});')
+        ultima = mosse[-1]
+        if ultima[2] <= 1.001:      # tornato largo: il #cam torna come prima, per gli zoom sui tagli che vengono dopo
+            T(f'tl.set("#cam",{{transformOrigin:"540px 960px",x:0,y:0,scale:1}},{ultima[1] + 0.01:.3f});')
+
+    def scia_zoom(self, faccia, t, dur):
+        """La scia a raggi di uno scatto: per un attimo sopra il video passano copie un po' più grandi, centrate sulla
+        faccia e trasparenti, che si richiudono; si vedono come strisce che partono dal viso."""
+        fx, fy = self.viso(faccia, t + dur)
+        sposta = getattr(self, "sposta", 0)
+        n = len(self.camera)
+        for j, s in enumerate((1.03, 1.06, 1.1, 1.15)):
+            i = f"sz{n}x{j}"
+            self.camera.append(f'<video id="{i}" class="scia" src="assets/tagliato.mp4" muted playsinline style="top:{sposta}px;'
+                               f'transform-origin:{fx:.0f}px {fy - sposta:.0f}px" data-start="{t:.3f}" data-media-start="{t:.3f}" '
+                               f'data-duration="{dur:.3f}"></video>')
+            self.tl.append(f'tl.fromTo("#{i}",{{opacity:{0.32 - j * 0.05:.2f},scale:{s}}},{{opacity:0,scale:1,duration:{dur:.3f},ease:"power2.out",immediateRender:false}},{t:.3f});')
+        self.tl.append(f'tl.fromTo("#bg",{{filter:"blur(3px)"}},{{filter:"blur(0px)",duration:{dur:.3f},ease:"power2.out",immediateRender:false}},{t:.3f});')
+        if not getattr(self, "css_scia", False):
+            self.css_scia = True
+            self.corpo.append("<style>.scia{position:absolute;left:0;width:1080px;height:1920px;object-fit:cover;opacity:0;pointer-events:none}</style>")
 
     def schermo(self, e, faccia):
         """Schermo dietro di te: diventi piccolo in basso e dietro di te, a tutto schermo, c'è la cosa di cui parli
@@ -1003,25 +1108,41 @@ class Reel:
         self.nascondi.append((da, a))
 
     def numero(self, e, faccia):
-        """Numero gigante: il numero che dici compare enorme sul petto, color crema, e sotto una riga piccola in
-        maiuscolo che cambia con le parole dopo. e = {"da": quando lo dici, "a": fine, "numero": "14,000",
-        "righe": [["FOLLOWER", secondo], ["IN 7 GIORNI", secondo]]}."""
+        """Numero gigante: il numero che dici compare enorme sul petto nel colore d'accento (bianco se sul video dietro non si legge), e sotto una riga
+        in maiuscolo che cambia con le parole dopo. Entra in due colpi: il numero da sfocato a nitido, poi la riga.
+        e = {"da": quando lo dici, "a": fine, "numero": "14,000", "righe": [["FOLLOWER", secondo], ["IN 7 GIORNI", secondo]],
+        "sopra": "di cosa si parla"} (sopra: facoltativa, una riga piccola sopra il numero, al massimo 4 parole dette)."""
         da, a = e["da"], e["a"]
         self.font_extra("InterTight.ttf")
         n = len(self.corpo)
+        c = self.stile["colori"]
         testo = str(e["numero"])
-        dim = min(250, int(1500 / max(len(testo) * 0.62 + 0.4, 2.5)))
-        y = min(faccia["mento"] + 120, 1240)
+        dim = min(380, int(940 / max(len(testo) * 0.56 + 0.1, 1.2)))   # gigante davvero, ma sempre dentro i 940 px
         righe = e.get("righe", [])[:3]
-        self.corpo.append(f'<div class="nm" id="nm{n}" style="top:{y}px"><div class="nm-n" style="font-size:{dim}px">{html.escape(testo)}</div>'
+        sopra = (e.get("sopra") or "").strip()
+        y = min(faccia["mento"] + (150 if sopra else 110), 1180)   # la riga sopra non tocca il mento
+        # il colore del brand solo se si stacca da quello che c'è dietro (maglia, muro): sennò bianco (Michael, 08/12/2026)
+        col = self.colore_leggibile(da + 0.3, (300, y + 50, 780, y + 50 + dim * 0.8), c["accento_luce"], c["accento"])
+        if col not in (c["accento_luce"], c["accento"]):
+            print(f"NUMERO {da:.1f} s: il tuo colore non si legge sul video dietro, il numero è "
+                  f"{'giallo' if col == GIALLO else 'bianco' if col == '#FFFFFF' else 'scuro'}")
+        self.corpo.append(f'<div class="nm" id="nm{n}" style="top:{y}px">'
+                          + (f'<div class="nm-s" id="nm{n}s">{html.escape(sopra.upper())}</div>' if sopra else "")
+                          + f'<div class="nm-n" id="nm{n}n" style="font-size:{dim}px;color:{col}">{html.escape(testo)}</div>'
                           + "".join(f'<div class="nm-r" id="nm{n}r{j}">{html.escape(r.upper())}</div>' for j, (r, _) in enumerate(righe))
                           + '</div>')
-        self.tl.append(f'tl.fromTo("#nm{n}",{{opacity:0,scale:1.06}},{{opacity:1,scale:1,duration:0.12,ease:"power2.out",immediateRender:false}},{da:.3f});'
-                       f'tl.to("#nm{n}",{{opacity:0,duration:0.1}},{a - 0.1:.3f});')
+        self.tl.append(f'tl.set("#nm{n}",{{opacity:1}},{da:.3f});'
+                       f'tl.fromTo("#nm{n}n",{{opacity:0,y:24,scale:1.08,filter:"blur(18px)"}},'
+                       f'{{opacity:1,y:0,scale:1,filter:"blur(0px)",duration:0.34,ease:"power3.out",immediateRender:false}},{da:.3f});'
+                       + (f'tl.fromTo("#nm{n}s",{{opacity:0,y:8}},{{opacity:1,y:0,duration:0.26,ease:"power2.out",immediateRender:false}},{da + 0.08:.3f});'
+                          if sopra else "")
+                       + f'tl.to("#nm{n}",{{opacity:0,y:-10,duration:0.2,ease:"power2.in"}},{a - 0.2:.3f});')
+        if righe and righe[0][1] < da + 0.25:   # la prima riga arriva un attimo dopo il numero: due colpi, non uno
+            righe = [[righe[0][0], da + 0.25]] + righe[1:]
         for j, (_, quando) in enumerate(righe):
             fine = righe[j + 1][1] if j + 1 < len(righe) else a
             self.tl.append(f'tl.set("#nm{n}r{j}",{{opacity:1}},{quando:.3f});tl.set("#nm{n}r{j}",{{opacity:0}},{fine:.3f});')
-        self.suono("impatto", da, 0.35)
+        # silenzioso: niente suono sul numero (Michael, 08/12/2026)
         self.nascondi.append((da, a))
 
     def etichette(self, e, faccia):
@@ -1600,7 +1721,7 @@ class Reel:
         """Muro di titoli: il muro dietro di te si riempie di ritagli che dicono tutti la stessa cosa: titoli di giornale,
         una chat di gruppo, una ricerca che si scrive, il post di qualcuno, con la parola chiave evidenziata in giallo.
         Dietro piccoli e sfocati, davanti grandi. e = {"da", "a", "chiave": "networker", "titoli": ["...", ...] (4-8),
-        "cerca": "testo della ricerca"}."""
+        "cerca": "testo della ricerca", "autore": "Un creator" (facoltativo, il nome sul post)}. Silenzioso."""
         self.font_extra("InterTight.ttf")
         self.font_extra("PlayfairDisplay.ttf")
         da, a = e["da"], e["a"]
@@ -1612,47 +1733,73 @@ class Reel:
         def evid(t):
             t = html.escape(t)
             return re.sub(f"(?i)({re.escape(html.escape(chiave))})", r"<em>\1</em>", t) if chiave else t
-        cx = (faccia["sinistra"] + faccia["destra"]) / 2
-        # dietro: tanti ritagli piccoli e sfocati che coprono il muro sopra le spalle
+        # dove sta la testa in questi secondi (i campioni della faccia): i ritagli grandi non ci vanno sopra
+        camp = [c for c in faccia.get("campioni", []) if da - 0.3 <= c["t"] <= a + 0.3 and c.get("h")]
+        if camp:
+            hl = min(c["x"] for c in camp) - 25
+            hr = max(c["x"] + c["l"] for c in camp) + 25
+            ht = min(c["y"] - 0.36 * c["h"] for c in camp)
+        else:
+            hl, hr = faccia["sinistra"] - 25, faccia["destra"] + 25
+            ht = faccia["occhi"] - (faccia["mento"] - faccia["occhi"]) * 0.95
+        cx = (hl + hr) / 2
+        # dietro: tanti ritagli piccoli e sfocati che coprono tutto il muro, in una griglia un po' mossa
         rng = __import__("random").Random(11)
         dietro = []
-        for j in range(16):
-            x, y = rng.uniform(-40, 900), rng.uniform(60, faccia["mento"] - 120)
-            t = titoli[j % len(titoli)]
-            scuro = j % 4 == 3
-            dietro.append(f'<div class="mu-p{" mu-s" if scuro else ""}" id="mu{n}d{j}" style="left:{x:.0f}px;top:{y:.0f}px;--g:{rng.uniform(-7, 7):.1f}deg">'
-                          f'{evid(t)}</div>')
-        # davanti: i ritagli grandi, due per lato della testa più la ricerca in alto a destra
-        sx, dx = max(cx - 560, 20), min(cx + 230, 1080 - 440)
-        yt = max(faccia["occhi"] - 520, 140)
-        forme = [
-            (sx, yt + 260, -4, f'<div class="mu-g mu-gn"><small>NOTIZIE</small><b>{evid(titoli[0])}</b></div>'),
-            (sx + 10, yt + 560, 3, f'<div class="mu-g mu-gc"><small>CHAT DI GRUPPO</small><b>{evid(titoli[1 % len(titoli)])}</b></div>'),
-            (dx, yt + 360, 3, f'<div class="mu-g mu-gp"><div class="mu-a"><i></i>Un networker</div><b>{evid(titoli[2 % len(titoli)])}</b>'
-                              f'<div class="mu-ic"><i></i><i></i><i></i></div></div>'),
-            (dx + 20, yt + 700, -2, f'<div class="mu-g mu-gv"><b>{evid(titoli[3 % len(titoli)])}</b><div class="mu-play"><i></i></div></div>'),
-        ]
-        davanti = [f'<div class="mu-f" id="mu{n}f{j}" style="left:{x:.0f}px;top:{y:.0f}px;--g:{g}deg">{h}</div>' for j, (x, y, g, h) in enumerate(forme)]
+        fondo_muro = max(faccia["mento"] - 60, 700)
+        righe = max(4, int((fondo_muro - 30) / 118))   # fitti ma non troppo (Michael 10/12: "esagerato un pochino")
+        k = 0
+        for rr in range(righe):
+            for cc in range(5):
+                x = -60 + cc * 232 + (116 if rr % 2 else 0) + rng.uniform(-25, 25)
+                y = 30 + rr * (fondo_muro - 30) / righe + rng.uniform(-18, 18)
+                t = titoli[k % len(titoli)]
+                scuro = k % 4 == 3
+                dietro.append(f'<div class="mu-p{" mu-s" if scuro else ""}" id="mu{n}d{k}" style="left:{x:.0f}px;top:{y:.0f}px;width:{rng.uniform(200, 260):.0f}px;--g:{rng.uniform(-7, 7):.1f}deg">'
+                              f'{evid(t)}</div>')
+                k += 1
+        quanti = k
+        # davanti: la ricerca in alto, due ritagli grandi sopra la testa, un post e un video ai lati; ognuno
+        # rimpicciolito quanto serve per stare nello spazio libero, mai sopra la faccia
         cerca = e.get("cerca", "")
+        alto_cerca = 150
+        y_su = alto_cerca + (100 if cerca else 0)
+        spazio_su = ht - 20 - y_su                               # altezza libera sopra la testa
+        s_su = max(0.5, min(1.0, spazio_su / 230, 500 / 400))
+        largo_su = 400 * s_su
+        forme = [
+            (30, y_su, -4, s_su, f'<div class="mu-g mu-gn"><small>NOTIZIE</small><b>{evid(titoli[0])}</b></div>'),
+            (1050 - largo_su, y_su + 10, 3, s_su, f'<div class="mu-g mu-gc"><small>CHAT DI GRUPPO</small><b>{evid(titoli[1 % len(titoli)])}</b></div>'),
+        ]
+        s_dx = min(1.0, (1055 - hr) / 400)
+        if s_dx >= 0.55:
+            forme.append((hr, max(ht + 60, y_su + 240 * s_su), 3, s_dx,
+                          f'<div class="mu-g mu-gp"><div class="mu-a"><i></i>{html.escape(e.get("autore", "Un creator"))}</div>'
+                          f'<b>{evid(titoli[2 % len(titoli)])}</b><div class="mu-ic"><i></i><i></i><i></i></div></div>'))
+        s_sx = min(1.0, (hl - 25) / 330)
+        if s_sx >= 0.55:
+            forme.append((hl - 330 * s_sx, max(ht + 160, y_su + 260 * s_su), -2, s_sx,
+                          f'<div class="mu-g mu-gv"><b>{evid(titoli[3 % len(titoli)])}</b><div class="mu-play"><i></i></div></div>'))
+        davanti = [f'<div class="mu-f" id="mu{n}f{j}" style="left:{x:.0f}px;top:{y:.0f}px;--g:{g}deg">{h}</div>' for j, (x, y, g, sc, h) in enumerate(forme)]
         if cerca:
-            davanti.append(f'<div class="mu-f mu-cerca" id="mu{n}c" style="left:{max(20, min(cx - 280, 1080 - 40 - 22 * len(cerca) - 90)):.0f}px;top:{yt + 120:.0f}px">'
+            davanti.append(f'<div class="mu-f mu-cerca" id="mu{n}c" style="left:{max(20, min(cx - 280, 1080 - 40 - 22 * len(cerca) - 90)):.0f}px;top:{alto_cerca}px">'
                            f'<i>⌕</i><span id="mu{n}ct"></span><b class="mu-car"></b></div>')
-        self.camera.insert(0, f'<div class="mu" id="mu{n}">{"".join(dietro)}{"".join(davanti)}</div>')
-        tl = [f'tl.set("{sel}",{{opacity:1}},{da:.3f});tl.set("{sel}",{{opacity:0}},{a:.3f});tl.set("#mu{n}",{{opacity:1}},{da:.3f});']
-        for j in range(16):
-            tl.append(f'tl.fromTo("#mu{n}d{j}",{{opacity:0,scale:1.3}},{{opacity:1,scale:1,duration:0.18,ease:"power2.out",immediateRender:false}},{da + j * 0.06:.3f});')
-        for j in range(len(forme)):
+        # il muro dietro si scurisce e perde colore, così i ritagli saltano fuori (la persona ritagliata resta davanti)
+        self.camera.insert(0, f'<div class="mu" id="mu{n}"><div class="mu-buio" id="mu{n}b"></div>{"".join(dietro)}{"".join(davanti)}</div>')
+        tl = [f'tl.set("{sel}",{{opacity:1}},{da:.3f});tl.set("{sel}",{{opacity:0}},{a:.3f});tl.set("#mu{n}",{{opacity:1}},{da:.3f});',
+              f'tl.fromTo("#mu{n}b",{{opacity:0}},{{opacity:1,duration:0.35,ease:"power1.out",immediateRender:false}},{da:.3f});']
+        for j in range(quanti):
+            tl.append(f'tl.fromTo("#mu{n}d{j}",{{opacity:0,scale:1.3}},{{opacity:1,scale:1,duration:0.18,ease:"power2.out",immediateRender:false}},{da + j * 1.0 / max(quanti, 1):.3f});')   # tutti dentro in circa un secondo
+        for j, f in enumerate(forme):
             t = da + 0.5 + j * 0.28
-            tl.append(f'tl.fromTo("#mu{n}f{j}",{{opacity:0,scale:1.25,y:-20}},{{opacity:1,scale:1,y:0,duration:0.25,ease:"back.out(1.6)",immediateRender:false}},{t:.3f});')
-            self.suono("pop", t, 0.18)
+            sc = f[3]
+            tl.append(f'tl.fromTo("#mu{n}f{j}",{{opacity:0,scale:{sc * 1.25:.3f},y:-20}},{{opacity:1,scale:{sc:.3f},y:0,duration:0.25,ease:"back.out(1.6)",immediateRender:false}},{t:.3f});')
         if cerca:
             t = da + 0.4
             tl.append(f'tl.fromTo("#mu{n}c",{{opacity:0,y:-15}},{{opacity:1,y:0,duration:0.2,immediateRender:false}},{t:.3f});'
                       f'scrivi("#mu{n}ct",{json.dumps(cerca)},{t + 0.2:.3f},{t + 0.2 + 0.05 * len(cerca):.3f});')
-            self.suono("tastiera", t + 0.2, 0.2, dur=0.05 * len(cerca))
         tl.append(f'tl.to("#mu{n}",{{opacity:0,duration:0.3}},{a - 0.3:.3f});')
-        self.tl.append("".join(tl))
-        self.suono_libreria("hyperframes/whoosh-short.mp3", da, 0.2)
+        self.tl.append("".join(tl))   # silenzioso (Michael, 08/12/2026)
 
     def etichetta(self, e, faccia):
         """Etichetta attaccata: un cartellino giallo (parola piccola sopra, parola grande, riga scura sotto) attaccato di
@@ -3129,7 +3276,8 @@ html,body{{margin:0;background:{scuro}}}
  transform:rotate(var(--g));filter:blur(1.4px) brightness(.8);box-shadow:0 6px 14px rgba(0,0,0,.35);opacity:0}}
 .mu-s{{background:#151515;color:#eee;font-family:"Inter Tight";font-weight:800}}
 .mu em{{font-style:normal;background:#F6E46A;color:#111;padding:0 4px;border-radius:4px}}
-.mu-f{{position:absolute;transform:rotate(var(--g));opacity:0}}
+.mu-f{{position:absolute;transform:rotate(var(--g));transform-origin:0 0;opacity:0}}
+.mu-buio{{position:absolute;inset:0;background:rgba(30,30,32,.58);backdrop-filter:grayscale(.85);opacity:0}}
 .mu-g{{width:400px;padding:22px 26px;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.45)}}
 .mu-g small{{display:block;font:700 18px "Inter Tight";letter-spacing:3px;opacity:.6;margin-bottom:8px}}
 .mu-gn{{background:#F7F3EA;color:#111}}.mu-gn b{{font:800 48px/1.08 "Playfair Display"}}
@@ -3225,9 +3373,10 @@ html,body{{margin:0;background:{scuro}}}
  border-radius:24px;white-space:nowrap}}
 .cm-chip b{{font-size:24px}}
 .nm{{position:absolute;left:0;right:0;text-align:center;z-index:33;opacity:0;font-family:'Inter Tight';transform-origin:50% 40%}}
-.nm-n{{font-weight:800;line-height:0.92;color:#EFE4D3;letter-spacing:-0.055em;text-shadow:0 6px 30px rgba(0,0,0,.35)}}
-.nm-r{{position:absolute;left:0;right:0;margin-top:10px;font-weight:800;font-size:34px;letter-spacing:0.5px;color:#fff;opacity:0;
- text-shadow:0 2px 10px rgba(0,0,0,.5)}}
+.nm-n{{font-weight:800;line-height:0.9;letter-spacing:-0.055em;text-shadow:0 0 2px rgba(0,0,0,.55),0 4px 14px rgba(0,0,0,.6),0 10px 40px rgba(0,0,0,.45)}}
+.nm-s{{font-weight:700;font-size:36px;letter-spacing:0.16em;color:#fff;opacity:0;margin-bottom:8px;text-shadow:0 0 2px rgba(0,0,0,.6),0 2px 10px rgba(0,0,0,.7)}}
+.nm-r{{position:absolute;left:0;right:0;margin-top:12px;font-weight:800;font-size:46px;letter-spacing:0.5px;color:#fff;opacity:0;
+ text-shadow:0 2px 10px rgba(0,0,0,.55)}}
 .fermo{{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover;opacity:0;z-index:4}}
 .fe-buio{{position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none;
  background:radial-gradient(ellipse 75% 60% at 50% 48%,rgba(10,10,14,.32) 0%,rgba(10,10,14,.5) 60%,rgba(6,6,10,.78) 100%)}}

@@ -2,8 +2,8 @@
 di riferimento (mai copiato il codice). Motore grafica, tempi del video TAGLIATO. Mentre ci sono, i sottotitoli si nascondono.
 
  {"tipo": "elenco", "da", "a", "titolo": "IN QUESTO VIDEO", "voci": [["Il gancio", t], ["Lo zoom", t]]}
-     Elenco che si accende: ti sposti un po' di lato e accanto compare l'elenco numerato, come l'indice di un video;
-     la voce di cui parli si accende, una dopo l'altra. Da 2 a 6 voci, corte.
+     Elenco che si accende: sul petto, senza riquadro, il titolo e le voci numerate che entrano spente; la voce di cui
+     parli si accende, una dopo l'altra. Silenzioso. Da 2 a 5 voci, corte; titolo facoltativo (il tema, parole dette).
  {"tipo": "scalata", "da", "a", "titolo": "Le 5 cose", "voci": [["La parola", t], ["Il finale", t], ...]}
      Le cose dal basso: ti sposti di lato e accanto sale la scala dei numeri, dall'ultimo in fondo fino all'1 in cima,
      con la corona. Le voci in ordine di come le dici (la prima detta è l'ultima della scala). Da 3 a 10.
@@ -83,45 +83,51 @@ def _voci(e):
 
 # ---------------------------------------------------------------- elenco che si accende
 def elenco(r, e, faccia):
+    """Elenco sul petto (08/12/2026): niente riquadro e la persona resta dov'è. Sotto il mento il titolo in bianco e
+    le voci numerate 01 02 03, che entrano una dopo l'altra un po' spente; quella di cui parli si accende, con una
+    lineetta a sinistra nel colore d'accento (se si legge sul video). Silenzioso."""
     _css(r)
     da, a = e["da"], e["a"]
     n = len(r.corpo)
     c = r.stile["colori"]
-    voci = _voci(e)[:6]
+    voci = _voci(e)[:5]
     if not voci:
         return
-    dim = 40 if max(len(v[0]) for v in voci) <= 13 else 33
-    RH, W = 78, max(320, int(max(len(v[0]) for v in voci) * dim * 0.6) + 110)
-    W = min(W, 480)
-    x0, y0 = 40, max(_cima(faccia) - 60, 230)
-    dx = max(0, x0 + W + 30 - faccia["sinistra"])
-    righe = "".join(f'<div class="el-riga" style="height:{RH}px;line-height:{RH}px;padding:0 30px 0 74px">'
-                    f'<b style="left:28px;font-size:26px;color:{c.get("accento_luce", "#FFB27A")}">{k + 1:02d}</b>'
-                    f'<span id="el{n}v{k}" style="font-size:{dim}px;color:{c.get("testo", "#fff")};opacity:.55">{E(v[0])}</span></div>'
+    lungo = max(len(v[0]) for v in voci)
+    dim = min(66, int(800 / (lungo * 0.55 + 1.3)))   # grandi da leggere sul telefono, mai oltre i 900 px
+    RH = int(dim * 1.38)
+    titolo = (e.get("titolo") or "").strip()
+    td = min(84, int(900 / max(len(titolo) * 0.55, 1)))
+    y0 = min(faccia["mento"] + 80, 1600 - (td + 20 if titolo else 0) - RH * len(voci))
+    cx = min(max(_cx(faccia), 330), 750)
+    alto = (td + 20 if titolo else 0) + RH * len(voci)
+    testo = r.colore_leggibile(da + 0.5, (cx - 260, y0, cx + 260, y0 + alto), "#FFFFFF")
+    segno = r.colore_leggibile(da + 0.5, (cx - 260, y0, cx + 260, y0 + alto), c.get("accento_luce", "#FFB27A"), c.get("accento", "#E86530"))
+    ombra = "0 0 2px rgba(0,0,0,.5),0 2px 12px rgba(0,0,0,.55)" if testo == "#FFFFFF" else "none"
+    righe = "".join(f'<div class="el-riga" id="el{n}r{k}" style="height:{RH}px;line-height:{RH}px;padding-left:{int(dim * 1.25)}px;opacity:0">'
+                    f'<i id="el{n}s{k}" style="position:absolute;left:0;top:{int(RH * .2)}px;width:5px;height:{int(RH * .6)}px;border-radius:3px;background:{segno};transform:scaleY(0)"></i>'
+                    f'<b style="left:16px;font-size:{int(dim * .5)}px;font-weight:600;letter-spacing:.06em;opacity:.75">{k + 1:02d}</b>'
+                    f'<span id="el{n}v{k}" style="font-size:{dim}px">{E(v[0])}</span></div>'
                     for k, v in enumerate(voci))
-    titolo = e.get("titolo", "IN QUESTO VIDEO").upper()
     r.corpo.append(
-        f'<div class="el-box" id="el{n}" style="left:{x0}px;top:{y0:.0f}px;width:{W}px;padding:74px 0 20px;border-radius:30px;'
-        f'background:{c.get("scuro", "#141414")}E6;border:2px solid rgba(255,255,255,.12);box-shadow:0 16px 34px rgba(0,0,0,.4)">'
-        f'<div style="position:absolute;left:28px;top:26px;font-weight:800;font-size:24px;letter-spacing:.16em;color:{c.get("accento_luce", "#FFB27A")}">{E(titolo)}</div>'
-        f'<div style="position:absolute;left:26px;right:26px;top:66px;height:2px;background:rgba(255,255,255,.14)"></div>'
-        f'<i class="el-luce" id="el{n}l" style="left:12px;right:12px;top:{74 + 7}px;height:{RH - 14}px;background:{c.get("testo", "#fff")};opacity:0"></i>'
-        f'{righe}</div>')
+        f'<div class="el-box" id="el{n}" style="left:{cx:.0f}px;top:{y0:.0f}px;transform:translateX(-50%);white-space:nowrap;color:{testo};text-shadow:{ombra}">'
+        + (f'<div id="el{n}t" style="font-weight:800;font-size:{td}px;letter-spacing:-.02em;line-height:1.1;margin-bottom:20px;opacity:0">{E(titolo)}</div>' if titolo else "")
+        + f'{righe}</div>')
     T = r.tl.append
-    _sposta_persona(r, da, a, dx, 1.25, faccia)
-    T(f'tl.fromTo("#el{n}",{{opacity:0,x:-200}},{{opacity:1,x:0,duration:.45,ease:"power3.out",immediateRender:false}},{da + 0.1:.3f});')
+    T(f'tl.set("#el{n}",{{opacity:1}},{da:.3f});')
+    if titolo:
+        T(f'tl.fromTo("#el{n}t",{{opacity:0,y:18,filter:"blur(10px)"}},{{opacity:1,y:0,filter:"blur(0px)",duration:.34,ease:"power3.out",immediateRender:false}},{da:.3f});')
+    for k in range(len(voci)):   # entrano tutte una dopo l'altra, spente
+        T(f'tl.fromTo("#el{n}r{k}",{{opacity:0,y:14}},{{opacity:.62,y:0,duration:.28,ease:"power2.out",immediateRender:false}},{da + 0.12 + k * 0.1:.3f});')
     prima = None
-    for k, (testo, t) in enumerate(voci):
-        t = max(t if t is not None else da + 0.6 + k * 0.7, da + 0.4)
-        if prima is None:
-            T(f'tl.set("#el{n}l",{{y:{k * RH}}},{t:.3f});tl.to("#el{n}l",{{opacity:1,duration:.2}},{t:.3f});')
-        else:
-            T(f'tl.to("#el{n}l",{{y:{k * RH},duration:.35,ease:"power3.inOut"}},{t:.3f});'
-              f'tl.to("#el{n}v{prima}",{{color:"{c.get("testo", "#fff")}",opacity:.85,duration:.2}},{t:.3f});')
-        T(f'tl.to("#el{n}v{k}",{{color:"{c.get("scuro", "#141414")}",opacity:1,duration:.2}},{t + 0.1:.3f});')
-        r.suono_libreria("hyperframes/click-soft.mp3", t, 0.35)
+    for k, (_, t) in enumerate(voci):
+        t = max(t if t is not None else da + 0.8 + k * 0.8, da + 0.15 + len(voci) * 0.1 + 0.15)
+        if prima is not None:
+            T(f'tl.to("#el{n}r{prima}",{{opacity:.62,duration:.2}},{t:.3f});tl.to("#el{n}s{prima}",{{scaleY:0,duration:.18}},{t:.3f});')
+        T(f'tl.to("#el{n}r{k}",{{opacity:1,duration:.22,ease:"power2.out"}},{t:.3f});'
+          f'tl.to("#el{n}s{k}",{{scaleY:1,duration:.26,ease:"power3.out"}},{t:.3f});')
         prima = k
-    T(f'tl.to("#el{n}",{{opacity:0,x:-200,duration:.35,ease:"power2.in"}},{a - 0.4:.3f});')
+    T(f'tl.to("#el{n}",{{opacity:0,y:-10,duration:.22,ease:"power2.in"}},{a - 0.22:.3f});')
     r.nascondi.append((da, a))
 
 

@@ -130,7 +130,8 @@ def _bokeh(r, colore="#5F8F8A"):
 def _contorno(spessore=3, colore="#fff"):
     """Filo attorno al ritaglio, come proprietà GSAP: filter:"drop-shadow(...) ..." """
     s = spessore
-    ombre = " ".join(f"drop-shadow({x}px {y}px 0 {colore})" for x, y in ((s, 0), (-s, 0), (0, s), (0, -s)))
+    d = round(s * 0.7)   # anche in diagonale: il bordo resta pieno e uguale tutto attorno
+    ombre = " ".join(f"drop-shadow({x}px {y}px 0 {colore})" for x, y in ((s, 0), (-s, 0), (0, s), (0, -s), (d, d), (-d, -d), (d, -d), (-d, d)))
     return f'filter:"{ombre} drop-shadow(0 10px 18px rgba(0,0,0,.35))"'
 
 
@@ -270,7 +271,7 @@ def collage(r, e, faccia):
     rnd = random.Random(5)
     n = len(r.camera)
     # il fondo di carta (dietro di te, sopra il video)
-    giallo = _strappo([(-40, 1060), (760, 1010), (720, 1380), (-40, 1420)], rnd, 16)
+    giallo = _strappo([(-40, 800), (820, 750), (760, 1380), (-40, 1420)], rnd, 18)   # foglio giallo grande (Michael 10/12)
     marrone = _strappo([(520, 1180), (1120, 1150), (1120, 1960), (470, 1960)], rnd, 14)
     quaderno = _strappo([(-40, 1390), (640, 1420), (600, 1960), (-40, 1960)], rnd, 12)
     blu = _scarabocchio(70, 120, 900, 330, 9, rnd)
@@ -326,27 +327,22 @@ def collage(r, e, faccia):
         segni += f'<path id="sl{m}s" d="M380 {y} C 520 {y - 12}, 700 {y + 8}, 860 {y - 6}" stroke-dasharray="520" stroke-dashoffset="520"/>'
     r.corpo.append("".join(html_r) + f'<svg class="sc-segno" viewBox="0 0 1080 1920" width="1080" height="1920">{segni}</svg>')
     T = r.tl.append
-    # tu diventi un adesivo più piccolo, appoggiato in basso
+    # tu sei un adesivo più piccolo, appoggiato in basso, già dal primo fotogramma
     T(f'tl.set("#sc{n}",{{opacity:1}},{da:.3f});tl.set("#sc{n}",{{opacity:0}},{a:.3f});'
-      f'tl.set("{sel}",{{opacity:1,transformOrigin:"540px 1920px",{_contorno(9)}}},{da:.3f});'
-      f'tl.fromTo("{sel}",{{scale:.86,rotation:-2}},{{scale:.74,rotation:0,duration:.35,ease:"back.out(1.6)",immediateRender:false}},{da:.3f});'
+      f'tl.set("{sel}",{{opacity:1,transformOrigin:"540px 1920px",{_contorno(18)}}},{da:.3f});'
+      f'tl.set("{sel}",{{scale:.74,rotation:0}},{da:.3f});'   # già piccolo dal primo fotogramma, come nel riferimento (Michael 10/12)
       f'tl.set("{sel}",{{opacity:0,filter:"none",scale:1}},{a:.3f});'
       f'tl.set("[id^=sl{m}r]",{{opacity:0}},{a:.3f});')
     for kk, t in tl_l:
         T(f'tl.fromTo("#sl{m}l{kk}",{{opacity:0,scale:1.7}},{{opacity:1,scale:1,duration:.14,ease:"back.out(2.5)",immediateRender:false}},{t:.3f});')
-    for j, (_, t) in enumerate(righe):
-        r.suono("pop", t, 0.22)
     fine_riga = lambda j: min(righe[j][1] + len(righe[j][0]) * 0.045 + 0.12, a - 0.6)
     if f'id="sl{m}c"' in segni:
         tc = fine_riga(e["cerchio"])
         T(f'tl.fromTo("#sl{m}c",{{strokeDashoffset:2600}},{{strokeDashoffset:0,duration:.45,ease:"power2.out",immediateRender:false}},{tc:.3f});')
-        r.suono("click", tc, 0.2)
     if f'id="sl{m}s"' in segni:
         T(f'tl.fromTo("#sl{m}s",{{strokeDashoffset:520}},{{strokeDashoffset:0,duration:.3,ease:"power2.out",immediateRender:false}},{fine_riga(e["sottolinea"]) + 0.2:.3f});')
     T(f'tl.set(".sc-segno path",{{opacity:0}},{a:.3f});')
-    r.suono("transizione", da, 0.35)
-    r.suono("transizione", a, 0.3)
-    r.nascondi.append((da, a))
+    r.nascondi.append((da, a))   # silenzioso (Michael, 08/12/2026)
 
 
 # ---------------------------------------------------------------- il video in un reel
