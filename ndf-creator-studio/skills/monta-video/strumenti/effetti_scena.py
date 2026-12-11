@@ -2,9 +2,11 @@
 effetti di riferimento fotogramma per fotogramma (mai copiato il codice). Motore grafica, tempi del video TAGLIATO.
 Mentre ci sono, i sottotitoli si nascondono.
 
- {"tipo": "dentro", "da", "a", "colore": "#5F8F8A" (facoltativo)}
-     Sfondo che si apre: con un lampo la stanza dietro di te diventa un fondo di luci sfocate che si muove piano,
-     tu resti vero con un filo bianco attorno. Per "cambia tutto", "un altro mondo", un prima e dopo. 2,5-5 s.
+ {"tipo": "dentro", "da", "giro", "a", "colore": "#5F8F8A" (facoltativo), "riempi": "file in DATI/immagini o DATI/video"}
+     Sfondo che si apre (rifatto l'11/12/2026), in due tempi: da "da" un filo chiaro scende lungo di te e dal collo in
+     giù il corpo diventa una finestra sulle luci sfocate (o sulla foto / sul video dell'utente, mai una persona); la
+     faccia resta vera e la camera si avvicina piano. A "giro" un cerchio si apre dal petto: tu torni intero con il
+     filo attorno e le luci diventano la stanza; verso "a" la stanza vera torna piano. Silenzioso. 3-6 s.
  {"tipo": "sfocato", "da", "a", "sopra": "TI SERVE", "testo": "Metodo", "testo_da": t}
      Sfondo sfocato con scritta: sul petto si accendono delle luci tonde, poi tutto va fuori fuoco e compare una parola
      grande in corsivo elegante con una riga piccola sopra; poi torna a fuoco. Per la parola chiave di una frase.
@@ -19,6 +21,11 @@ Mentre ci sono, i sottotitoli si nascondono.
      Il video in un reel: l'inquadratura si stacca e diventa piccola, dentro la cornice di un reel di Instagram con
      il tuo nome, il tasto Segui, il cuore e la barra che scorre; dietro, il video sfocato e scuro. "segui" e "cuore":
      i secondi in cui vengono toccati. Per "pubblichi", "il tuo reel", "i tuoi contenuti".
+ {"tipo": "vertigine", "da", "picco", "a", "forza": 1.22 (facoltativa)}
+     Vertigine (11/12/2026): l'effetto dei film. Tu resti fermo e uguale, la stanza dietro di te si allunga e si
+     allontana (da "da" a "picco"), tiene, e verso "a" torna indietro con un piccolo rimbalzo. La stanza senza di te
+     la ricostruisce lo studio dai pezzi di muro che si vedono mentre ti muovi. Leggera; serve un po' di stanza
+     attorno alla testa. Per una confessione, «ecco il trucco». Silenziosa.
 """
 import html
 import json
@@ -137,25 +144,84 @@ def _contorno(spessore=3, colore="#fff"):
 
 # ---------------------------------------------------------------- dentro (sfondo che si apre)
 def dentro(r, e, faccia):
+    import shutil
+    import ritaglio as rit
+    from PIL import Image
     _css(r)
     da, a = e["da"], e["a"]
-    col = e.get("colore", "#5F8F8A")
-    img = _bokeh(r, col)
+    giro = min(max(e.get("giro", da + (a - da) * 0.42), da + 0.9), a - 1.0)
     n = len(r.camera)
-    # le luci come sfondo (dietro il ritaglio, sopra il video)
-    r.camera.insert(0, f'<div id="sd{n}f" style="position:absolute;inset:0;opacity:0;background:url(assets/{img}) center/cover"></div>')
-    vero = r.ritaglio(da - 0.1, a + 0.1)
+    # cosa si vede dentro: il file dell'utente (foto o video, mai una persona) o le luci sfocate
+    src, video = None, False
+    if e.get("riempi"):
+        for cart in ("immagini", "video"):
+            p = os.path.join(DATI, cart, e["riempi"])
+            if os.path.exists(p):
+                src, video = p, cart == "video" or p.lower().endswith((".mp4", ".mov", ".m4v", ".webm"))
+                break
+        if not src:
+            print(f'NOTA: "{e["riempi"]}" non c\'è in DATI/immagini né in DATI/video: uso le luci sfocate')
+    if src:
+        nome = "dentro-" + os.path.basename(src)
+        if not os.path.exists(os.path.join(r.assets, nome)):
+            shutil.copy2(src, os.path.join(r.assets, nome))
+    else:
+        nome = _bokeh(r, e.get("colore", "#5F8F8A"))
+    # la persona ritagliata e la finestra: il fondo dentro la sagoma, solo dal collo in giù (bordo netto: lì passa il filo)
+    p0 = max(da - 0.1, 0)
+    pr = rit.ritaglia(os.path.dirname(r.reel), p0, a + 0.1, f"rit-{p0:.2f}-{a + 0.1:.2f}")
+    rit_nome = os.path.basename(pr)
+    if not os.path.exists(os.path.join(r.assets, rit_nome)):
+        shutil.copy2(pr, os.path.join(r.assets, rit_nome))
+    collo = int(faccia["mento"] + 25)
+    grad = os.path.join(r.assets, f"collo8-{collo}.png")
+    if not os.path.exists(grad):
+        g = Image.new("L", (1080, 1920), 0)
+        g.paste(255, (0, collo + 8, 1080, 1920))
+        for k in range(8):
+            g.paste(int(255 * k / 8), (0, collo + k, 1080, collo + k + 1))
+        g.save(grad)
+    fin = os.path.join(r.assets, f"finestra-{n}-{p0:.2f}.webm")
+    ingresso = (["-stream_loop", "-1", "-i", os.path.join(r.assets, nome)] if video
+                else ["-loop", "1", "-framerate", "30", "-i", os.path.join(r.assets, nome)])
+    subprocess.run([FFMPEG, "-v", "error", "-y", *ingresso, "-c:v", "libvpx-vp9", "-i", pr, "-loop", "1", "-i", grad,
+                    "-filter_complex",
+                    "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,format=yuva420p[f];"
+                    "[1:v]alphaextract,format=gray[m];[2:v]format=gray[g];[m][g]blend=all_mode=multiply[mm];"
+                    "[f][mm]alphamerge,format=yuva420p[o]",
+                    "-map", "[o]", "-t", f"{giro + 0.6 - p0:.2f}", "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p",
+                    "-crf", "30", "-b:v", "0", "-auto-alt-ref", "0", "-row-mt", "1", fin], check=True)
+    if video:
+        fondo = (f'<video src="assets/{nome}" muted playsinline style="position:absolute;inset:-6%;width:112%;height:112%;'
+                 f'object-fit:cover" data-start="{giro:.3f}" data-media-start="0" data-duration="{a - giro:.3f}"></video>')
+    else:
+        fondo = f'<div id="sd{n}i" style="position:absolute;inset:-6%;background:url(assets/{nome}) center/cover"></div>'
+    crema = "#F3EBDC"
+    cx = (faccia["sinistra"] + faccia["destra"]) / 2
+    petto = faccia["mento"] + 260
+    r.camera.append(f'<video id="sd{n}w" src="assets/{os.path.basename(fin)}" muted playsinline '
+                    f'style="position:absolute;inset:0;width:1080px;height:1920px;z-index:4;opacity:0" '
+                    f'data-start="{p0:.3f}" data-media-start="0" data-duration="{giro + 0.6 - p0:.3f}"></video>'
+                    f'<div id="sd{n}g" style="position:absolute;inset:0;z-index:5;opacity:0;overflow:hidden;'
+                    f'clip-path:circle(0px at {cx:.0f}px {petto:.0f}px)">{fondo}'
+                    f'<video id="sd{n}p" src="assets/{rit_nome}" muted playsinline style="position:absolute;inset:0;width:1080px;'
+                    f'height:1920px;object-fit:cover" data-start="{p0:.3f}" data-media-start="0" data-duration="{a + 0.1 - p0:.3f}"></video></div>')
+    filo = _contorno(3, crema)
     T = r.tl.append
-    T(f'tl.set("{vero}",{{opacity:1,{_contorno(3)}}},{da:.3f});'
-      f'tl.fromTo("{vero}",{{scale:1.03}},{{scale:1,duration:.35,ease:"back.out(2)",immediateRender:false}},{da:.3f});'
-      f'tl.fromTo("#sd{n}f",{{opacity:0,scale:1.12}},{{opacity:1,scale:1,duration:.35,ease:"power2.out",immediateRender:false}},{da:.3f});'
-      f'tl.to("#sd{n}f",{{scale:1.06,x:-20,duration:{max(a - da - 0.6, 0.3):.2f},ease:"none"}},{da + 0.35:.3f});'
-      f'tl.to("#sd{n}f",{{opacity:0,duration:.25}},{a - 0.25:.3f});'
-      f'tl.set("{vero}",{{opacity:0,filter:"none"}},{a:.3f});')
-    r.flash(da, 0.35)
-    r.suono_libreria("hyperframes/sparkle.mp3", da, 0.3)
-    r.suono("transizione", da, 0.32)
-    r.suono("transizione", a - 0.25, 0.25)
+    # primo tempo: il filo scende, il corpo diventa una finestra, la camera si avvicina piano
+    T(f'tl.set("#sd{n}w",{{opacity:1,{filo}}},{da:.3f});'
+      f'tl.fromTo("#sd{n}w",{{clipPath:"inset(0px 0px 100% 0px)"}},{{clipPath:"inset(0px 0px 0% 0px)",duration:.5,ease:"power2.inOut",immediateRender:false}},{da:.3f});'
+      f'tl.fromTo("#cam",{{scale:1}},{{scale:1.05,duration:{giro - da:.2f},ease:"sine.inOut",immediateRender:false}},{da:.3f});'
+      # secondo tempo: il cerchio dal petto; dentro, tu intero con il filo e il fondo come stanza
+      f'tl.set("#sd{n}g",{{opacity:1}},{giro:.3f});tl.set("#sd{n}p",{{{filo}}},{giro:.3f});'
+      f'tl.fromTo("#sd{n}g",{{clipPath:"circle(0px at {cx:.0f}px {petto:.0f}px)"}},{{clipPath:"circle(2300px at {cx:.0f}px {petto:.0f}px)",'
+      f'duration:.6,ease:"power2.in",immediateRender:false}},{giro:.3f});'
+      f'tl.set("#sd{n}w",{{opacity:0}},{giro + 0.6:.3f});'
+      f'tl.to("#cam",{{scale:1,duration:{a - giro:.2f},ease:"sine.inOut"}},{giro:.3f});'
+      # la stanza vera torna piano
+      f'tl.to("#sd{n}g",{{opacity:0,duration:.45,ease:"power1.inOut"}},{a - 0.45:.3f});tl.set("#sd{n}g",{{opacity:0}},{a:.3f});')
+    if not video:
+        T(f'tl.fromTo("#sd{n}i",{{scale:1,x:0}},{{scale:1.05,x:-24,duration:{a - giro:.2f},ease:"none",immediateRender:false}},{giro:.3f});')
     r.nascondi.append((da, a))
 
 
@@ -416,4 +482,66 @@ def reel(r, e, faccia):
     r.nascondi.append((da, a))
 
 
-TIPI = {"dentro": dentro, "sfocato": sfocato, "raggi": raggi, "collage": collage, "reel": reel}
+# ---------------------------------------------------------------- vertigine (la stanza si allunga dietro di te)
+def _stanza_vuota(r, video_rit, da, a, dest):
+    """La stanza senza la persona, a tutta grandezza: la media del muro nei fotogrammi in cui si vede (la persona
+    tolta con il ritaglio, allargato di un po'); quello che non si vede mai si riempie dai pezzi vicini."""
+    import cv2
+    import numpy as np
+    W, H, N = 1080, 1920, 24
+    fps = N / max(a - da, 0.5)
+    leggi = lambda argv, ch: np.frombuffer(subprocess.run(argv, capture_output=True, check=True).stdout, np.uint8)
+    rgb = leggi([FFMPEG, "-v", "error", "-ss", f"{da:.3f}", "-i", os.path.join(r.assets, "tagliato.mp4"), "-t", f"{a - da:.3f}",
+                 "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps:.4f}",
+                 "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], 3)
+    alf = leggi([FFMPEG, "-v", "error", "-c:v", "libvpx-vp9", "-i", video_rit, "-vf", f"alphaextract,fps={fps:.4f}",
+                 "-f", "rawvideo", "-pix_fmt", "gray", "-"], 1)
+    n = min(len(rgb) // (W * H * 3), len(alf) // (W * H))
+    rgb = rgb[:n * W * H * 3].reshape(n, H, W, 3)
+    alf = alf[:n * W * H].reshape(n, H, W)
+    somma = np.zeros((H, W, 3), np.float32)
+    conta = np.zeros((H, W), np.float32)
+    k = np.ones((51, 51), np.uint8)
+    for i in range(n):
+        libero = cv2.dilate((alf[i] > 12).astype(np.uint8), k) == 0
+        somma[libero] += rgb[i][libero]
+        conta += libero
+    piatto = (somma / np.maximum(conta, 1)[..., None]).astype(np.uint8)
+    buco = (conta < max(2, n * 0.25)).astype(np.uint8)   # visto troppo poco: lì c'è ancora l'ombra della persona
+    if buco.any():   # dove il muro non si vede mai: ogni colonna continua in giù dal muro sopra (righe, doghe e
+        # bordi restano dritti), o in su da sotto se sopra non c'è niente; poi i bordi del riempito si ammorbidiscono
+        noto = buco == 0
+        righe = np.arange(H)[:, None].repeat(W, 1)
+        su = np.maximum.accumulate(np.where(noto, righe, -1), axis=0)
+        giu = np.flip(np.minimum.accumulate(np.flip(np.where(noto, righe, H), 0), axis=0), 0)
+        sorgente = np.where(su >= 0, su, np.where(giu < H, giu, 0))
+        cols = np.arange(W)[None, :].repeat(H, 0)
+        pieno = piatto[sorgente, cols]
+        pieno = cv2.GaussianBlur(pieno, (1, 1), 0)
+        bordo = cv2.GaussianBlur(buco.astype(np.float32), (0, 0), 6)[..., None]
+        piatto = (piatto * (1 - bordo) + cv2.blur(pieno, (9, 3)) * bordo).astype(np.uint8)
+    cv2.imwrite(dest, cv2.cvtColor(piatto, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 92])
+
+
+def vertigine(r, e, faccia):
+    da, a = e["da"], e["a"]
+    picco = min(max(e.get("picco", da + (a - da) * 0.45), da + 0.6), a - 1.0)
+    forza = float(e.get("forza", 1.22))
+    sel = r.ritaglio(max(da - 0.1, 0), a + 0.1)
+    n = len(r.camera)
+    img = f"stanza-{n}-{da:.2f}.jpg"
+    _stanza_vuota(r, r.ultimo_ritaglio, max(da - 0.1, 0), a + 0.1, os.path.join(r.assets, img))
+    x, y = r.viso(faccia, da)
+    r.camera.insert(0, f'<img id="vg{n}" src="assets/{img}" style="position:absolute;inset:0;width:1080px;height:1920px;'
+                       f'z-index:2;opacity:0;transform-origin:{x:.0f}px {y:.0f}px">')
+    ritorno = a - 0.75
+    T = r.tl.append
+    T(f'tl.set(["#vg{n}","{sel}"],{{opacity:1}},{da:.3f});'
+      f'tl.fromTo("#vg{n}",{{scale:1}},{{scale:{forza:.3f},duration:{picco - da:.2f},ease:"sine.inOut",immediateRender:false}},{da:.3f});'
+      f'tl.to("#vg{n}",{{scale:{1 + (forza - 1) * 1.04:.3f},duration:{max(ritorno - picco, 0.1):.2f},ease:"none"}},{picco:.3f});'
+      f'tl.to("#vg{n}",{{scale:.985,duration:.4,ease:"power2.in"}},{ritorno:.3f});'
+      f'tl.to("#vg{n}",{{scale:1,duration:.35,ease:"sine.out"}},{ritorno + 0.4:.3f});'
+      f'tl.set(["#vg{n}","{sel}"],{{opacity:0}},{a:.3f});')
+
+
+TIPI = {"dentro": dentro, "vertigine": vertigine, "sfocato": sfocato, "raggi": raggi, "collage": collage, "reel": reel}

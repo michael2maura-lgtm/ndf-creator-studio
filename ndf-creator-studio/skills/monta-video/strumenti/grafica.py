@@ -148,7 +148,7 @@ PANNELLO = {  # colori dello schermo diviso; uno stile li cambia con "pannello" 
 
 
 # effetti che non ondeggiano: a tutto schermo, legati al muro o alla persona, o che si muovono già da soli
-SENZA_RESPIRO = {"foglietto", "scena", "pannello", "zoom", "bianconero", "luce", "dietro", "schermo", "prima_dopo", "percorso", "gigante",
+SENZA_RESPIRO = {"foglietto", "schermo_diviso", "esci_riquadro", "luce_spenta", "vetro_rotto", "vertigine", "parola_vetro", "scena", "pannello", "zoom", "bianconero", "luce", "dietro", "schermo", "prima_dopo", "percorso", "gigante",
                  "cornice", "telefono", "telefono3d", "orbita", "muro", "grafico", "app", "pallini", "cartellini", "rivista",
                  "scorri", "immagini", "fondale", "mosaico", "carosello", "dentro", "sfocato", "raggi", "collage", "reel",
                  "fondo", "numeri", "nastro", "adesivo",
@@ -641,7 +641,7 @@ class Reel:
             self.tl.append(f'tl.fromTo("#r{n},#rl{n}",{{opacity:0}},{{opacity:1,duration:0.2}},{da + 0.4:.3f});'
                            f'tl.to("#r{n},#rl{n}",{{opacity:0,duration:0.15}},{a - 0.45:.3f});'
                            f'cronometro("#rt{n}",{da:.3f},{a:.3f});')
-        self.suono("zoom", da - 0.05, 0.4, se_manca="transizione")
+        self.suono("zoom", max(0.0, da - 0.05), 0.4, se_manca="transizione")
         self.suono("zoom", a - 0.45, 0.4)
         titoli = e.get("titoli", [])
         for k, (sopra, targa, t) in enumerate(titoli):
@@ -2921,8 +2921,9 @@ def zoom_sui_tagli(r, cart, piano, stile, faccia, riq):
                             f'tl.to("#cam",{{scale:{livello_ora},duration:1.4,ease:"sine.inOut"}},{t:.3f});')
                 eventi.append(t)
                 n += 1
-    for a, _ in occupati:   # prima di ogni grafica l'inquadratura torna larga
-        r.tl.append(f'tl.set("#cam",{{scale:1}},{max(a, 0):.3f});')
+    for a, _ in occupati:   # prima di ogni grafica l'inquadratura torna larga (all'inizio lo è già: non toccare il gancio)
+        if a > 0.05:
+            r.tl.append(f'tl.set("#cam",{{scale:1}},{a:.3f});')
     if fine < 1e9:
         r.tl.append(f'tl.set("#cam",{{scale:1}},{max(fine - 0.3, 0):.3f});')
     if n:
