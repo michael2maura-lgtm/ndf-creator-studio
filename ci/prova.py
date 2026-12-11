@@ -435,10 +435,42 @@ def main():
             consegna()
         strumento("aggiornamenti", titolo="controllo aggiornamenti (non deve rompersi)", tempo=300)
         if NUOVO:
+            trova_claude()
+        if NUOVO:
             pagina_stili()
         if WIN and SU_GITHUB:
             spostamento_windows()
     fine()
+
+
+def trova_claude():
+    """L'aggiornamento deve trovare il comando dei plugin anche dove l'app lo nasconde (11/12/2026: una cliente con
+    l'app del Microsoft Store era ferma alla 0.1.66 perché claude.exe stava in AppData\\Local\\Claude-Data). Si rifanno
+    per finta le cartelle dell'app, senza installare niente, e si guarda cosa trova aggiornamenti.py --trova."""
+    import tempfile
+    finto = tempfile.mkdtemp(prefix="trova-claude-")
+    vuoto = {k: v for k, v in AMBIENTE.items() if k not in ("CLAUDE_CODE_EXECPATH",)}
+    vuoto.update(PATH=os.path.dirname(PY), HOME=finto, USERPROFILE=finto,
+                 APPDATA=os.path.join(finto, "Roaming"), LOCALAPPDATA=os.path.join(finto, "Local"))
+
+    def finto_file(*pezzi):
+        f = os.path.join(finto, *pezzi)
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        with open(f, "w") as g:
+            g.write("finto")
+        return f
+
+    cmd = [PY, *(["-X", "utf8"] if WIN else []), os.path.join(STR, "aggiornamenti.py"), "--trova"]
+    passo("aggiornamento: senza Claude dice NESSUNO", cmd, deve="NESSUNO", ambiente=vuoto, tempo=120)
+    if WIN:
+        dove = finto_file("Local", "Claude-Data", "claude_pzs8sxrjxfjjc", "claude-code", "2.1.341", "e781a361fa48", "claude.exe")
+    else:
+        dove = finto_file("Library", "Application Support", "Claude", "claude-code-fixed", "a", "claude.app", "Contents", "MacOS", "claude")
+    passo("aggiornamento: trova Claude nelle cartelle dell'app", cmd, deve=f"TROVATO {dove}", ambiente=vuoto, tempo=120)
+    etichetta = finto_file("altrove", "claude.exe" if WIN else "claude")
+    passo("aggiornamento: trova Claude dall'etichetta CLAUDE_CODE_EXECPATH", cmd, deve=f"TROVATO {etichetta}",
+          ambiente=dict(vuoto, CLAUDE_CODE_EXECPATH=etichetta), tempo=120)
+    shutil.rmtree(finto, ignore_errors=True)
 
 
 def spostamento_windows():

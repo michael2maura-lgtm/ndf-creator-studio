@@ -13,7 +13,9 @@ Righe del controllo:
     STATO aggiornamento: GIA SCARICATO 0.2.1 (stai usando 0.2.0) · di' al cliente: <come riaprire>
     STATO aggiornamento: DA CARTELLA · ...                                     installato da una cartella
 Righe di --installa (l'ultima è sempre DI': la frase da dire al cliente, parola per parola):
-    FATTO 0.2.0 -> 0.2.1  /  GIA SCARICATO 0.2.1  /  RIPARATO 0.2.1  /  SENZA COMANDO  /  NON RIUSCITO <perché>
+    FATTO 0.2.0 -> 0.2.1  /  GIA SCARICATO 0.2.1  /  AGGIORNATO 0.2.1 (già l'ultima)  /  RIPARATO 0.2.1  /
+    SENZA COMANDO  /  NON RIUSCITO <perché>
+      PY strumenti/aggiornamenti.py --trova      dove sta il comando dei plugin (TROVATO <percorso> / NESSUNO): per il robot
 """
 import glob
 import json
@@ -103,24 +105,30 @@ def da_cartella():
 
 
 def comando_claude():
-    """Il comando dei plugin: quello installato, o quello dentro l'app Claude (chi ha solo l'app)."""
-    trovati = []
+    """Il comando dei plugin: prima quello di Claude che sta girando adesso (l'app scrive dov'è nella variabile
+    CLAUDE_CODE_EXECPATH: così lo si trova anche dove l'app lo mette in cartelle che cambiano, come Claude-Data
+    con l'app del Microsoft Store su Windows, 11/12/2026); poi il comando installato; poi le cartelle dell'app."""
+    qui = os.environ.get("CLAUDE_CODE_EXECPATH")
+    if qui and os.path.isfile(qui):
+        return qui
     if shutil.which("claude"):
         return shutil.which("claude")
     for p in ("~/.local/bin/claude", "~/.claude/local/claude"):
         if os.path.isfile(os.path.expanduser(p)):
             return os.path.expanduser(p)
-    if sys.platform == "darwin":
-        trovati = glob.glob(os.path.expanduser(
-            "~/Library/Application Support/Claude/claude-code/*/*/claude.app/Contents/MacOS/claude"))
-    elif sys.platform == "win32":
+    trovati = []
+    if sys.platform == "darwin":   # claude-code, claude-code-fixed, ...
+        trovati = glob.glob(os.path.expanduser("~/Library/Application Support/Claude/claude-code*/**/claude.app/Contents/MacOS/claude"),
+                            recursive=True)
+    elif sys.platform == "win32":   # Claude\claude-code, Claude-Data\claude_<app Store>\claude-code, Packages\Claude_<...>
         for base in (os.environ.get("APPDATA"), os.environ.get("LOCALAPPDATA")):
             if base:
-                trovati += glob.glob(os.path.join(base, "Claude", "claude-code", "**", "claude.exe"), recursive=True)
-    trovati = [t for t in trovati if os.path.isfile(t)]
+                trovati += glob.glob(os.path.join(base, "Claude*", "**", "claude-code*", "**", "claude.exe"), recursive=True)
+                trovati += glob.glob(os.path.join(base, "Packages", "Claude*", "**", "claude-code*", "**", "claude.exe"), recursive=True)
+    trovati = [t for t in set(trovati) if os.path.isfile(t)]
     if not trovati:
         return None
-    return max(trovati, key=lambda t: numeri((re.findall(r"claude-code[\\/]([\d.]+)", t) or [""])[0]))
+    return max(trovati, key=lambda t: (numeri((re.findall(r"claude-code[^\\/]*[\\/]([\d.]+)", t) or [""])[0]), os.path.getmtime(t)))
 
 
 def lancia(cmd, *args):
@@ -181,11 +189,21 @@ def una_volta_al_giorno():
 
 def installa():
     gira = mia()
+    if not da_cartella():   # prima si guarda se c'è davvero qualcosa da installare (Michael, 11/12/2026)
+        pronta, nuova = scaricata(), ultima()
+        if pronta and numeri(pronta) > numeri(gira):
+            print(f"GIA SCARICATO {pronta}")
+            print(f"DI': La versione {pronta} è già scaricata. Adesso {CHIUDI}.")
+            return
+        if nuova and numeri(nuova) <= numeri(gira):
+            print(f"AGGIORNATO {gira}")
+            print(f"DI': Lo studio è già all'ultima versione ({gira}): non c'è niente da aggiornare.")
+            return
     cmd = comando_claude()
-    if not cmd:
+    if not cmd:   # mai più "l'app lo scarica da sola": non è vero, e il cliente restava indietro senza saperlo
         print("SENZA COMANDO")
-        print(f"DI': L'app Claude scarica da sola la versione nuova: {CHIUDI}. "
-              f"Se dopo non è cambiato niente, riprova tra qualche minuto.")
+        print(f"DI': Non riesco a installare la versione nuova da qui (hai la {gira}). Manda una foto di questo "
+              f"messaggio a chi ti ha dato lo studio: ti aiutiamo noi ad aggiornarlo.")
         return
     if da_cartella():
         lancia(cmd, "marketplace", "remove", NOME)
@@ -221,7 +239,10 @@ def installa():
 
 
 def main():
-    if "--installa" in sys.argv:
+    if "--trova" in sys.argv:
+        c = comando_claude()
+        print(f"TROVATO {c}" if c else "NESSUNO")
+    elif "--installa" in sys.argv:
         installa()
     else:
         print(riga() or "STATO aggiornamento: NON CONTROLLATO (niente internet: si va avanti)")
