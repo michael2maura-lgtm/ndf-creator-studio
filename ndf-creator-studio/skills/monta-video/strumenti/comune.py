@@ -152,6 +152,13 @@ def con_le_scelte(nome_stile, stile):
         nuovo["grafica"] = g
     if sc.get("effetti") is not None and crea:  # None = quelli dello stile; [] = nessuno (li piazza Claude dove servono)
         nuovo["effetti_scelti"] = sc["effetti"]
+    if crea and sc.get("gancio"):   # il passo «Il gancio» (11/12/2026): l'effetto scelto si può usare anche se non è acceso
+        nuovo["gancio_scelto"] = sc["gancio"]
+        import effetti
+        g = next((x for x in effetti.GANCI if x["k"] == sc["gancio"]), None)
+        base = nuovo.get("effetti_scelti", stile.get("effetti"))   # None = tutti accesi: niente da aggiungere
+        if g and base is not None and g["effetto"] not in base:
+            nuovo["effetti_scelti"] = list(base) + [g["effetto"]]
     if sc.get("sott"):
         nuovo["ritocchi_sott"] = sc["sott"]
     if sc.get("titoli"):
@@ -312,6 +319,14 @@ def riepilogo_scelte():
     if sott:
         pezzi.append(f"sottotitoli {sott}")
     pezzi.append(f"{len(eff)} effetti: {', '.join(eff)}" if eff else "nessun effetto acceso")
+    if sc.get("reparto") not in ("formati", "pronti"):
+        try:
+            import effetti
+            gk = sc.get("gancio") or "studio"
+            gn = next((x["nome"] for x in effetti.GANCI if x["k"] == gk), None) or effetti.GANCI_ALTRI.get(gk, gk)
+            pezzi.append(f"gancio: {gn}" + (" (lo scelgo io dalla prima frase)" if gk == "studio" else ""))
+        except Exception:  # noqa: BLE001
+            pass
     if (sc.get("stile") or "pulito") == "pulito" and sc.get("reparto") != "pronti":
         g = sc.get("grafica") if sc.get("grafica") in GRAFICA else "la giusta"
         pezzi.append(f"grafica {g} ({GRAFICA_FRASE[g]})")

@@ -24,7 +24,8 @@ Ai clienti i reparti si chiamano sempre così: Stili pronti, Formati (con dentro
 Quando scrive `SCELTE SALVATE`, di' in una riga cosa ha scelto.
 
 In «Formati», con «Crea il tuo», ci sono: come vuoi il tuo video, look del video, font dei titoli (grandezza, grassetto, corsivo, maiuscolo,
-ombra), sottotitoli (stile, font del testo, font delle parole in evidenza, lettere, colori), effetti e quanta grafica,
+ombra), sottotitoli (stile, font del testo, font delle parole in evidenza, lettere, colori), il gancio (una carta: scelte.json
+"gancio", vedi `regole/gancio.md`), effetti e quanta grafica,
 chiusura e durata, testo fisso in alto, note. Finiscono in scelte.json ("titoli", "sott", "testo_fisso", "fisso") e le
 applica `strumenti/ritocchi.py` da solo, in qualsiasi stile: tu nel piano non scrivi niente. Il colore del brand non è nella
 pagina: sta in `DATI/profilo.json` ("colore": "#RRGGBB"), fatto in chat all'inizio (`regole/brand.md`). Gli effetti hanno la loro

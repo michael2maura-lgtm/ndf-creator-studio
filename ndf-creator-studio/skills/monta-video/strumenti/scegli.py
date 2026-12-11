@@ -211,6 +211,15 @@ def raccogli():
             file["eff-" + k + "-jpg"] = p[:-4] + ".jpg"
         eff.append(dict(e, chiave=k, anteprima=c_e))
 
+    ganci = []   # il passo «Il gancio»: le carte con l'anteprima di ognuno
+    for g in effetti.GANCI:
+        a = g.get("anteprima", g["effetto"])
+        p = os.path.join(STUDIO, "effetti", "anteprime", a + ".mp4")
+        c_e = video_anteprima(file, "gancio-" + g["k"], p)
+        if os.path.exists(p[:-4] + ".jpg"):
+            file["gancio-" + g["k"] + "-jpg"] = p[:-4] + ".jpg"
+        ganci.append({"k": g["k"], "nome": g["nome"], "gruppo": g["gruppo"], "per": g["per"], "anteprima": c_e})
+
     looks = []
     for k, (nome, per, _, _, _) in colore.LOOK.items():
         p = os.path.join(STUDIO, "colore", "anteprime", k + ".jpg")
@@ -228,7 +237,7 @@ def raccogli():
                             for m, v in sc.get("suoni", {}).items()},
                   "sottotitoli": sc.get("sottotitoli"), "effetti": sc.get("effetti"), "colore": sc.get("colore"), "velocita": sc.get("velocita"),
                   "transizione": sc.get("transizione"), "diviso": sc.get("diviso"),
-                  **{k: sc[k] for k in ("modello", "grafica", "accento", "chiusura", "parola", "ricevi", "durata", "punti", "testo_fisso", "note",
+                  **{k: sc[k] for k in ("modello", "grafica", "gancio", "accento", "chiusura", "parola", "ricevi", "durata", "punti", "testo_fisso", "note",
                                          "titoli", "sott", "fisso") if k in sc},
                   "musica": sc.get("musica") if sc.get("musica") in ("nessuna", "modello") else
                   per_percorso.get(os.path.realpath(sc["musica"])) if sc.get("musica") else None}
@@ -246,7 +255,7 @@ def raccogli():
         file["telefono"] = tel
         if os.path.exists(tel[:-4] + ".jpg"):
             file["telefono-jpg"] = tel[:-4] + ".jpg"
-    return {"ritocchi": rit, "brand": profilo.get("colore"), "parola_brand": profilo.get("parola"), "telefono": os.path.exists(tel), "gruppi": effetti.GRUPPI, "stili": stili, "suoni": suoni, "sottotitoli": sott, "effetti": eff, "colori": looks, "transizioni": transizioni,
+    return {"ritocchi": rit, "brand": profilo.get("colore"), "parola_brand": profilo.get("parola"), "telefono": os.path.exists(tel), "gruppi": effetti.GRUPPI, "stili": stili, "suoni": suoni, "sottotitoli": sott, "effetti": eff, "ganci": ganci, "colori": looks, "transizioni": transizioni,
             "scelte": scelte, "slot": leggi(SLOT) if os.path.exists(SLOT) else [None, None, None]}, file
 
 
@@ -264,6 +273,8 @@ def extra(corpo):
         out["modello"] = corpo["modello"]
     if corpo.get("grafica") in ("poca", "la giusta", "tanta"):   # quanto spesso mettere gli effetti scelti (Talking head)
         out["grafica"] = corpo["grafica"]
+    if corpo.get("gancio") in [g["k"] for g in effetti.GANCI] + list(effetti.GANCI_ALTRI):   # il passo «Il gancio»
+        out["gancio"] = corpo["gancio"]
     acc = str(corpo.get("accento") or "").strip()
     if re.fullmatch(r"#?[0-9A-Fa-f]{6}", acc):
         out["accento"] = "#" + acc.lstrip("#").upper()
@@ -488,13 +499,14 @@ class Pagina(BaseHTTPRequestHandler):
             e = extra(corpo)
             if reparto in ("formati", "pronti"):
                 e.pop("grafica", None)
+                e.pop("gancio", None)
             scrivi(SCELTE, {"strada": "crea", "reparto": reparto, "stile": st["chiave"] if st else None, "colore": look, "velocita": vel,
                             "sottotitoli": sott, "effetti": prima.get("effetti"),   # gli effetti li salva la pagina Effetti
                             "suoni": suoni,
                             "musica": musica, **e,
                             "aggiornato": datetime.datetime.now().isoformat(timespec="seconds")})
             print(f"SCELTE SALVATE reparto={reparto or 'nessuno'} modello={st['chiave'] if st else 'nessuno'} look={look or 'naturale'} sottotitoli={sott or 'dello stile'} "
-                  f"titoli={e.get('titoli', 'dello stile')} ritocchi sottotitoli={e.get('sott', 'nessuno')} "
+                  f"gancio={e.get('gancio', '-')} titoli={e.get('titoli', 'dello stile')} ritocchi sottotitoli={e.get('sott', 'nessuno')} "
                   f"musica={'nessuna' if musica == 'nessuna' else ('cambiata' if musica else 'di serie')} velocita={vel or 'di serie'}", flush=True)
             return self._manda(200, b"{}")
         self._manda(404, b"{}")

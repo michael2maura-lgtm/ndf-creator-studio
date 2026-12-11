@@ -244,3 +244,31 @@ def chiave_di(elemento):
     if tipo == "cornice":
         return "passi" if elemento.get("passi") else "chat"
     return tipo
+
+# Il passo «Il gancio» della pagina (Michael, 11/12/2026): UNA scelta per i primi 3 secondi. "effetto" è la chiave del
+# catalogo (con "versione" se è una versione di un altro effetto); "anteprima" il video in effetti/anteprime.
+GANCI = [
+    {"k": "cartello_alto", "nome": "Cartello in alto", "gruppo": "Scritte", "per": "Una promessa in una riga", "effetto": "cartello_alto"},
+    {"k": "frase", "nome": "Frase che si muove", "gruppo": "Scritte", "per": "Una promessa di poche parole", "effetto": "cartello_alto", "versione": "frase", "anteprima": "gancio_frase"},
+    {"k": "fermo", "nome": "Fermo immagine", "gruppo": "Scritte", "per": "Una frase che deve colpire", "effetto": "cartello_alto", "versione": "fermo", "anteprima": "gancio_fermo"},
+    {"k": "schermo_diviso", "nome": "Schermo diviso", "gruppo": "Scritte", "per": "Una promessa lunga, un titolo da leggere", "effetto": "schermo_diviso"},
+    {"k": "due_tempi", "nome": "Domanda e risposta", "gruppo": "Scritte", "per": "Un mito da smontare, una domanda secca", "effetto": "due_tempi"},
+    {"k": "dietro", "nome": "Parola dietro di te", "gruppo": "Scritte", "per": "Una parola forte", "effetto": "dietro"},
+    {"k": "parola_vetro", "nome": "Parola di vetro", "gruppo": "Scritte", "per": "La parola su cui gira la frase", "effetto": "parola_vetro"},
+    {"k": "sparse", "nome": "Parole sparse", "gruppo": "Scritte", "per": "Le prime parole del video, una per una", "effetto": "sparse"},
+    {"k": "foglietto", "nome": "Foglietto di carta", "gruppo": "Scritte", "per": "Un consiglio pratico, una promessa", "effetto": "foglietto"},
+    {"k": "rivista", "nome": "Copertina di rivista", "gruppo": "Scritte", "per": "Un titolo da prima pagina, una notizia", "effetto": "rivista"},
+    {"k": "muro", "nome": "Muro di titoli", "gruppo": "Scritte", "per": "Tutti ne parlano, tutti dicono che...", "effetto": "muro"},
+    {"k": "scritte", "nome": "Muro di parole", "gruppo": "Scritte", "per": "Una parola che torna, un tema forte", "effetto": "scritte"},
+    {"k": "elenco", "nome": "Lista che si accende", "gruppo": "Scritte", "per": "3 cose da sapere, 3 errori", "effetto": "elenco"},
+    {"k": "numero", "nome": "Numero gigante", "gruppo": "Numeri", "per": "Quando la promessa è un numero", "effetto": "numero"},
+    {"k": "tabellone", "nome": "Tabellone", "gruppo": "Numeri", "per": "Due numeri: prima e dopo", "effetto": "contachilometri", "versione": "tabellone", "anteprima": "gancio_tabellone"},
+    {"k": "esci_riquadro", "nome": "Esci dal riquadro", "gruppo": "Scena", "per": "Fermare chi scorre, con te che esci dal post", "effetto": "esci_riquadro"},
+    {"k": "luce_spenta", "nome": "Luce spenta", "gruppo": "Scena", "per": "Una frase che finisce su una parola forte", "effetto": "luce_spenta"},
+    {"k": "vetro_rotto", "nome": "Vetro rotto", "gruppo": "Scena", "per": "Una frase forte, da far sentire", "effetto": "vetro_rotto"},
+    {"k": "vertigine", "nome": "Vertigine", "gruppo": "Scena", "per": "Una confessione, «ecco il trucco»", "effetto": "vertigine"},
+    {"k": "collage", "nome": "Collage di carta", "gruppo": "Scena", "per": "Un gancio forte, una volta per video", "effetto": "collage"},
+    {"k": "dentro", "nome": "Sfondo che si apre", "gruppo": "Scena", "per": "Cambia tutto, un altro mondo", "effetto": "dentro"},
+    {"k": "testatina", "nome": "Testatina", "gruppo": "Chi sei", "per": "Dire subito chi sei e di cosa parli", "effetto": "targhetta", "versione": "testatina", "anteprima": "gancio_testatina"},
+]
+GANCI_ALTRI = {"studio": "Lo sceglie lo studio", "niente": "Niente"}   # studio = guarda la prima frase; niente = sottotitoli grandi e zoom

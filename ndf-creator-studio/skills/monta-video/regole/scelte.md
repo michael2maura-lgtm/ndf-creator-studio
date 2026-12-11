@@ -24,6 +24,8 @@ costruisci.py si ferma (STILE DIVERSO). Uno stile tolto non esiste più e non ha
   sull'ultima frase. Se l'utente lo dice in chat per un video, vale quello. La parola da commentare cambia a ogni
   video: se nel video la dice ("commentate GUIDA"), usa quella; se no quella della pagina; se manca anche lì e il
   finale è "commenta", chiedila una volta in chat. Mai una parola fissa per tutti i video.
+- `gancio`: il gancio dei primi 3 secondi scelto nel passo «Il gancio» (solo con «Crea il tuo»): una chiave di
+  `effetti.GANCI`, "studio" (lo scegli tu dalla prima frase) o "niente". Come usarlo: `regole/gancio.md`.
 - `durata`: secondi massimi. Se il tagliato è più lungo, proponi all'utente le frasi da togliere prima di tagliarle.
 - `punti`: [{"quando": parole dette, "effetto": chiave, "testo": scritta}] = in quel punto esattamente quell'effetto
   (trova le parole in `parole.json`); se il testo è vuoto usa le parole dette. È un obbligo, non spostarlo.

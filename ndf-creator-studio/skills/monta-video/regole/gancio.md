@@ -18,6 +18,19 @@ che si muove, per ultimo quello che si sente.
   in evidenza, un effetto allineato alla frase. Dopo il gancio torna il ritmo del modello (uno ogni 4-10 s).
 - **Suoni**: pochi e bassi, solo sull'entrata del titolo o su un colpo vero. Mai un suono su ogni parola.
 
+## Il gancio scelto nella pagina (scelte.json "gancio", passo «Il gancio», solo con «Crea il tuo»)
+- **un gancio** (la chiave di `effetti.GANCI`): nel piano mettilo nei primi secondi (da 0, circa 2,5-3 s), con
+  l'elemento e la "versione" scritti in `effetti.GANCI` ("effetto", "versione"), e il testo preso dalla PRIMA FRASE
+  detta (parole e secondi da `parole.json`), mai inventato. Esempi: Numero gigante sul numero detto; Domanda e
+  risposta su domanda + risposta dette; Parola dietro di te / Parola di vetro / Luce spenta sulla parola forte della
+  frase; Testatina con il tema detto. Vale anche se l'effetto non è acceso tra gli effetti (comune.py lo accende).
+- **Se non va con la prima frase** (un numero ma nella frase non c'è; una domanda ma la frase non lo è; per le scene
+  la persona troppo vicina o il muro senza spazio): non forzarlo. Usa il gancio che ci sta meglio e di' al cliente
+  in UNA riga perché, prima di montare.
+- **studio** (o nessuna scelta): scegli tu il gancio dalla prima frase, tra quelli di `effetti.GANCI` accesi o il
+  titolo dello stile. **niente**: nessun effetto nei primi secondi, solo sottotitoli grandi e lo zoom lento.
+- Dopo il gancio lo stesso effetto può tornare nel video solo se è acceso tra gli effetti.
+
 ## Il controllo "in silenzio" (passo 8, prima di consegnare)
 Claude non sente l'audio: guarda i fotogrammi dei primi 5 secondi del video FINITO (0,5 · 1,5 · 2,5 · 4 s) e si chiede:
 - senza audio, si capisce di cosa parla il video? C'è un titolo leggibile vicino agli occhi?

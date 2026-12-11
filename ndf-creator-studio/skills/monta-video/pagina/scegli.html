@@ -71,6 +71,7 @@ h1 i{font-family:"Instrument Serif",serif;font-style:italic;text-transform:none;
 .carta .mini{width:100%;aspect-ratio:9/13;object-fit:cover;display:block;background:#2a2a2e;margin:0}
 .carta .n{font-family:"Bebas Neue",sans-serif;font-size:24px;line-height:1;padding:10px 12px 0;letter-spacing:.02em;text-transform:uppercase}
 .carta .d{color:#5a4a3e;font-size:12.5px;line-height:1.4;padding:4px 12px 12px}
+.carta[data-gancio] .n{padding-right:38px}
 .carta::after{content:"";position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.25)}
 .carta.si{box-shadow:0 0 0 3px var(--acc),0 14px 30px -12px rgba(232,101,48,.6)}
 .carta.si::after{background:var(--acc);border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,255,255,.9) inset}
@@ -213,7 +214,7 @@ const VELOCITA = [{v:1, nome:"Normale"}, {v:null, nome:"Svelta (consigliata)"}, 
 const OMBRE_N = [["leggera","Leggera"],["nera","Nera"],["bianca","Bianca"],["colore","Il tuo colore"],["nessuna","Nessuna"]];
 const TIT_BASE = {fam:"Archivo", peso:900};   // il titolo di prova quando non scegli un font: quello degli stili pronti
 
-const vuoto = () => ({modello:null, stile:null, grafica:"la giusta", colore:null, accento:"#E86530", sottotitoli:"b-semplici", musica:null, velocita:null,
+const vuoto = () => ({modello:null, stile:null, grafica:"la giusta", gancio:"studio", colore:null, accento:"#E86530", sottotitoli:"b-semplici", musica:null, velocita:null,
             chiusura:"niente", parola:"", ricevi:"", durata:90, punti:[], testo_fisso:"", note:"",
             titoli:{font:null, grandezza:100, grassetto:null, corsivo:false, maiuscolo:null, ombra:null},
             sott:{font:null, font_k:null, maiuscolo:null, grassetto:null, corsivo:false, ombra:null, testo:null, evidenza:null, riquadro:null},
@@ -514,6 +515,18 @@ function disegna() {
    9: () => passo(9, "I tuoi preferiti", (D.slot.filter(Boolean).length ? D.slot.filter(Boolean).length + " salvati" : "Facoltativo"),
      blocco("Salvalo per la prossima volta", `<p class="spieg">Ti piace come l'hai costruito? Salvalo qui con un nome: la prossima volta lo riprendi con un clic, senza rifare tutti i passi.</p>
        <div class="slots" id="slots"></div>`)),
+   10: () => {   // Il gancio (Michael, 11/12/2026): UNA scelta per i primi 3 secondi, come le carte di riferimento
+     const G = D.ganci || [], g = G.find(x => x.k === S.gancio);
+     const altro = (k, n, d) => `<button class="carta senza ${S.gancio === k ? "si" : ""}" data-gancio="${k}"><div class="n">${n}</div><div class="d">${d}</div></button>`;
+     const cartaG = x => `<button class="carta ${x.anteprima ? "" : "senza"} ${S.gancio === x.k ? "si" : ""}" data-gancio="${x.k}">
+       ${x.anteprima ? `<video class="mini" src="/file/gancio-${x.k}" poster="/file/gancio-${x.k}-jpg" muted loop playsinline autoplay preload="auto"></video>` : ""}<div class="n">${esc(x.nome)}</div><div class="d">Per: ${esc(x.per)}</div></button>`;
+     const gruppi = [...new Set(G.map(x => x.gruppo))];
+     return passo(10, "Il gancio", g ? g.nome : (S.gancio === "niente" ? "Niente" : "Lo sceglie lo studio"),
+       `<p class="spieg">I primi 3 secondi: quello che ferma chi sta scorrendo. Scegline <b>uno</b>: passa sopra a una carta per vederlo sul telefono. Lo studio usa le parole della tua prima frase, non inventa niente.</p>
+       <div class="carte">${altro("studio", "Lo sceglie lo studio", "Guarda la tua prima frase e prende il gancio che ci sta meglio.")}${altro("niente", "Niente", "Solo i sottotitoli grandi e uno zoom lento sulla faccia.")}</div>`
+       + gruppi.map(gr => `<label class="l">${esc(gr)}</label><div class="carte">${G.filter(x => x.gruppo === gr).map(cartaG).join("")}</div>`).join("")
+       + `<p class="spieg" style="margin:10px 0 0">Se il gancio scelto non va con la tua prima frase (per esempio un numero, ma nella frase non ce n'è), lo studio te lo dice in una riga e usa quello che ci sta meglio.</p>`);
+   },
    8: () => passo(8, "Gli effetti", (nEffetti() ? nEffetti() + " accesi" : "Nessuno acceso") + ", grafica " + GRAFICA.find(g => g[0] === S.grafica)[1].toLowerCase(),
      blocco("Quanta grafica", scelte("Quanta grafica", "grafica", S.grafica, GRAFICA.map(([v, n]) => [v, n]))
        + `<p class="spieg" style="margin:6px 0 0">${GRAFICA.find(g => g[0] === S.grafica)[2]}.</p>`)
@@ -546,9 +559,9 @@ function disegna() {
     const lucchetto = "con un formato lo decide lui";
     html += conF
       ? bloccato("Il look del video", "Il colore del girato: " + lucchetto) + PASSO[3]() + PASSO[4]()
-        + bloccato("Gli effetti", "Con un formato le grafiche le disegna lui") + PASSO[5]()
+        + bloccato("Il gancio", "Con un formato il gancio lo fa lui") + bloccato("Gli effetti", "Con un formato le grafiche le disegna lui") + PASSO[5]()
         + bloccato("Un testo fisso per tutto il reel", "In alto c'è già il formato") + bloccato("Le tue note per il montaggio", "Il formato segue la sua forma") + PASSO[9]()
-      : PASSO[2]() + PASSO[3]() + PASSO[4]() + (S.stile === "pulito" || !S.stile ? PASSO[8]() : "") + PASSO[5]() + PASSO[6]() + PASSO[7]() + PASSO[9]();
+      : PASSO[2]() + PASSO[3]() + PASSO[4]() + PASSO[10]() + (S.stile === "pulito" || !S.stile ? PASSO[8]() : "") + PASSO[5]() + PASSO[6]() + PASSO[7]() + PASSO[9]();
   }
   $("#passi").innerHTML = html;
   disegnaReparti(); disegnaSlot(); riassunto(); disegnaSopra(); stringi();
@@ -622,6 +635,7 @@ document.addEventListener("click", e => {
   if (vista === "crea" && !S.stile && !t.dataset.mio && !t.dataset.crea && !t.dataset.replica && !t.closest("#slots") && t.closest("#passi")) prendiQui("pulito");   // i passi sono sempre aperti
   if (t.dataset.mio) { prendiQui(t.dataset.mio); disegna(); base(); return; }
   if (t.dataset.crea) { prendiQui("pulito"); disegna(); base(); return; }   // come nella pagina di riferimento: il modello si disegna in diretta sul video, e ogni scelta cambia lì sopra
+  if (t.dataset.gancio) { S.gancio = t.dataset.gancio; disegna(); mostraGancio(S.gancio); return; }
   if ("look" in t.dataset) { S.colore = t.dataset.look || null; disegna(); if (S.colore) telefono(`/file/look-${S.colore}`, "img", "Il look del video", false); else base(); return; }
   if (t.dataset.sott) { S.sottotitoli = t.dataset.sott; disegna(); base("Sottotitoli " + sottDi().nome); return; }
   if ("ascolta" in t.dataset) {   // anteprima del brano: un clic suona, un altro clic si ferma
@@ -636,6 +650,17 @@ document.addEventListener("click", e => {
   if ("vel" in t.dataset) { S.velocita = t.dataset.vel === "null" ? null : +t.dataset.vel; disegna(); return; }
   if (t.dataset.chi) { S.chiusura = t.dataset.chi; disegna(); base(); return; }
   if (t.dataset.dur) { S.durata = +t.dataset.dur; disegna(); return; }
+});
+function mostraGancio(k) {   // la sua anteprima sul telefono; «Lo sceglie lo studio» e «Niente»: il video di partenza
+  const x = (D.ganci || []).find(g => g.k === k);
+  if (x && x.anteprima) telefono("/file/gancio-" + k, "video", "Il gancio: " + x.nome, false, false, true); else base();
+}
+let gancioSopra = null;
+document.addEventListener("mouseover", e => {
+  const c = e.target.closest && e.target.closest("[data-gancio]"); const k = c ? c.dataset.gancio : null;
+  if (k === gancioSopra) return;
+  gancioSopra = k;
+  if (k) mostraGancio(k); else if (e.target.closest && e.target.closest("#passi")) mostraGancio(S.gancio);
 });
 document.addEventListener("input", e => {
   const t = e.target;
@@ -679,7 +704,7 @@ function corpo() {
   for (const k of COMUNI) T[k] = S[k];   // chiusura, durata e musica: quelle che hai sotto gli occhi
   const v = vuoto();
   // reparto "formati": per lo studio un formato si usa com'è, senza effetti scelti (comune.py)
-  return {reparto:conF ? "formati" : scelto, stile:T.stile, modello:T.modello, grafica:tutto ? T.grafica : null, colore:tutto ? T.colore : null,
+  return {reparto:conF ? "formati" : scelto, stile:T.stile, modello:T.modello, grafica:tutto ? T.grafica : null, gancio:tutto ? T.gancio : null, colore:tutto ? T.colore : null,
           sottotitoli:pieno ? T.sottotitoli : null, velocita:T.velocita, musica:T.musica, suoni:{},
           chiusura:T.chiusura, parola:T.parola, ricevi:T.ricevi, durata:T.durata, punti:tutto ? T.punti : [], testo_fisso:tutto ? T.testo_fisso : "", note:tutto ? T.note : "",
           titoli:pieno ? T.titoli : v.titoli, sott:pieno ? T.sott : v.sott, fisso:tutto ? T.fisso : v.fisso};
@@ -719,7 +744,7 @@ function repartoDi(sc) {
 function prendi(sc) {   // rimette nella pagina delle scelte salvate, nel loro reparto
   scarno = false;   // scelte già fatte: il telefono le fa vedere
   const r = repartoDi(sc), T = STATI[r] = vuoto();
-  for (const k of ["stile", "modello", "grafica", "colore", "sottotitoli", "velocita", "chiusura", "parola", "ricevi", "durata", "punti", "testo_fisso", "note"]) if (sc[k] != null) T[k] = sc[k];
+  for (const k of ["stile", "modello", "grafica", "gancio", "colore", "sottotitoli", "velocita", "chiusura", "parola", "ricevi", "durata", "punti", "testo_fisso", "note"]) if (sc[k] != null) T[k] = sc[k];
   for (const k of ["titoli", "sott", "fisso"]) if (sc[k]) Object.assign(T[k], sc[k]);
   T.accento = sc.accento || S.accento;
   T.musica = sc.musica || null;   // null = dal tono del video, "modello", "nessuna" o l'id di un brano
