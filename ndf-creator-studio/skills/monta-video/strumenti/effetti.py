@@ -230,6 +230,10 @@ NASCOSTI = {"passi", "contatore", "targhette", "chat", "telefono", "numeri", "in
 # li mostra più. Quelli che fanno parte di un modello pronto restano nel motore (vedi DEL_MODELLO), gli altri non li usa nessuno.
 NASCOSTI |= {"titolo", "gigante", "bianconero", "targhetta", "mappa", "barrate", "forte", "fondo", "pila", "schermata",
              "numeri", "evidenza", "scheda", "spunte", "frase", "intervista", "carta", "prove", "prova", "miste"}
+# Versioni vecchie di effetti già rifatti (Michael, 11/12/2026): nella pagina resta solo quella nuova.
+# cartello -> Cartello in alto, luce -> Luce spenta, postit -> Foglietto di carta, reel -> Esci dal riquadro,
+# checklist e scorri -> Lista che si accende, etichette -> Fermo immagine. Restano nel motore per gli stili dei clienti.
+NASCOSTI |= {"cartello", "luce", "postit", "reel", "checklist", "scorri", "etichette"}
 
 # Pezzi di un modello, non effetti da scegliere: la pagina Effetti non li mostra e il motore li usa sempre quando
 # sono nello stile.json del modello. Il B-roll è di nuovo un effetto da scegliere (Michael, 2026-11-30); resta anche
