@@ -1,12 +1,15 @@
 ---
 name: monta-video
-description: NDF Creator Studio: installazione, primo avvio, brand e montaggio. Usala SEMPRE per "installa NDF Creator Studio" o "installa lo studio" (anche subito dopo aver installato il plugin: è il programma di avvio del Passo 0, non lo stile). Monta un reel parlato in verticale (taglio, sottotitoli italiani parola per parola, titoli, scene, suoni e musica nello stile salvato, volume per Instagram) partendo dal girato grezzo. Usala quando l'utente dice "monta questo video", "montami il video", "monta il reel", "edita questo video", "installa lo studio", "ripara lo studio", "cambia le cartelle", "aggiorna lo studio", "installa l'aggiornamento", "aggiorna il plugin", "facciamo il mio brand", "cambia i miei colori", "apri la pagina", "apri la pagina dello studio", "scegli il look", "cambia lo stile", "cambia i sottotitoli", "cambia suoni / musica", "accendi gli effetti", o indica un girato da trasformare in reel. Anche per la VSL orizzontale: "monta la mia VSL", "montami la VSL", "fai la VSL".
+description: NDF Creator Studio: installazione, aggiornamento, brand e montaggio. Usala SEMPRE quando il messaggio nomina "NDF Creator Studio", "NDF" o "lo studio" (mai cercare tra file o artifact): "installa NDF Creator Studio", "aggiorna NDF Creator Studio", "aggiorna NDF", "aggiorna lo studio", "c'è un aggiornamento?", "installa l'aggiornamento", "aggiorna il plugin", "ripara lo studio" (anche subito dopo aver installato il plugin: è il programma di avvio del Passo 0). Monta un reel parlato in verticale dal girato grezzo (taglio, sottotitoli italiani, titoli, scene, suoni, musica nello stile salvato). Usala per "monta questo video", "montami il video", "monta il reel", "edita questo video", "cambia le cartelle", "facciamo il mio brand", "cambia i miei colori", "apri la pagina", "scegli il look", "cambia lo stile", "cambia i sottotitoli", "cambia suoni / musica", "accendi gli effetti", o un girato da trasformare in reel. Anche la VSL orizzontale: "monta la mia VSL", "fai la VSL".
 ---
 
 # Monta video
 
 L'utente dice "monta questo video" e riceve il reel finito. Tu fai tutti i passaggi di fila, senza chiedere conferme.
 Ti fermi solo se un controllo fallisce o se una parola è dubbia (un nome, una frase che Whisper ha sentito male).
+Quando il cliente nomina "NDF Creator Studio", "NDF" o "lo studio", parla di QUESTO studio: parti sempre dal Passo 0 e
+dalle sue righe `STATO`. Mai cercare tra file, cartelle o artifact e mai chiedere "cosa intendi?" (la cartella con brand,
+effetti e lavori sono i DATI dello studio, non un'altra cosa).
 
 STUDIO = la cartella di questo file (il programma: qui non si scrive mai). Lancia tutto fuori dalla sandbox.
 PY, DATI e CASA te li dice il programma di avvio (Passo 0), nelle righe `STATO PY:`, `STATO DATI:` e
@@ -73,7 +76,7 @@ Una pagina o un montaggio che resta fermo senza motivo: rilancia il controllo pr
 - `STATO aggiornamento: DISPONIBILE <da> -> <a> · novità: <riga>` → viene prima di tutto il resto (primo avvio,
   pagina, montaggio). Una domanda sola, corta, senza spiegazioni: "C'è una versione nuova dello studio, la installo?"
   La riga di novità dilla solo se il cliente chiede cosa cambia. Con un sì, o quando il cliente dice "aggiorna lo
-  studio", "installa l'aggiornamento", "aggiorna il plugin" (vuole la versione nuova, NON cambiare lo studio: non
+  studio", "aggiorna NDF Creator Studio", "aggiorna NDF", "c'è un aggiornamento?", "installa l'aggiornamento", "aggiorna il plugin" (vuole la versione nuova, NON cambiare lo studio: non
   toccare nessun file): `PY "STUDIO/strumenti/aggiornamenti.py" --installa`, fuori dalla sandbox, con un tempo lungo
   (mai interromperlo). Tu non lanci mai comandi `claude plugin` a mano. Di' la frase della riga `DI':` parola per
   parola e fermati: il resto si fa nella chat nuova, con la versione nuova. Con un no vai avanti e non chiederlo più
