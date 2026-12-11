@@ -1139,6 +1139,15 @@ class Reel:
         righe = e.get("righe", [])[:3]
         sopra = (e.get("sopra") or "").strip()
         y = min(faccia["mento"] + (150 if sopra else 110), 1180)   # la riga sopra non tocca il mento
+        # tutto il blocco (riga sopra + numero + riga sotto) resta sopra la zona rossa di Instagram (1470 px):
+        # prima il numero si fa un po' più piccolo (mai sotto 260 px), poi se serve il blocco sale, mai sopra il mento (11/12/2026)
+        limite = 1470 - 15
+        alto_sopra = 52 if sopra else 0
+        alto_righe = 68 if righe else 0
+        dim = max(min(dim, int((limite - y - alto_sopra - alto_righe) / 0.9)), min(dim, 260))
+        fondo = y + alto_sopra + dim * 0.9 + alto_righe
+        if fondo > limite:
+            y = max(int(y - (fondo - limite)), faccia["mento"] + 30)
         # il colore del brand solo se si stacca da quello che c'è dietro (maglia, muro): sennò bianco (Michael, 08/12/2026)
         col = self.colore_leggibile(da + 0.3, (300, y + 50, 780, y + 50 + dim * 0.8), c["accento_luce"], c["accento"])
         if col not in (c["accento_luce"], c["accento"]):
