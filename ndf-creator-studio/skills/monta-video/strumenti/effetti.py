@@ -42,7 +42,7 @@ CATALOGO = {
     "percorso": {"nome": "Percorso", "gruppo": "Elenchi", "per": "Un metodo, dei passaggi",
                  "descrizione": "Si passa a un fondo scuro: un titolo in corsivo e i passi che scendono uno sotto l'altro, uniti da una linea."},
     "checklist": {"nome": "Lista che si spunta", "gruppo": "Elenchi", "per": "Passi detti uno dopo l'altro",
-                  "descrizione": "Una scheda di vetro scuro: ogni passo si spunta in giallo quando lo dici, la barra si riempie."},
+                  "descrizione": "Una scheda di vetro scuro con il contatore: ogni cosa che dici si scrive e si spunta nel tuo colore, la barra si riempie."},
     "contachilometri": {"nome": "Numero che conta", "gruppo": "Numeri", "per": "Numeri: anni, clienti, risultati",
                         "descrizione": "Le cifre girano come un contachilometri fino al numero che dici, con l'etichetta sotto."},
     "pillole": {"nome": "Pillole", "gruppo": "Elenchi", "per": "Un elenco veloce",
@@ -232,8 +232,9 @@ NASCOSTI |= {"titolo", "gigante", "bianconero", "targhetta", "mappa", "barrate",
              "numeri", "evidenza", "scheda", "spunte", "frase", "intervista", "carta", "prove", "prova", "miste"}
 # Versioni vecchie di effetti già rifatti (Michael, 11/12/2026): nella pagina resta solo quella nuova.
 # cartello -> Cartello in alto, luce -> Luce spenta, postit -> Foglietto di carta, reel -> Esci dal riquadro,
-# checklist e scorri -> Lista che si accende, etichette -> Fermo immagine. Restano nel motore per gli stili dei clienti.
-NASCOSTI |= {"cartello", "luce", "postit", "reel", "checklist", "scorri", "etichette"}
+# scorri -> Lista che si accende, etichette -> Fermo immagine. Restano nel motore per gli stili dei clienti.
+# La Lista che si spunta è tornata il 12/12/2026, rifatta guardando un riferimento (silenziosa, colore del brand).
+NASCOSTI |= {"cartello", "luce", "postit", "reel", "scorri", "etichette"}
 
 # Pezzi di un modello, non effetti da scegliere: la pagina Effetti non li mostra e il motore li usa sempre quando
 # sono nello stile.json del modello. Il B-roll è di nuovo un effetto da scegliere (Michael, 2026-11-30); resta anche

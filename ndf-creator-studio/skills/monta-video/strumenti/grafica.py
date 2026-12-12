@@ -1327,46 +1327,65 @@ class Reel:
         self.nascondi.append((da, a))
 
     def checklist(self, e, faccia):
-        """Checklist: una scheda di vetro scuro si costruisce sul muro (o sotto il mento, se sopra la testa non c'è
-        posto): titolo piccolo, contatore "0 di 3", barra a segmenti, e ogni passo si spunta in giallo quando lo dici.
-        Alla fine il bordo si accende e brillano due stelline. e = {"da", "a", "titolo": "TUTTO QUELLO CHE SERVE",
-        "voci": [["Domande nelle storie", secondo], ...] (al massimo 4)}."""
+        """Lista che si spunta: una scheda di vetro scuro con un titolo piccolo, il contatore "0 di 3" e una barra a
+        segmenti; le righe sono vuote e ogni voce si scrive e si spunta quando la dici, la barra si riempie. Alla fine
+        il bordo si accende e brillano due stelline. Sta sopra la testa se c'è posto (inquadrature larghe), se no
+        sotto il mento, sempre dentro la zona sicura (si stringe un po' se serve). Colore del brand. Silenziosa
+        (rifatta il 12/12/2026). e = {"da", "a", "titolo": "NIENTE PIÙ", "voci": [["Montatore", secondo], ...] (al massimo 4)}."""
         da, a = e["da"], e["a"]
         self.font_extra("InterTight.ttf")
-        voci = e["voci"][:4]
+        voci = [v if isinstance(v, (list, tuple)) else [v, None] for v in e["voci"]][:4]
+        if not voci:
+            return
         n = len(self.corpo)
+        c = self.stile["colori"]
+        acc = c.get("accento_luce") or c.get("accento") or "#F4E06D"
+        voci = [[t, q if q is not None else da + 0.6 + j * 0.8] for j, (t, q) in enumerate(voci)]
+        lunga = max(len(t) for t, _ in voci)
+        dim = 52 if lunga <= 18 else max(36, int(52 * 18 / lunga))
+        alt = 56 + 58 + 23 + len(voci) * 92 - 8            # bordi, testa, barra, righe: l'altezza vera della scheda
         cima = faccia["occhi"] - (faccia["mento"] - faccia["occhi"]) * 0.95
-        alt = 190 + len(voci) * 112
-        sopra = cima - 60 >= alt + 150
-        y = 150 if sopra else min(faccia["mento"] + 50, 1900 - alt - 260)
-        segmenti = "".join(f'<i><b id="ck{n}s{j}"></b></i>' for j in range(len(voci)))
+        if cima - 40 - 230 >= alt:                          # sopra la testa (zona sicura da 230 px)
+            y, scala, sotto = int(cima - 40 - alt), 1.0, False
+        else:                                               # sotto il mento, mai nella zona rossa in basso (1470)
+            y = int(faccia["mento"] + 30)
+            scala = min(1.0, (1455 - y) / alt)
+            if scala < 0.8:
+                y, scala = int(max(faccia["mento"] + 10, 1455 - alt * 0.8)), 0.8
+            sotto = True
+        segmenti = "".join(f'<i><b id="ck{n}s{j}" style="background:{acc}"></b></i>' for j in range(len(voci)))
         righe = "".join(f'<div class="ck-riga" id="ck{n}r{j}"><span class="ck-tondo" id="ck{n}o{j}"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>'
-                        f'<span class="ck-vuoto" id="ck{n}v{j}"></span><span class="ck-tx" id="ck{n}t{j}">{html.escape(t)}</span></div>'
+                        f'<span class="ck-vuoto" id="ck{n}v{j}"></span><span class="ck-tx" id="ck{n}t{j}" style="font-size:{dim}px">{html.escape(t)}</span></div>'
                         for j, (t, _) in enumerate(voci))
-        self.corpo.append(f'<div class="ck" id="ck{n}" style="top:{y}px"><div class="ck-testa"><span class="ck-lab"><i></i>'
-                          f'{html.escape(e.get("titolo", "TUTTO QUELLO CHE SERVE").upper())}</span><span class="ck-conta" id="ck{n}c">0 di {len(voci)}</span></div>'
-                          f'<div class="ck-barra">{segmenti}</div>{righe}<em class="ck-stella" id="ck{n}x">✦</em><em class="ck-stella b" id="ck{n}y">✦</em></div>')
+        self.corpo.append(f'<div class="ck-posto" style="top:{y}px;transform:scale({scala:.3f})"><div class="ck" id="ck{n}">'
+                          f'<div class="ck-testa"><span class="ck-lab"><i style="background:{acc}"></i>'
+                          f'{html.escape((e.get("titolo") or "TUTTO QUELLO CHE SERVE").upper())}</span><span class="ck-conta" id="ck{n}c">0 di {len(voci)}</span></div>'
+                          f'<div class="ck-barra">{segmenti}</div>{righe}'
+                          f'<em class="ck-stella" id="ck{n}x" style="color:{acc};text-shadow:0 0 14px {acc}">✦</em>'
+                          f'<em class="ck-stella b" id="ck{n}y" style="color:{acc};text-shadow:0 0 14px {acc}">✦</em></div></div>')
         T = self.tl.append
-        T(f'tl.fromTo("#ck{n}",{{opacity:0,scale:0.94,filter:"blur(12px)"}},{{opacity:1,scale:1,filter:"blur(0px)",duration:0.45,ease:"power3.out",immediateRender:false}},{da:.3f});'
-          f'tl.to("#ck{n}",{{opacity:0,scale:0.97,duration:0.25}},{a - 0.25:.3f});')
+        T(f'tl.fromTo("#ck{n}",{{opacity:0,y:16,scale:0.96,filter:"blur(12px)"}},{{opacity:1,y:0,scale:1,filter:"blur(0px)",duration:0.45,ease:"power3.out",immediateRender:false}},{da:.3f});'
+          f'tl.to("#ck{n}",{{opacity:0,y:-10,duration:0.25,ease:"power2.in"}},{a - 0.25:.3f});')
         for j, (_, quando) in enumerate(voci):
+            quando = max(quando, da + 0.35)
             spunta = quando + 0.35
+            dopo = voci[j + 1][1] if j + 1 < len(voci) else None
             T(f'tl.set("#ck{n}v{j}",{{display:"none"}},{quando:.3f});'
               f'tl.fromTo("#ck{n}t{j}",{{opacity:0,filter:"blur(8px)",x:-10}},{{opacity:1,filter:"blur(0px)",x:0,duration:0.3,ease:"power2.out",immediateRender:false}},{quando:.3f});'
-              f'tl.set("#ck{n}r{j}",{{backgroundColor:"rgba(255,255,255,0.07)"}},{quando:.3f});'
-              f'tl.set("#ck{n}t{j}",{{color:"#F4E06D"}},{spunta:.3f});'
-              f'tl.set("#ck{n}o{j}",{{backgroundColor:"#F4E06D",borderColor:"#F4E06D"}},{spunta:.3f});tl.set("#ck{n}o{j} svg",{{opacity:1}},{spunta:.3f});'
+              f'tl.set("#ck{n}r{j}",{{backgroundColor:"rgba(255,255,255,0.08)"}},{quando:.3f});'
+              f'tl.set("#ck{n}t{j}",{{color:"{acc}"}},{spunta:.3f});'
+              f'tl.set("#ck{n}o{j}",{{backgroundColor:"{acc}",borderColor:"{acc}"}},{spunta:.3f});tl.set("#ck{n}o{j} svg",{{opacity:1}},{spunta:.3f});'
               f'tl.fromTo("#ck{n}o{j}",{{scale:0.6}},{{scale:1,duration:0.3,ease:"back.out(3)",immediateRender:false}},{spunta:.3f});'
               f'tl.fromTo("#ck{n}s{j}",{{scaleX:0}},{{scaleX:1,duration:0.35,ease:"power2.out",immediateRender:false}},{spunta:.3f});'
-              f'tl.set("#ck{n}c",{{textContent:"{j + 1} di {len(voci)}"}},{spunta:.3f});'
-              f'tl.set("#ck{n}t{j}",{{color:"#FFFFFF"}},{spunta + 0.7:.3f});tl.set("#ck{n}r{j}",{{backgroundColor:"rgba(255,255,255,0)"}},{spunta + 0.7:.3f});')
-            self.suono("pop", spunta, 0.35)
-        fine = voci[-1][1] + 0.5
-        T(f'tl.set("#ck{n}",{{borderColor:"rgba(244,224,109,0.85)",boxShadow:"0 0 0 2px rgba(244,224,109,0.25),0 20px 60px rgba(0,0,0,0.45)"}},{fine:.3f});'
-          f'tl.set("#ck{n}c",{{backgroundColor:"#F4E06D",color:"#141414"}},{fine:.3f});'
+              f'tl.set("#ck{n}c",{{textContent:"{j + 1} di {len(voci)}"}},{spunta:.3f});')
+            if dopo is not None:   # la voce fatta torna bianca quando arriva la prossima; l'ultima resta nel colore
+                T(f'tl.set("#ck{n}t{j}",{{color:"#FFFFFF"}},{max(dopo, spunta + 0.3):.3f});tl.set("#ck{n}r{j}",{{backgroundColor:"rgba(255,255,255,0)"}},{max(dopo, spunta + 0.3):.3f});')
+        fine = min(max(voci[-1][1], da + 0.35) + 0.6, a - 0.4)
+        T(f'tl.set("#ck{n}",{{borderColor:"{acc}",boxShadow:"0 0 0 3px {acc}40,0 20px 60px rgba(0,0,0,0.45)"}},{fine:.3f});'
+          f'tl.set("#ck{n}c",{{backgroundColor:"{acc}",color:"#141414"}},{fine:.3f});'
           f'tl.fromTo(["#ck{n}x","#ck{n}y"],{{opacity:0,scale:0.2,rotate:0}},{{opacity:1,scale:1,rotate:90,duration:0.5,ease:"back.out(2)",immediateRender:false}},{fine:.3f});')
-        self.suono("ding", fine, 0.3)
-        if not sopra:
+        # silenziosa, come tutti gli effetti rifatti (Michael, 08/12/2026)
+        if sotto:
             self.nascondi.append((da, a))
 
     def contachilometri(self, e, faccia):
@@ -3490,24 +3509,24 @@ html,body{{margin:0;background:{scuro}}}
 .pc-passo{{position:absolute;left:0;right:0;text-align:center;font-family:'Inter Tight';font-weight:800;font-size:66px;line-height:1;
  letter-spacing:-2px;color:#EDE4D6}}
 .pc-passo.serif{{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-size:78px;letter-spacing:0}}
-.ck{{position:absolute;left:70px;right:70px;z-index:33;opacity:0;padding:30px 34px 26px;border-radius:34px;font-family:'Inter Tight';
- background:rgba(20,20,24,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:2px solid rgba(255,255,255,.12);
+.ck-posto{{position:absolute;left:105px;width:870px;z-index:33;transform-origin:50% 0}}
+.ck{{position:relative;opacity:0;padding:28px 34px 28px;border-radius:34px;font-family:'Inter Tight';
+ background:rgba(20,20,24,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:2px solid rgba(255,255,255,.12);
  box-shadow:0 20px 60px rgba(0,0,0,.45)}}
-.ck-testa{{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}}
-.ck-lab{{display:flex;align-items:center;gap:14px;font-weight:600;font-size:24px;letter-spacing:5px;color:rgba(255,255,255,.62)}}
-.ck-lab i{{width:10px;height:10px;border-radius:50%;background:#F4E06D}}
+.ck-testa{{display:flex;align-items:center;justify-content:space-between;height:40px;margin-bottom:18px}}
+.ck-lab{{display:flex;align-items:center;gap:14px;font-weight:600;font-size:24px;letter-spacing:5px;color:rgba(255,255,255,.66)}}
+.ck-lab i{{width:10px;height:10px;border-radius:50%}}
 .ck-conta{{font-weight:800;font-size:26px;padding:6px 18px;border-radius:20px;background:rgba(255,255,255,.12);color:#fff}}
-.ck-barra{{display:flex;gap:10px;margin-bottom:22px}}
+.ck-barra{{display:flex;gap:10px;margin-bottom:16px}}
 .ck-barra i{{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}}
-.ck-barra b{{display:block;height:100%;background:#F4E06D;transform:scaleX(0);transform-origin:0 50%}}
-.ck-riga{{display:flex;align-items:center;gap:22px;height:96px;padding:0 16px;margin:0 -16px 16px;border-radius:20px}}
-.ck-tondo{{flex:none;width:56px;height:56px;border-radius:50%;border:3px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center}}
-.ck-tondo svg{{width:34px;height:34px;fill:none;stroke:#141414;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}}
-.ck-tondo.fatto{{background:#F4E06D;border-color:#F4E06D}}
-.ck-tondo.fatto svg{{opacity:1}}
-.ck-vuoto{{flex:1;height:22px;border-radius:11px;background:rgba(255,255,255,.1);max-width:420px}}
-.ck-tx{{font-weight:800;font-size:50px;letter-spacing:-1.5px;color:#fff;opacity:0;white-space:nowrap}}
-.ck-stella{{position:absolute;right:-14px;top:-18px;color:#F4E06D;font-style:normal;font-size:40px;opacity:0;text-shadow:0 0 14px #F4E06D}}
+.ck-barra b{{display:block;height:100%;transform:scaleX(0);transform-origin:0 50%}}
+.ck-riga{{display:flex;align-items:center;gap:22px;height:84px;padding:0 16px;margin:0 -16px 8px;border-radius:20px}}
+.ck-riga:last-child{{margin-bottom:0}}
+.ck-tondo{{flex:none;width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;box-sizing:border-box}}
+.ck-tondo svg{{width:32px;height:32px;fill:none;stroke:#141414;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}}
+.ck-vuoto{{flex:1;height:20px;border-radius:10px;background:rgba(255,255,255,.1);max-width:400px}}
+.ck-tx{{font-weight:800;letter-spacing:-1.5px;color:#fff;opacity:0;white-space:nowrap}}
+.ck-stella{{position:absolute;right:-14px;top:-18px;font-style:normal;font-size:40px;opacity:0}}
 .ck-stella.b{{right:auto;left:-16px;top:auto;bottom:40%;font-size:26px}}
 .ods{{position:absolute;right:40px;top:150px;z-index:33;opacity:0;font-family:'Inter Tight'}}
 .od{{position:absolute;right:0;top:0;opacity:0;transform-origin:100% 0;text-align:right}}
