@@ -237,6 +237,9 @@ NASCOSTI |= {"titolo", "gigante", "bianconero", "targhetta", "mappa", "barrate",
 # scorri -> Lista che si accende, etichette -> Fermo immagine. Restano nel motore per gli stili dei clienti.
 # La Lista che si spunta è tornata il 12/12/2026, rifatta guardando un riferimento (silenziosa, colore del brand).
 NASCOSTI |= {"cartello", "luce", "postit", "reel", "scorri", "etichette"}
+# Elenchi vecchi con le scritte piccole (Michael, 13/12/2026): nella pagina restano Lista che si accende, Percorso,
+# Lista che si spunta e Numero dietro la testa. Restano nel motore per gli stili dei clienti.
+NASCOSTI |= {"pillole", "pallini", "top", "ventaglio", "podio", "tessere", "scalata", "capitolo"}
 
 # Pezzi di un modello, non effetti da scegliere: la pagina Effetti non li mostra e il motore li usa sempre quando
 # sono nello stile.json del modello. Il B-roll è di nuovo un effetto da scegliere (Michael, 2026-11-30); resta anche
