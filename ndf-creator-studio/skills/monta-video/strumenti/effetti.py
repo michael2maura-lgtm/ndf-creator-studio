@@ -41,6 +41,8 @@ CATALOGO = {
              "descrizione": "La frase, scritta a mano, si accende come un neon sul muro accanto a te e la stanza si abbassa."},
     "percorso": {"nome": "Percorso", "gruppo": "Elenchi", "per": "Un metodo, dei passaggi",
                  "descrizione": "Si passa a un fondo scuro: un titolo in corsivo e i passi che scendono uno sotto l'altro, uniti da una linea."},
+    "numero_dietro": {"nome": "Numero dietro la testa", "gruppo": "Elenchi", "per": "Uno, due, tre: i punti di un elenco",
+                      "descrizione": "A ogni punto che dici, di fianco alla tua testa compare un numero gigante nel tuo colore, un po' nascosto dietro di te."},
     "checklist": {"nome": "Lista che si spunta", "gruppo": "Elenchi", "per": "Passi detti uno dopo l'altro",
                   "descrizione": "Una scheda di vetro scuro con il contatore: ogni cosa che dici si scrive e si spunta nel tuo colore, la barra si riempie."},
     "contachilometri": {"nome": "Numero che conta", "gruppo": "Numeri", "per": "Numeri: anni, clienti, risultati",

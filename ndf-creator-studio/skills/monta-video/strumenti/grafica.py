@@ -148,7 +148,7 @@ PANNELLO = {  # colori dello schermo diviso; uno stile li cambia con "pannello" 
 
 
 # effetti che non ondeggiano: a tutto schermo, legati al muro o alla persona, o che si muovono già da soli
-SENZA_RESPIRO = {"foglietto", "schermo_diviso", "esci_riquadro", "luce_spenta", "vetro_rotto", "vertigine", "parola_vetro", "scena", "pannello", "zoom", "bianconero", "luce", "dietro", "schermo", "prima_dopo", "percorso", "gigante",
+SENZA_RESPIRO = {"foglietto", "schermo_diviso", "esci_riquadro", "luce_spenta", "vetro_rotto", "vertigine", "parola_vetro", "scena", "pannello", "zoom", "bianconero", "luce", "dietro", "numero_dietro", "schermo", "prima_dopo", "percorso", "gigante",
                  "cornice", "telefono", "telefono3d", "orbita", "muro", "grafico", "app", "pallini", "cartellini", "rivista",
                  "scorri", "immagini", "fondale", "mosaico", "carosello", "dentro", "sfocato", "raggi", "collage", "reel",
                  "fondo", "numeri", "nastro", "adesivo",
@@ -1070,6 +1070,57 @@ class Reel:
         T(f'tl.to("#p{n}",{{opacity:0,duration:.25,ease:"power2.in"}},{a - 0.25:.3f});tl.set("{sel}",{{opacity:0}},{a:.3f});')
         # silenziosa, la stanza resta com'è e i sottotitoli restano
 
+
+    def numero_dietro(self, e, faccia):
+        """Numero dietro la testa (12/12/2026): mentre dici i punti di un elenco, di fianco alla testa compare un numero
+        gigante (1, 2, 3...) nel colore del brand, un po' nascosto dietro di te: la testa ne copre un pezzetto, come se
+        fosse sul muro. A ogni punto il numero cambia. I sottotitoli restano, silenzioso, niente foto.
+        e = {"da", "a", "voci": [["L'obiettivo sporco", t], ...]} (o solo i secondi), da 2 a 9 punti."""
+        from PIL import ImageFont
+        da, a = e["da"], e["a"]
+        voci = [v[1] if isinstance(v, (list, tuple)) else v for v in e.get("voci", [])][:9]
+        q = len(voci)
+        voci = [t if t is not None else da + k * (a - da) / max(q, 1) for k, t in enumerate(voci)]
+        sel = self.ritaglio(max(da - 0.1, 0), a + 0.1)
+        self.font_extra("Anton-Regular.ttf")
+        f = ImageFont.truetype(os.path.join(STUDIO, "font", "Anton-Regular.ttf"), 1000)
+        cs = [c for c in (faccia.get("campioni") or []) if da - 0.3 <= c["t"] <= a + 0.3 and c.get("h")]
+        if cs:
+            cs.sort(key=lambda c: c["t"])
+            m = cs[len(cs) // 2]
+            sx, dx, fronte, alt = m["x"], m["x"] + m["l"], min(c["y"] for c in cs), m["h"]
+        else:
+            sx, dx, alt = faccia["sinistra"], faccia["destra"], faccia["mento"] - faccia["occhi"] + 120
+            fronte = faccia["occhi"] - alt * 0.32
+        testa = fronte - 0.36 * alt
+        caps = 520                                     # cifra alta 520 px: dalla cima della testa fin quasi agli occhi
+        cima = max(220, testa - 60)
+        base = cima + caps
+        larg = max(f.getlength(str(k + 1)) for k in range(q)) * (caps / 0.86) / 1000
+        destra = (1080 - dx) >= sx                     # dalla parte dove c'è più muro
+        x = min(dx - larg * 0.22 + larg / 2, 1040 - larg / 2) if destra else max(sx + larg * 0.22 - larg / 2, 40 + larg / 2)
+        sposta = getattr(self, "sposta", 0)
+        fondo = self.colore_dietro(da + 0.1, x - larg / 2, cima + sposta, x + larg / 2, base + sposta)
+        c = self.stile["colori"]
+        colore = next((col for col in (c.get("accento_luce"), c.get("accento")) if col and fondo is not None and si_legge(col, fondo)), None)
+        if colore is None:
+            colore = "#141414" if fondo is not None and _luce(fondo) > 0.45 else "#FFFFFF"
+        n = len(self.camera)
+        if not getattr(self, "css_dietro", False):
+            self.css_dietro = True
+            self.corpo.append("<style>@font-face{font-family:'AntonD';src:url('assets/Anton-Regular.ttf')}"
+                              ".pdt{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0;z-index:2;pointer-events:none;overflow:visible}</style>")
+        cifre = "".join(f'<g id="nd{n}c{k}" opacity="0"><text x="{x:.0f}" y="{base:.0f}" text-anchor="middle" font-family="AntonD" '
+                        f'font-size="{caps / 0.86:.0f}" fill="{colore}">{k + 1}</text></g>' for k in range(q))
+        self.camera.insert(0, f'<svg class="pdt" id="nd{n}" viewBox="0 0 1080 1920" style="top:{sposta}px">{cifre}</svg>')
+        T = self.tl.append
+        T(f'tl.set(["{sel}","#nd{n}"],{{opacity:1}},{da:.3f});')
+        for k, t in enumerate(voci):
+            t = max(t, da)
+            T(f'tl.fromTo("#nd{n}c{k}",{{opacity:0,y:70,filter:"blur(12px)"}},{{opacity:1,y:0,filter:"blur(0px)",duration:.38,ease:"expo.out",immediateRender:false}},{t:.3f});')
+            fine = voci[k + 1] if k + 1 < q else a - 0.25
+            T(f'tl.to("#nd{n}c{k}",{{opacity:0,y:-50,duration:.2,ease:"power2.in"}},{max(fine - 0.05, t + 0.3):.3f});')
+        T(f'tl.set(["{sel}","#nd{n}"],{{opacity:0}},{a:.3f});')
 
     def commento(self, e, faccia):
         """Commento: sotto il mento sale il campo dei commenti, la parola si scrive da sola, parte il commento con il
@@ -3127,6 +3178,8 @@ def costruisci(cart, piano, stile, cart_stile, parole, faccia, D, zone_html=""):
             r.cornice(e, telefono=tipo == "telefono")
         elif tipo == "dietro":
             r.dietro(e, faccia)
+        elif tipo == "numero_dietro":
+            r.numero_dietro(e, faccia)
         elif tipo == "adesivo":
             r.adesivo(e, faccia)
         elif tipo == "zoom":
