@@ -1762,13 +1762,16 @@ class Reel:
     def prima_dopo(self, e, faccia):
         """Prima e dopo: lo schermo mostra il "prima" (senza colori e senza grafica, o un video/foto dato) con la targhetta
         scura "prima"; una linea bianca con la maniglia sbuca da destra, torna indietro e poi spazza verso sinistra
-        scoprendo il "dopo" (il reel vero) con la targhetta gialla. e = {"da": quando appare il prima, "quando": la parola
+        scoprendo il "dopo" (il reel vero) con la targhetta nel colore del brand. Silenzioso (14/12/2026). e = {"da": quando appare il prima, "quando": la parola
         dello scambio, "prima": file video o foto (facoltativo), "testi": ["prima", "dopo"]}."""
         self.font_extra("InterTight.ttf")
         n = len(self.camera)
         da, quando = e["da"], e["quando"]
         fine = quando + 0.95
         t1, t2 = (e.get("testi") or ["prima", "dopo"])[:2]
+        c = self.stile["colori"]
+        acc = c.get("accento") or GIALLO
+        scritta = "#111" if _luce(_rgb(acc)) > 0.35 else "#fff"
         src = e.get("prima")
         if src and not os.path.isabs(src):
             src = trova(src)
@@ -1785,14 +1788,15 @@ class Reel:
             strato = (f'<video class="pd-v pd-spento" src="assets/tagliato.mp4" muted playsinline data-start="{da:.3f}" '
                       f'data-media-start="{da:.3f}" data-duration="{fine - da:.3f}"></video>')
         self.camera.append(f'<div class="pd" id="pd{n}" style="--x:1080px">{strato}<i class="pd-l"></i><b class="pd-m">‹ ›</b>'
-                           f'<span class="pd-t1">{html.escape(t1)}</span><span class="pd-t2">{html.escape(t2)}</span></div>')
+                           f'<span class="pd-t1" id="pd{n}t1">{html.escape(t1)}</span><span class="pd-t2" id="pd{n}t2" style="background:{acc};color:{scritta}">{html.escape(t2)}</span></div>')
         self.tl.append(f'tl.set("#pd{n}",{{opacity:1}},{da:.3f});'
                        f'tl.to("#pd{n}",{{"--x":"860px",duration:0.35,ease:"power2.out"}},{quando - 0.75:.3f});'
                        f'tl.to("#pd{n}",{{"--x":"990px",duration:0.3,ease:"power2.inOut"}},{quando - 0.4:.3f});'
                        f'tl.to("#pd{n}",{{"--x":"-60px",duration:0.85,ease:"power2.inOut"}},{quando - 0.1:.3f});'
+                       # le targhette non escono dai bordi: il "dopo" arriva quando la linea è passata, il "prima" se ne va
+                       f'tl.set("#pd{n}t2",{{opacity:0}},{da:.3f});tl.to("#pd{n}t2",{{opacity:1,duration:0.2}},{quando + 0.15:.3f});'
+                       f'tl.to("#pd{n}t1",{{opacity:0,duration:0.2}},{quando + 0.3:.3f});'
                        f'tl.set("#pd{n}",{{opacity:0}},{fine:.3f});')
-        self.suono("click", quando - 0.75, 0.25)
-        self.suono("transizione", quando - 0.1, 0.3)
 
     def grafico(self, e, faccia):
         """Grafico che sale: sul muro dietro di te si disegna un grafico con i giorni in alto e la griglia; la linea
@@ -3426,9 +3430,9 @@ html,body{{margin:0;background:{scuro}}}
 .pd-l{{position:absolute;top:0;bottom:0;left:var(--x);width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 12px rgba(0,0,0,.35)}}
 .pd-m{{position:absolute;left:var(--x);top:1480px;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:#fff;color:#222;
  font-size:40px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.3)}}
-.pd-t1,.pd-t2{{position:absolute;top:250px;font-size:34px;font-weight:700;padding:8px 22px;border-radius:30px}}
-.pd-t1{{right:calc(1080px - var(--x) + 22px);background:rgba(30,30,30,.85);color:#fff}}
-.pd-t2{{left:calc(var(--x) + 22px);background:#F6E46A;color:#222}}
+.pd-t1,.pd-t2{{position:absolute;top:260px;font-size:46px;font-weight:800;padding:10px 28px;border-radius:40px;box-shadow:0 6px 18px rgba(0,0,0,.25)}}
+.pd-t1{{right:max(calc(1080px - var(--x) + 22px),80px);background:rgba(30,30,30,.85);color:#fff}}
+.pd-t2{{left:max(calc(var(--x) + 22px),80px);background:#F6E46A;color:#222}}
 .gf{{position:absolute;inset:0;opacity:0;z-index:2;pointer-events:none}}.gf svg{{position:absolute;inset:0}}
 .gf-gr line{{stroke:rgba(255,255,255,.24);stroke-width:2}}
 .gf-le text{{fill:#fff;font:700 40px "Inter Tight";text-anchor:middle;letter-spacing:2px}}

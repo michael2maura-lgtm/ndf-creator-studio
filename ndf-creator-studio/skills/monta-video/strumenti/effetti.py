@@ -72,7 +72,7 @@ CATALOGO = {
     "classifica": {"nome": "Classifica", "gruppo": "Confronti", "per": "Il modo migliore, cosa funziona di più",
                    "descrizione": "Una classifica S, A, B, C sotto il mento: sulla parola chiave la voce giusta vola su fino in cima."},
     "prima_dopo": {"nome": "Prima e dopo", "gruppo": "Confronti", "per": "Prima e dopo, com'era e com'è",
-                   "descrizione": "Una linea bianca con la maniglia spazza lo schermo: dal prima, spento, al dopo, il tuo video vero."},
+                   "descrizione": "Una linea bianca con la maniglia spazza lo schermo: dal prima, spento, al dopo, il tuo video vero, con la scritta «dopo» nel tuo colore."},
     "grafico": {"nome": "Grafico che sale", "gruppo": "Numeri", "per": "Crescita, risultati, contatti che salgono",
                 "descrizione": "Dietro di te si disegna un grafico: la linea va piatta, poi sulla parola sale nel tuo colore fino in cima."},
     "muro": {"nome": "Muro di parole", "gruppo": "Mostrare qualcosa", "per": "Tutti ne parlano, tutti dicono che...",
@@ -242,6 +242,8 @@ NASCOSTI |= {"cartello", "luce", "postit", "reel", "scorri", "etichette"}
 NASCOSTI |= {"pillole", "pallini", "top", "ventaglio", "podio", "tessere", "scalata", "capitolo"}
 # Numeri vecchi con le scritte piccole (Michael, 13/12/2026): restano nel motore per gli stili dei clienti.
 NASCOSTI |= {"barra", "scontrino", "voto"}
+# Confronti vecchi con le scritte piccole (Michael, 14/12/2026): restano nel motore per gli stili dei clienti.
+NASCOSTI |= {"classifica", "colpiti", "schede", "sondaggio"}
 
 # Pezzi di un modello, non effetti da scegliere: la pagina Effetti non li mostra e il motore li usa sempre quando
 # sono nello stile.json del modello. Il B-roll è di nuovo un effetto da scegliere (Michael, 2026-11-30); resta anche
