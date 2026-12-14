@@ -1797,19 +1797,24 @@ class Reel:
     def grafico(self, e, faccia):
         """Grafico che sale: sul muro dietro di te si disegna un grafico con i giorni in alto e la griglia; la linea
         bianca va piatta con piccole onde, poi sulla parola piega e sale gialla e luminosa fino in cima, con una
-        targhetta gialla. e = {"da", "a", "quando": la parola della salita, "etichetta": "CRESCITA ↗",
+        targhetta. Silenzioso (13/12/2026), nel colore del brand se si legge sul muro (se no giallo, poi bianco).
+        e = {"da", "a", "quando": la parola della salita, "etichetta": "CRESCITA ↗",
         "giorni": ["L","M","M","G","V","S","D"]}."""
         self.font_extra("InterTight.ttf")
         da, a, quando = e["da"], e["a"], e["quando"]
+        quando = max(min(quando, a - 1.6), da + 1.0)   # la salita resta sullo schermo almeno 1,6 s (Michael 14/12)
         giorni = e.get("giorni") or ["L", "M", "M", "G", "V", "S", "D"]
         k = len(giorni)
         sel = self.ritaglio(da, a)
         n = len(self.camera)
-        x0, x1, ytop, ybase = 110, 970, 345, 1080
+        x0, x1, ytop, ybase = 160, 920, 345, 1080   # margini larghi: il grafico sta nella camera e lo zoom lo allarga
         xs = [x0 + j * (x1 - x0) / (k - 1) for j in range(k)]
         piega = k - 2   # la salita sta a destra della testa, non dietro
-        ys = [820 + (14 if j % 2 else -10) * (j > 0) for j in range(piega + 1)]
-        ys += [440]
+        c = self.stile["colori"]
+        acc = self.colore_leggibile(quando, (xs[piega] - 40, ytop, x1 + 40, 900), c.get("accento_luce") or c.get("accento"), c.get("accento") or GIALLO)
+        scuro = "#111" if _luce(_rgb(acc)) > 0.35 else "#fff"
+        ys = [760 + (14 if j % 2 else -10) * (j > 0) for j in range(piega + 1)]
+        ys += [ytop + 120]
         griglia = "".join(f'<line x1="{x:.0f}" y1="{ytop + 40}" x2="{x:.0f}" y2="{ybase}"/>' for x in xs)
         griglia += "".join(f'<line x1="{x0 - 30}" y1="{y}" x2="{x1 + 30}" y2="{y}"/>' for y in range(ytop + 80, ybase + 1, 110))
         lettere = "".join(f'<text id="gf{n}g{j}" x="{x:.0f}" y="{ytop}">{html.escape(g)}</text>' for j, (g, x) in enumerate(zip(giorni, xs)))
@@ -1818,17 +1823,17 @@ class Reel:
         luce = sale + f" {xs[-1]:.0f},{ybase} {xs[piega]:.0f},{ybase}"
         lp = sum(math.hypot(xs[j + 1] - xs[j], ys[j + 1] - ys[j]) for j in range(piega))
         ls = sum(math.hypot(xs[j + 1] - xs[j], ys[j + 1] - ys[j]) for j in range(piega, k - 1))
-        punti = "".join(f'<circle id="gf{n}p{j}" cx="{x:.0f}" cy="{y:.0f}" r="9" class="{"gf-pg" if j >= piega else "gf-pb"}"/>' for j, (x, y) in enumerate(zip(xs, ys)))
+        punti = "".join(f'<circle id="gf{n}p{j}" cx="{x:.0f}" cy="{y:.0f}" r="9" class="{"gf-pg" if j >= piega else "gf-pb"}"{f' style="fill:{acc};filter:drop-shadow(0 0 10px {acc})"' if j >= piega else ""}/>' for j, (x, y) in enumerate(zip(xs, ys)))
         et = html.escape(e.get("etichetta", "CRESCITA ↗"))
         self.camera.insert(0, f'<div class="gf" id="gf{n}"><svg viewBox="0 0 1080 1920" width="1080" height="1920">'
-                              f'<defs><linearGradient id="gf{n}lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E46A" stop-opacity=".35"/>'
-                              f'<stop offset="1" stop-color="#F6E46A" stop-opacity="0"/></linearGradient></defs>'
+                              f'<defs><linearGradient id="gf{n}lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{acc}" stop-opacity=".35"/>'
+                              f'<stop offset="1" stop-color="{acc}" stop-opacity="0"/></linearGradient></defs>'
                               f'<g class="gf-gr">{griglia}</g><g class="gf-le">{lettere}</g>'
                               f'<polygon id="gf{n}lu" points="{luce}" fill="url(#gf{n}lg)" opacity="0"/>'
                               f'<polyline id="gf{n}a" points="{piatta}" class="gf-a" stroke-dasharray="{lp:.0f}" stroke-dashoffset="{lp:.0f}"/>'
-                              f'<polyline id="gf{n}b" points="{sale}" class="gf-b" stroke-dasharray="{ls:.0f}" stroke-dashoffset="{ls:.0f}"/>'
-                              f'<line id="gf{n}d" x1="{xs[piega]:.0f}" y1="{ytop + 70}" x2="{xs[piega]:.0f}" y2="{ys[piega]:.0f}" class="gf-d" opacity="0"/>'
-                              f'{punti}</svg><span class="gf-et" id="gf{n}e" style="left:{xs[piega]:.0f}px;top:{ytop + 25}px">{et}</span></div>')
+                              f'<polyline id="gf{n}b" points="{sale}" class="gf-b" style="stroke:{acc};filter:drop-shadow(0 0 14px {acc})" stroke-dasharray="{ls:.0f}" stroke-dashoffset="{ls:.0f}"/>'
+                              f'<line id="gf{n}d" x1="{xs[piega]:.0f}" y1="{ytop + 70}" x2="{xs[piega]:.0f}" y2="{ys[piega]:.0f}" class="gf-d" style="stroke:{acc}" opacity="0"/>'
+                              f'{punti}</svg><span class="gf-et" id="gf{n}e" style="left:{xs[piega]:.0f}px;top:{ytop + 25}px;background:{acc};color:{scuro}">{et}</span></div>')
         tl = [f'tl.set("{sel}",{{opacity:1}},{da:.3f});tl.set("{sel}",{{opacity:0}},{a:.3f});',
               f'tl.fromTo("#gf{n}",{{opacity:0}},{{opacity:1,duration:0.35}},{da:.3f});',
               # la stanza si abbassa un po': su un muro chiaro il grafico prima si vedeva appena
@@ -1837,7 +1842,7 @@ class Reel:
               f'tl.to("#gf{n}a",{{strokeDashoffset:0,duration:{max(quando - da - 0.4, 0.4):.2f},ease:"none"}},{da + 0.3:.3f});',
               f'tl.to("#gf{n}b",{{strokeDashoffset:0,duration:0.6,ease:"power2.in"}},{quando:.3f});',
               f'tl.to("#gf{n}lu",{{opacity:1,duration:0.4}},{quando + 0.3:.3f});',
-              f'tl.set("#gf{n}g{piega}",{{fill:"#F6E46A"}},{quando:.3f});',
+              f'tl.set("#gf{n}g{piega}",{{fill:"{acc}"}},{quando:.3f});',
               f'tl.to("#gf{n}d",{{opacity:1,duration:0.2}},{quando + 0.35:.3f});',
               f'tl.fromTo("#gf{n}e",{{opacity:0,scale:0.5}},{{opacity:1,scale:1,duration:0.3,ease:"back.out(2)",immediateRender:false}},{quando + 0.4:.3f});',
               f'tl.to("#gf{n}",{{opacity:0,duration:0.3}},{a - 0.3:.3f});']
@@ -1846,8 +1851,6 @@ class Reel:
             t = da + 0.3 + span * j / piega if j <= piega else quando + 0.6
             tl.append(f'tl.fromTo("#gf{n}p{j}",{{opacity:0,scale:0}},{{opacity:1,scale:1,duration:0.15,transformOrigin:"center",immediateRender:false}},{t:.3f});')
         self.tl.append("".join(tl))
-        self.suono_libreria("hyperframes/riser.mp3", quando - 0.3, 0.22)
-        self.suono("ding", quando + 0.4, 0.3, se_manca="pop")
 
     def muro(self, e, faccia):
         """Muro di titoli: il muro dietro di te si riempie di ritagli che dicono tutti la stessa cosa: titoli di giornale,
