@@ -150,7 +150,7 @@ CATALOGO = {
     "dentro": {"nome": "Sfondo che si apre", "gruppo": "Tu", "per": "Cambia tutto, un altro mondo, un prima e dopo",
                "descrizione": "Il tuo corpo diventa una finestra sulle luci sfocate; poi un cerchio dal petto le fa diventare la stanza attorno a te."},
     "sfocato": {"nome": "Sfondo sfocato con scritta", "gruppo": "Parole forti", "per": "La parola chiave di una frase",
-                "descrizione": "Sul petto si accendono luci tonde, tutto va fuori fuoco e compare la parola grande in corsivo elegante."},
+                "descrizione": "Sul petto si accendono luci tonde, tutto va fuori fuoco e compare la parola grande in corsivo elegante, nel tuo colore."},
     "raggi": {"nome": "Luce dietro la testa", "gruppo": "Parole forti", "per": "Un'idea importante, una rivelazione",
               "descrizione": "Dietro la testa si aprono fasci di luce calda che girano piano e sul petto compare la frase in corsivo nel tuo colore."},
     "collage": {"nome": "Collage di carta", "gruppo": "Parole forti", "per": "Un gancio forte, una volta per video",

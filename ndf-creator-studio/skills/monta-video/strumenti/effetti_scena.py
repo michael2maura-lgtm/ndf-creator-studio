@@ -9,7 +9,8 @@ Mentre ci sono, i sottotitoli si nascondono.
      filo attorno e le luci diventano la stanza; verso "a" la stanza vera torna piano. Silenzioso. 3-6 s.
  {"tipo": "sfocato", "da", "a", "sopra": "TI SERVE", "testo": "Metodo", "testo_da": t}
      Sfondo sfocato con scritta: sul petto si accendono delle luci tonde, poi tutto va fuori fuoco e compare una parola
-     grande in corsivo elegante con una riga piccola sopra; poi torna a fuoco. Per la parola chiave di una frase.
+     grande in corsivo elegante (nel colore del brand se si legge) con una riga piccola sopra; poi torna a fuoco e le
+     luci tonde si riaccendono un attimo. Silenzioso (rifatto il 15/12/2026). Per la parola chiave di una frase.
  {"tipo": "raggi", "da", "a", "sopra": "PER FARTI NOTARE", "testo": "basta un'idea chiara", "testo_da": t}
      Luce dietro la testa (rifatta il 15/12/2026): dietro la testa si aprono dei fasci di luce calda, larghi e lunghi,
      che girano piano; la stanza in basso si scurisce e sul petto compaiono una riga piccola e una frase in corsivo
@@ -244,12 +245,15 @@ def sfocato(r, e, faccia):
     td = e.get("testo_da", da + 0.7)
     testo = e.get("testo", "")
     dim = max(min(210, int(950 / (max(len(testo), 3) * 0.42))), 90)
-    y = min(faccia["mento"] + 120, 1280)
+    y = min(faccia["mento"] + 120, 1450 - 48 - dim)   # la parola grande resta sopra la zona rossa in basso
     cx = (faccia["sinistra"] + faccia["destra"]) / 2
     luci = _luci_tonde(r, n, cx, y + 60)
+    c = r.stile.get("colori", {})
+    col = r.colore_leggibile(td + 0.2, (140, y + 48, 940, y + 48 + dim), c.get("accento_luce") or c.get("accento") or "#F6EFE2",
+                             c.get("accento") or "#F6EFE2")
     r.corpo.append(f'<div>{luci}</div>'
                    f'<div class="sc-pic" id="sb{n}p" style="top:{y:.0f}px">{E(e.get("sopra", "").upper())}</div>'
-                   f'<div class="sc-gr" id="sb{n}g" style="top:{y + 48:.0f}px;font-family:ISerifI;font-size:{dim}px;color:#F6EFE2">{E(testo)}</div>')
+                   f'<div class="sc-gr" id="sb{n}g" style="top:{y + 48:.0f}px;font-family:ISerifI;font-size:{dim}px;color:{col}">{E(testo)}</div>')
     T = r.tl.append
     fuori = max(td - 0.15, da + 0.3)
     T(f'tl.fromTo("#sb{n}k0,#sb{n}k1,#sb{n}k2,#sb{n}k3,#sb{n}k4,#sb{n}k5,#sb{n}k6",{{opacity:0,scale:.3}},{{opacity:1,scale:1,duration:.3,stagger:.04,ease:"back.out(2)",immediateRender:false}},{da:.3f});'
@@ -258,11 +262,11 @@ def sfocato(r, e, faccia):
       f'tl.fromTo("#sb{n}p",{{opacity:0,y:10}},{{opacity:1,y:0,duration:.3,immediateRender:false}},{td - 0.1:.3f});'
       f'tl.fromTo("#sb{n}g",{{opacity:0,scale:1.15,filter:"blur(12px)"}},{{opacity:1,scale:1,filter:"blur(0px)",duration:.45,ease:"power3.out",immediateRender:false}},{td:.3f});'
       f'tl.to(["#sb{n}p","#sb{n}g"],{{opacity:0,filter:"blur(10px)",duration:.3}},{a - 0.55:.3f});'
-      f'tl.to("#bg",{{filter:"blur(0px) brightness(1)",duration:.35}},{a - 0.5:.3f});tl.set("#bg",{{filter:"none"}},{a:.3f});')
-    r.suono("pop", da, 0.2)
-    r.suono_libreria("hyperframes/whoosh-short.mp3", fuori, 0.25)
-    r.suono_libreria("hyperframes/sparkle.mp3", td, 0.25)
-    r.nascondi.append((da, a))
+      f'tl.to("#bg",{{filter:"blur(0px) brightness(1)",duration:.35}},{a - 0.5:.3f});tl.set("#bg",{{filter:"none"}},{a:.3f});'
+      # mentre torna a fuoco, le luci tonde si riaccendono un attimo e spariscono
+      f'tl.fromTo("[id^=sb{n}k]",{{opacity:0,scale:1.3}},{{opacity:.85,scale:1,duration:.25,stagger:.02,immediateRender:false}},{a - 0.5:.3f});'
+      f'tl.to("[id^=sb{n}k]",{{opacity:0,duration:.2}},{a - 0.2:.3f});')
+    r.nascondi.append((da, a))   # silenzioso (Michael, 08/12/2026)
 
 
 # ---------------------------------------------------------------- raggi (luce dietro la testa)
