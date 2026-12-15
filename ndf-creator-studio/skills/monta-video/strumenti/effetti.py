@@ -152,7 +152,7 @@ CATALOGO = {
     "sfocato": {"nome": "Sfondo sfocato con scritta", "gruppo": "Parole forti", "per": "La parola chiave di una frase",
                 "descrizione": "Sul petto si accendono luci tonde, tutto va fuori fuoco e compare la parola grande in corsivo elegante."},
     "raggi": {"nome": "Luce dietro la testa", "gruppo": "Parole forti", "per": "Un'idea importante, una rivelazione",
-              "descrizione": "Dietro di te si aprono raggi di luce calda che girano piano e sul petto compare la frase in corsivo dorato."},
+              "descrizione": "Dietro la testa si aprono fasci di luce calda che girano piano e sul petto compare la frase in corsivo nel tuo colore."},
     "collage": {"nome": "Collage di carta", "gruppo": "Parole forti", "per": "Un gancio forte, una volta per video",
                 "descrizione": "Lo sfondo diventa un collage di carta strappata, tu un adesivo, e la frase si compone con lettere di giornale."},
     "reel": {"nome": "Il video in un reel", "gruppo": "Messaggi e app", "per": "Pubblichi, il tuo reel, i tuoi contenuti",
@@ -244,6 +244,8 @@ NASCOSTI |= {"pillole", "pallini", "top", "ventaglio", "podio", "tessere", "scal
 NASCOSTI |= {"barra", "scontrino", "voto"}
 # Confronti vecchi con le scritte piccole (Michael, 14/12/2026): restano nel motore per gli stili dei clienti.
 NASCOSTI |= {"classifica", "colpiti", "schede", "sondaggio"}
+# Effetti sulla scena: Muro di reel non ha un riferimento buono (Michael, 15/12/2026). Resta nel motore.
+NASCOSTI |= {"mosaico"}
 
 # Pezzi di un modello, non effetti da scegliere: la pagina Effetti non li mostra e il motore li usa sempre quando
 # sono nello stile.json del modello. Il B-roll è di nuovo un effetto da scegliere (Michael, 2026-11-30); resta anche

@@ -11,8 +11,9 @@ Mentre ci sono, i sottotitoli si nascondono.
      Sfondo sfocato con scritta: sul petto si accendono delle luci tonde, poi tutto va fuori fuoco e compare una parola
      grande in corsivo elegante con una riga piccola sopra; poi torna a fuoco. Per la parola chiave di una frase.
  {"tipo": "raggi", "da", "a", "sopra": "PER FARTI NOTARE", "testo": "basta un'idea chiara", "testo_da": t}
-     Luce dietro la testa: dietro di te si aprono dei raggi di luce calda che girano piano, la stanza in basso si
-     scurisce e sul petto compaiono una riga piccola e una frase in corsivo dorato. Per un'idea importante, una rivelazione.
+     Luce dietro la testa (rifatta il 15/12/2026): dietro la testa si aprono dei fasci di luce calda, larghi e lunghi,
+     che girano piano; la stanza in basso si scurisce e sul petto compaiono una riga piccola e una frase in corsivo
+     nel colore del brand (se si legge, sennò giallo o bianco). Silenziosa. Per un'idea importante, una rivelazione.
  {"tipo": "collage", "da", "a", "righe": [["FATTI", t], ["NOTARE", t], ["COSÌ", t]], "cerchio": 1, "sottolinea": 2}
      Collage di carta: lo sfondo diventa un collage (carta strappata gialla e marrone, quaderno a quadretti,
      scarabocchi), tu diventi un adesivo con il bordo bianco e in alto le parole si compongono con lettere ritagliate
@@ -277,18 +278,22 @@ def raggi(r, e, faccia):
     luce = "255,247,226"
     r.camera.insert(0,
         f'<div class="sc-raggi" id="sr{n}" style="left:{cx - 1200:.0f}px;top:{cy - 1200:.0f}px">'
-        f'<i id="sr{n}a" style="background:repeating-conic-gradient(from 0deg,rgba({luce},.55) 0deg 2.2deg,rgba({luce},0) 4deg 13deg);'
-        f'-webkit-mask-image:radial-gradient(circle,#000 4%,rgba(0,0,0,.55) 22%,transparent 48%);filter:blur(9px)"></i>'
-        f'<i id="sr{n}b" style="background:repeating-conic-gradient(from 6deg,rgba({luce},.35) 0deg 4deg,rgba({luce},0) 6deg 23deg);'
-        f'-webkit-mask-image:radial-gradient(circle,#000 6%,rgba(0,0,0,.4) 26%,transparent 46%);filter:blur(16px)"></i>'
-        f'<i style="background:radial-gradient(circle,rgba(255,253,244,1) 0%,rgba({luce},.85) 5%,rgba({luce},.35) 13%,rgba({luce},0) 30%)"></i></div>')
+        # fasci larghi e lunghi (come una luce vera dietro la testa), non fili sottili
+        f'<i id="sr{n}a" style="background:repeating-conic-gradient(from 0deg,rgba({luce},.7) 0deg 4deg,rgba({luce},0) 9deg 23deg);'
+        f'-webkit-mask-image:radial-gradient(circle,#000 5%,rgba(0,0,0,.6) 28%,transparent 62%);filter:blur(17px)"></i>'
+        f'<i id="sr{n}b" style="background:repeating-conic-gradient(from 11deg,rgba({luce},.45) 0deg 7deg,rgba({luce},0) 12deg 34deg);'
+        f'-webkit-mask-image:radial-gradient(circle,#000 8%,rgba(0,0,0,.45) 32%,transparent 58%);filter:blur(30px)"></i>'
+        f'<i style="background:radial-gradient(circle,rgba(255,253,244,1) 0%,rgba({luce},.9) 6%,rgba({luce},.4) 15%,rgba({luce},0) 34%)"></i></div>')
     m = len(r.corpo)
     y = min(faccia["mento"] + 150, 1300)
     testo = e.get("testo", "")
     dim = max(min(104, int(1000 / (max(len(testo), 3) * 0.4))), 54)
+    c = r.stile.get("colori", {})
+    col = r.colore_leggibile(td + 0.2, (140, y + 52, 940, y + 52 + dim), c.get("accento_luce") or c.get("accento") or "#F1DB8E",
+                             c.get("accento") or "#F1DB8E")
     r.corpo.append(f'<div class="sc-velo" id="sr{m}v" style="background:linear-gradient(rgba(0,0,0,0) 45%,rgba(0,0,0,.62) 100%)"></div>'
                    f'<div class="sc-pic" id="sr{m}p" style="top:{y:.0f}px;font-size:32px">{E(e.get("sopra", "").upper())}</div>'
-                   f'<div class="sc-gr" id="sr{m}g" style="top:{y + 52:.0f}px;font-family:ISerifI;font-size:{dim}px;color:#F1DB8E;white-space:normal">{E(testo)}</div>')
+                   f'<div class="sc-gr" id="sr{m}g" style="top:{y + 52:.0f}px;font-family:ISerifI;font-size:{dim}px;color:{col};white-space:normal">{E(testo)}</div>')
     T = r.tl.append
     T(f'tl.set("{sel}",{{opacity:1}},{da:.3f});tl.set("{sel}",{{opacity:0}},{a:.3f});'
       f'tl.fromTo("#sr{n}",{{opacity:0,scale:.6}},{{opacity:1,scale:1,duration:.7,ease:"power2.out",immediateRender:false}},{da:.3f});'
@@ -300,9 +305,7 @@ def raggi(r, e, faccia):
       f'tl.fromTo("#sr{m}g",{{opacity:0,y:16,filter:"blur(8px)"}},{{opacity:1,y:0,filter:"blur(0px)",duration:.5,ease:"power2.out",immediateRender:false}},{td:.3f});'
       f'tl.to(["#sr{n}","#sr{m}v","#sr{m}p","#sr{m}g"],{{opacity:0,duration:.4}},{a - 0.4:.3f});'
       f'tl.to("#bg",{{filter:"brightness(1)",duration:.4}},{a - 0.4:.3f});tl.set("#bg",{{filter:"none"}},{a:.3f});')
-    r.suono_libreria("hyperframes/riser.mp3", max(da - 0.4, 0), 0.18)
-    r.suono_libreria("hyperframes/sparkle.mp3", da + 0.1, 0.3)
-    r.nascondi.append((da, a))
+    r.nascondi.append((da, a))   # silenziosa (Michael, 08/12/2026: effetti senza suoni)
 
 
 # ---------------------------------------------------------------- collage di carta
