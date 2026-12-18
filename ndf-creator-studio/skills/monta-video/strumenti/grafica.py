@@ -1203,57 +1203,181 @@ class Reel:
         T(f'tl.set(["{sel}","#nd{n}"],{{opacity:0}},{a:.3f});')
 
     def commento(self, e, faccia):
-        """Commento: sotto il mento sale il campo dei commenti, la parola si scrive da sola, parte il commento con il
-        cuore, poi arriva la tua risposta con il bottone giallo. e = {"da": quando sale il campo, "parola": "INFO",
-        "scrivi": quando dici la parola, "invia": (facoltativo), "risposta": "Te l'ho mandato in direct",
-        "risposta_da": secondo, "chip": "Apri il link" (facoltativo), "a": quando sparisce}."""
+        """Commento (rifatto il 19/12/2026 con le regole del riferimento che piace a Michael, codice nostro): sotto il
+        mento sale il campo dei commenti, sulla parola detta la parola si scrive una lettera alla volta, si preme invia,
+        il commento sale e diventa una bolla chiara con il cuore, poi i tre puntini, la tua risposta e il bottone nel
+        colore del brand che pulsa. Il tutto sta in basso fino alla zona sicura; se sei inquadrato da vicino l'immagine
+        sale un po' (come quando si apre la tastiera). Silenzioso.
+        e = {"da": quando sale il campo, "parola": "INFO", "scrivi": quando dici la parola, "invia": (facoltativo),
+        "risposta": "Te l'ho mandato in direct", "risposta_da": secondo (facoltativo), "chip": "Apri il link"
+        (facoltativo), "a": quando sparisce}."""
+        from PIL import ImageFont
         da, a, parola = e["da"], e.get("a", self.D), e["parola"].upper()
-        scrivi = e.get("scrivi", da + 0.4)
-        fine_scrivi = scrivi + 0.11 * len(parola)
-        invia = e.get("invia", fine_scrivi + 0.3)
-        risp = e.get("risposta_da", invia + 0.9)
+        scrivi = max(e.get("scrivi", da + 0.45), da + 0.3)
+        gap = max(0.05, min(0.11, 0.09))
+        fine_scrivi = scrivi + gap * (len(parola) - 1)
+        invia = e.get("invia", fine_scrivi + 0.2)
+        puntini = invia + 0.31
+        risp = max(e.get("risposta_da", invia + 0.5), puntini + 0.15)
+        link = risp + 0.34
+        risposta, chip_t = e["risposta"], e.get("chip", "")
+        c = self.stile.get("colori", {})
+        acc = c.get("accento") or "#FAE67A"
+        crema, inchiostro = "#FFF8EF", "#14161C"
         self.font_extra("InterTight.ttf")
+        fpath = os.path.join(STUDIO, "font", "InterTight.ttf")
+        def larg(t, px, peso=800):
+            try:
+                f = ImageFont.truetype(fpath, int(px))
+                try:
+                    f.set_variation_by_axes([peso])
+                except Exception:
+                    pass
+                return f.getlength(t)
+            except Exception:
+                return len(t) * px * 0.58
+        # misure di base (scala 1) e larghezze
+        kw = larg(parola, 70) + 0.7 * len(parola)
+        bub = 34 + larg("tu", 33, 600) + 18 + kw + 46
+        row1 = 86 + 16 + bub + 24
+        chip_w = (22 + 36 + 10 + larg(chip_t, 37) + 30) if chip_t else 0
+        rb = 38 + larg(risposta, 42, 600) + (24 + chip_w if chip_t else 0) + 20
+        row2 = 94 + 94 + rb
+        tasti = [larg(ch, 62) + 5 for ch in parola]
+        field_min = 120 + sum(tasti) + 46 + 84 + 16
+        mento, cx = faccia["mento"], (faccia["sinistra"] + faccia["destra"]) / 2
+        # la scala più grande (fino a 1,3) che entra fra il mento e la zona sicura, alzando l'immagine al massimo di 1,12
+        sc, push = 1.3, 1.0
+        while sc > 0.6:
+            th = (114 + 12 + 120) * sc
+            top = 1456 - th
+            need = top - 20
+            push = 1.0 if mento <= need else (1920 - need) / (1920 - mento)
+            destra = 980 if top + th > 1155 else 1045
+            if push <= 1.12 and max(row1, row2) * sc <= destra - 48 and field_min * sc <= destra - 48:
+                break
+            sc = round(sc - 0.02, 2)
+        P = lambda v: round(v * sc, 1)
+        tw = max(row1, row2) * sc
+        x0 = min(max(cx - tw / 2, 48), destra - tw)
+        fw = min(max(tw, field_min * sc, 640 * sc), destra - 48)
+        fx = min(max(x0 + tw / 2 - fw / 2, 48), destra - fw)
+        fy = top + th - P(116)
+        y2 = top + P(114 + 12)
         n = len(self.corpo)
         volto = f"volto-{n}.jpg"   # la tua faccia nel tondo della risposta, dal fotogramma del video
         lato = faccia["destra"] - faccia["sinistra"]
         subprocess.run([FFMPEG, "-v", "error", "-y", "-ss", f"{da:.2f}", "-i", os.path.join(self.assets, "tagliato.mp4"),
-                        "-frames:v", "1", "-vf", f"crop={lato}:{lato}:{faccia['sinistra']}:{max(faccia['occhi'] - lato // 2, 0)},scale=120:120",
+                        "-frames:v", "1", "-vf", f"crop={lato}:{lato}:{faccia['sinistra']}:{max(faccia['occhi'] - lato // 2, 0)},scale=160:160",
                         os.path.join(self.assets, volto)], check=True)
-        y = min(faccia["mento"] + 60, 1300)
-        chip = f'<span class="cm-chip" id="cm{n}k"><b>⛓</b>{html.escape(e["chip"])}</span>' if e.get("chip") else ""
-        omino = '<span class="cm-av"><i></i></span>'
+        omino = lambda d, sfondo: (f'<svg width="{d}" height="{d}" viewBox="0 0 40 40" style="display:block;border-radius:50%;background:{sfondo}">'
+                                   f'<circle cx="20" cy="15" r="7" fill="rgba(255,255,255,.85)"/><path d="M6 36c2-8 8-11 14-11s12 3 14 11" fill="rgba(255,255,255,.85)"/></svg>')
+        freccia = lambda col, d: (f'<svg width="{d}" height="{d}" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="{col}" '
+                                  f'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+        F = "font-family:'Inter Tight';"
+        lettere = "".join(f'<span id="cm{n}k{i}" style="display:inline-block;width:{P(w)}px;opacity:0">{html.escape(ch)}</span>'
+                          for i, (ch, w) in enumerate(zip(parola, tasti)))
+        av1x, mid2 = x0 + P(43), y2 + P(60)
+        ya, rad = top + P(57 + 43 + 10), P(28)
+        filo = f"M{av1x:.1f} {ya:.1f} V{mid2 - rad:.1f} Q{av1x:.1f} {mid2:.1f} {av1x + rad:.1f} {mid2:.1f} H{x0 + P(86):.1f}"
+        filo_l = round((mid2 - rad - ya) + rad * 1.6 + (P(86) - P(43) - rad) + 12)
+        chip = (f'<div id="cm{n}ch" style="position:relative;display:inline-flex;align-items:center;gap:{P(10)}px;height:{P(80)}px;'
+                f'padding:0 {P(30)}px 0 {P(22)}px;border-radius:{P(40)}px;background:{acc};color:{inchiostro};{F}font-weight:800;'
+                f'font-size:{P(37)}px;letter-spacing:-.2px;margin-left:{P(24)}px;opacity:0;overflow:hidden">'
+                f'<svg width="{P(36)}" height="{P(36)}" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" '
+                f'fill="none" stroke="{inchiostro}" stroke-width="2.4" stroke-linecap="round"/></svg>{html.escape(chip_t)}'
+                f'<i id="cm{n}sh" style="position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%);transform:translateX(-110%)"></i></div>'
+                ) if chip_t else ""
         self.corpo.append(
-            f'<div class="cm" id="cm{n}" style="top:{y}px">'
-            f'<div class="cm-campo" id="cm{n}f">{omino}<span class="cm-ph" id="cm{n}h">Aggiungi un commento...</span>'
-            f'<span class="cm-tx" id="cm{n}t"></span><span class="cm-car" id="cm{n}c"></span><span class="cm-in" id="cm{n}i">↑</span></div>'
-            f'<div class="cm-riga" id="cm{n}p">{omino}<div class="cm-bol"><small>tu</small><b>{html.escape(parola)}</b>'
-            f'<i class="cm-cuore" id="cm{n}u">♥</i></div></div>'
-            f'<div class="cm-filo" id="cm{n}l"></div>'
-            f'<div class="cm-riga cm-r" id="cm{n}r"><img class="cm-av piccolo" src="assets/{volto}"><div class="cm-scura" id="cm{n}s">'
-            f'<span class="cm-attesa" id="cm{n}d"></span><span id="cm{n}rt" class="cm-rt">{html.escape(e["risposta"])}</span>{chip}</div></div></div>')
+            f'<div id="cm{n}" style="position:absolute;inset:0;z-index:31;opacity:0;pointer-events:none">'
+            f'<div id="cm{n}seat" style="position:absolute;inset:0;opacity:0;background:linear-gradient(180deg,rgba(8,9,12,0) {max(0, top - 230):.0f}px,'
+            f'rgba(8,9,12,.30) {top + 60:.0f}px,rgba(8,9,12,.44) {min(1900, top + th + 60):.0f}px,rgba(8,9,12,.5) 1920px)"></div>'
+            # il campo
+            f'<div id="cm{n}f" style="position:absolute;left:{fx:.1f}px;top:{fy:.1f}px;width:{fw:.1f}px;height:{P(116)}px;border-radius:{P(58)}px;'
+            f'background:rgba(20,22,28,.86);box-shadow:0 {P(14)}px {P(40)}px rgba(0,0,0,.4);opacity:0">'
+            f'<div id="cm{n}ring" style="position:absolute;inset:-{P(3)}px;border-radius:{P(61)}px;border:{P(3)}px solid {acc};opacity:0"></div>'
+            f'<div id="cm{n}av" style="position:absolute;left:{P(20)}px;top:{P(20)}px">{omino(P(76), "#3a3d46")}</div>'
+            f'<div id="cm{n}ph" style="position:absolute;left:{P(134)}px;top:0;line-height:{P(116)}px;{F}font-weight:600;font-size:{P(40)}px;color:rgba(255,248,239,.5);opacity:0">Aggiungi un commento...</div>'
+            f'<div style="position:absolute;left:{P(120)}px;top:0;line-height:{P(116)}px;{F}font-weight:800;font-size:{P(62)}px;color:{crema};white-space:nowrap">{lettere}</div>'
+            f'<div id="cm{n}car" style="position:absolute;left:{P(119)}px;top:{P(30)}px;width:{P(4)}px;height:{P(56)}px;background:{acc};opacity:0"></div>'
+            f'<div id="cm{n}in" style="position:absolute;right:{P(16)}px;top:{P(16)}px;width:{P(84)}px;height:{P(84)}px;border-radius:50%;background:rgba(255,255,255,.14);'
+            f'display:flex;align-items:center;justify-content:center;opacity:0">'
+            f'<div id="cm{n}on" style="position:absolute;inset:0;border-radius:50%;background:{acc};opacity:0"></div>'
+            f'<div style="position:relative">{freccia(crema, P(42))}</div></div></div>'
+            # il filo
+            f'<svg style="position:absolute;left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920"><path id="cm{n}filo" d="{filo}" fill="none" '
+            f'stroke="rgba(255,248,239,.62)" stroke-width="{P(4)}" stroke-linecap="round" stroke-dasharray="{filo_l}" stroke-dashoffset="{filo_l}"/></svg>'
+            # il commento pubblicato
+            f'<div id="cm{n}p" style="position:absolute;left:{x0:.1f}px;top:{top:.1f}px;height:{P(114)}px;display:flex;align-items:center;gap:{P(16)}px;opacity:0;transform-origin:12% 50%">'
+            f'{omino(P(86), "#3a3d46")}'
+            f'<div style="position:relative;display:flex;align-items:baseline;gap:{P(18)}px;padding:{P(14)}px {P(46)}px {P(16)}px {P(34)}px;border-radius:{P(40)}px;background:{crema};color:{inchiostro}">'
+            f'<span style="{F}font-weight:600;font-size:{P(33)}px;opacity:.55">tu</span>'
+            f'<span style="{F}font-weight:800;font-size:{P(70)}px;letter-spacing:.01em;line-height:1">{html.escape(parola)}</span>'
+            f'<div id="cm{n}u" style="position:absolute;right:-{P(24)}px;top:-{P(14)}px;width:{P(52)}px;height:{P(52)}px;border-radius:50%;background:#fff;'
+            f'box-shadow:0 {P(4)}px {P(12)}px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center">'
+            f'<svg width="{P(34)}" height="{P(34)}" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z" fill="#FF3B5C"/></svg></div></div></div>'
+            # la risposta
+            f'<div id="cm{n}r" style="position:absolute;left:{x0 + P(94):.1f}px;top:{y2:.1f}px;height:{P(120)}px;display:flex;align-items:center;gap:{P(16)}px">'
+            f'<img id="cm{n}rav" src="assets/{volto}" style="width:{P(78)}px;height:{P(78)}px;border-radius:50%;object-fit:cover;border:{P(3)}px solid {crema}">'
+            f'<div style="position:relative">'
+            f'<div id="cm{n}d" style="position:absolute;left:0;top:{P(24)}px;display:flex;gap:{P(8)}px;padding:{P(20)}px {P(22)}px;border-radius:{P(30)}px;background:rgba(20,22,28,.86);opacity:0">'
+            + "".join(f'<i id="cm{n}d{j}" style="display:block;width:{P(14)}px;height:{P(14)}px;border-radius:50%;background:rgba(255,248,239,.8)"></i>' for j in range(3)) +
+            f'</div><div id="cm{n}rb" style="display:flex;align-items:center;padding:{P(20)}px {P(20)}px {P(20)}px {P(38)}px;border-radius:{P(60)}px;'
+            f'background:rgba(20,22,28,.9);opacity:0;transform-origin:0% 62%">'
+            f'<span id="cm{n}rt" style="{F}font-weight:600;font-size:{P(42)}px;letter-spacing:-.7px;color:{crema};white-space:nowrap;opacity:0">{html.escape(risposta)}</span>'
+            f'{chip}</div></div></div></div>')
         T = self.tl.append
+        sale = (fy - top) * 0.72
         T(f'tl.set("#cm{n}",{{opacity:1}},{da:.3f});'
-          f'tl.fromTo("#cm{n}f",{{y:40,opacity:0}},{{y:0,opacity:1,duration:0.3,ease:"power3.out",immediateRender:false}},{da:.3f});'
-          f'tl.set("#cm{n}h",{{display:"none"}},{scrivi:.3f});'
-          f'tl.set("#cm{n}f",{{borderColor:"#F4E06D",boxShadow:"0 0 0 2px rgba(244,224,109,.35),0 10px 30px rgba(0,0,0,.35)"}},{scrivi - 0.05:.3f});'
-          f'tl.set("#cm{n}i",{{backgroundColor:"#F4E06D",color:"#141414"}},{fine_scrivi:.3f});'
-          f'tl.fromTo("#cm{n}c",{{opacity:1}},{{opacity:0,duration:0.22,repeat:{max(int((invia - scrivi + 0.2) / 0.22), 1)},yoyo:true,immediateRender:false}},{scrivi - 0.05:.3f});'
-          f'tl.fromTo("#cm{n}i",{{scale:1}},{{keyframes:[{{scale:0.82,duration:0.07}},{{scale:1.1,duration:0.09}},{{scale:1,duration:0.08}}],immediateRender:false}},{invia - 0.1:.3f});'
-          f'tl.set("#cm{n}f",{{opacity:0}},{invia + 0.06:.3f});'
-          f'tl.fromTo("#cm{n}p",{{opacity:0,scale:0.85,y:12}},{{opacity:1,scale:1,y:0,duration:0.26,ease:"back.out(2)",immediateRender:false}},{invia + 0.06:.3f});'
-          f'tl.fromTo("#cm{n}u",{{scale:0,opacity:0}},{{scale:1,opacity:1,duration:0.28,ease:"back.out(3)",immediateRender:false}},{invia + 0.4:.3f});'
-          f'tl.fromTo("#cm{n}l",{{scaleY:0,opacity:1}},{{scaleY:1,opacity:1,duration:0.2,ease:"power2.out",immediateRender:false}},{invia + 0.55:.3f});'
-          f'tl.fromTo("#cm{n}r",{{opacity:0,x:-14}},{{opacity:1,x:0,duration:0.22,ease:"power3.out",immediateRender:false}},{min(invia + 0.7, risp - 0.3):.3f});'
-          f'tl.set("#cm{n}d",{{display:"none"}},{risp:.3f});tl.set("#cm{n}rt",{{display:"inline"}},{risp:.3f});'
-          f'tl.to("#cm{n}",{{opacity:0,duration:0.2}},{a - 0.2:.3f});')
-        if e.get("chip"):
-            T(f'tl.fromTo("#cm{n}k",{{scale:0.4,opacity:0}},{{scale:1,opacity:1,duration:0.26,ease:"back.out(2.5)",immediateRender:false}},{risp + 0.3:.3f});')
-            self.suono("pop", risp + 0.3, 0.3)
-        self.tl.append(f'scrivi("#cm{n}t",{json.dumps(parola)},{scrivi:.3f},{fine_scrivi:.3f});')
-        self.suono("tastiera", scrivi, 0.3, dur=fine_scrivi - scrivi + 0.05)
-        self.suono("click", invia - 0.1, 0.45)
-        self.suono("pop", invia + 0.06, 0.4)
-        self.suono("ding", risp, 0.3)
+          f'tl.set("#cm{n}p",{{y:{sale:.1f},scale:.84}},{da:.3f});'
+          f'tl.to("#cm{n}seat",{{opacity:1,duration:.6,ease:"power1.out"}},{da:.3f});'
+          f'tl.fromTo("#cm{n}f",{{opacity:0,y:{P(84)},scale:.94,filter:"blur(10px)"}},{{opacity:1,y:0,scale:1,filter:"blur(0px)",duration:.56,ease:"expo.out",immediateRender:false}},{da:.3f});'
+          f'tl.fromTo(["#cm{n}av","#cm{n}in"],{{scale:.5,opacity:0}},{{scale:1,opacity:1,duration:.34,ease:"back.out(2)",stagger:.07,immediateRender:false}},{da + 0.1:.3f});'
+          f'tl.to("#cm{n}ph",{{opacity:1,duration:.2}},{da + 0.14:.3f});')
+        fuoco = max(scrivi - 0.33, da + 0.3)
+        T(f'tl.to("#cm{n}ring",{{opacity:1,duration:.2,ease:"power2.out"}},{fuoco:.3f});tl.to("#cm{n}ph",{{opacity:.55,duration:.2}},{fuoco:.3f});'
+          f'tl.set("#cm{n}car",{{opacity:1}},{fuoco:.3f});')
+        cum = 0
+        for i, w in enumerate(tasti):
+            t = scrivi + i * gap
+            cum += w
+            if i == 0:
+                T(f'tl.set("#cm{n}ph",{{opacity:0}},{t:.3f});tl.to("#cm{n}on",{{opacity:1,duration:.12}},{t:.3f});')
+            T(f'tl.fromTo("#cm{n}k{i}",{{opacity:0,scale:.4,y:{P(14)}}},{{opacity:1,scale:1,y:0,duration:.16,ease:"back.out(2.6)",immediateRender:false}},{t:.3f});'
+              f'tl.set("#cm{n}car",{{x:{P(cum + 4)}}},{t:.3f});')
+        # invia premuto, il commento parte
+        T(f'tl.to("#cm{n}in",{{scale:.82,duration:.044,ease:"power2.in"}},{invia:.3f});tl.to("#cm{n}in",{{scale:1,duration:.16,ease:"back.out(3)"}},{invia + 0.05:.3f});'
+          f'tl.set("#cm{n}car",{{opacity:0}},{invia:.3f});')
+        tp = invia + 0.07
+        T(f'tl.to("#cm{n}f",{{y:{P(16)},scale:.96,opacity:0,filter:"blur(8px)",duration:.12,ease:"power2.in"}},{tp:.3f});'
+          f'tl.to("#cm{n}p",{{opacity:1,duration:.07,ease:"none"}},{tp + 0.07:.3f});tl.to("#cm{n}p",{{y:0,scale:1,duration:.46,ease:"back.out(1.6)"}},{tp + 0.07:.3f});'
+          f'tl.fromTo("#cm{n}u",{{scale:0}},{{scale:1,duration:.34,ease:"back.out(3.2)",immediateRender:false}},{tp + 0.19:.3f});')
+        # i puntini, poi la risposta e il bottone
+        T(f'tl.to("#cm{n}filo",{{strokeDashoffset:0,duration:.22,ease:"power2.out"}},{max(puntini - 0.08, tp + 0.24):.3f});'
+          f'tl.fromTo("#cm{n}rav",{{scale:0}},{{scale:1,duration:.32,ease:"back.out(2.2)",immediateRender:false}},{puntini:.3f});'
+          f'tl.fromTo("#cm{n}d",{{opacity:0,scale:.4}},{{opacity:1,scale:1,duration:{max(.04, min(.2, risp - puntini - .05)):.3f},ease:"back.out(2)",immediateRender:false}},{puntini + 0.03:.3f});')
+        for j in range(3):
+            for rip in range(max(1, int((risp - puntini - .1) / .42) + 1)):
+                T(f'tl.to("#cm{n}d{j}",{{y:{P(-10)},duration:.09,ease:"power2.out",yoyo:true,repeat:1}},{puntini + .07 + j * .05 + rip * .42:.3f});')
+        T(f'tl.set("#cm{n}d",{{opacity:0}},{risp:.3f});'
+          f'tl.fromTo("#cm{n}rb",{{opacity:0,scale:.45}},{{opacity:1,scale:1,duration:.4,ease:"back.out(1.7)",immediateRender:false}},{risp:.3f});'
+          f'tl.fromTo("#cm{n}rt",{{opacity:0,x:{P(-16)}}},{{opacity:1,x:0,duration:.3,ease:"power3.out",immediateRender:false}},{risp + 0.03:.3f});')
+        if chip_t:
+            T(f'tl.fromTo("#cm{n}ch",{{opacity:0,scale:.6}},{{opacity:1,scale:1,duration:.4,ease:"back.out(2.4)",immediateRender:false}},{link:.3f});')
+            if a - (link + 0.14) > 0.3:
+                T(f'tl.to("#cm{n}sh",{{x:"220%",duration:{min(.55, a - link - .3):.3f},ease:"power2.inOut"}},{link + 0.14:.3f});')
+            tpulse, k = link + 0.5, 0
+            while tpulse + 0.62 < a - 0.25 and k < 3:   # "toccami": il bottone pulsa piano
+                T(f'tl.to("#cm{n}ch",{{scale:1.05,duration:.14,ease:"power2.out"}},{tpulse:.3f});tl.to("#cm{n}ch",{{scale:1,duration:.36,ease:"back.out(2)"}},{tpulse + 0.145:.3f});')
+                tpulse, k = tpulse + 1.1, k + 1
+        # uscita
+        T(f'tl.to(["#cm{n}p","#cm{n}r","#cm{n}filo"],{{opacity:0,y:{P(18)},filter:"blur(6px)",duration:.22,ease:"power2.in"}},{a - 0.25:.3f});'
+          f'tl.to("#cm{n}seat",{{opacity:0,duration:.25}},{a - 0.25:.3f});tl.set("#cm{n}",{{opacity:0}},{a:.3f});')
+        if push > 1.001:   # inquadratura stretta: l'immagine sale come quando si apre la tastiera, e torna giù alla fine
+            T(f'tl.set("#cam",{{transformOrigin:"540px 1920px"}},{max(da - 0.09, 0):.3f});'
+              f'tl.to("#cam",{{scale:{push:.4f},duration:.9,ease:"power3.inOut"}},{max(da - 0.08, 0):.3f});'
+              f'tl.to("#cam",{{scale:1,duration:.4,ease:"power3.inOut"}},{a - 0.42:.3f});'
+              f'tl.set("#cam",{{transformOrigin:"540px 960px"}},{a:.3f});')
         self.nascondi.append((da, a))
 
     def numero(self, e, faccia):
@@ -1713,9 +1837,7 @@ class Reel:
                        f'tl.set("#sg{n}b",{{backgroundColor:"#EFEFEF",color:"#111"}},{tocco + 0.02:.3f});'
                        f'tl.set("#sg{n}s",{{display:"none"}},{tocco + 0.02:.3f});tl.set("#sg{n}t",{{display:"inline"}},{tocco + 0.02:.3f});'
                        f'tl.to("#sg{n}",{{opacity:0,y:30,duration:0.25,ease:"power2.in"}},{a - 0.25:.3f});')
-        self.suono("pop", da, 0.25)
-        self.suono_libreria("hyperframes/click-soft.mp3", tocco - 0.05, 0.5)   # il tocco sul tasto
-        self.nascondi.append((da, a))
+        self.nascondi.append((da, a))   # silenzioso (19/12/2026)
 
     def mappa(self, e, faccia):
         """Mappa: per un negozio, uno studio, un locale. Quando dici dove si trova, dal basso sale una scheda con la

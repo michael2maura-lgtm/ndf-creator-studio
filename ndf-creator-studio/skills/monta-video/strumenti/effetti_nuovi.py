@@ -116,9 +116,7 @@ def carrello(r, e, faccia):
                 f'tl.set("#nc{n}s",{{textContent:"Aggiunto ✓"}},{t + 0.05:.3f});tl.set("#nc{n}b",{{className:"nx-bot fatto"}},{t + 0.05:.3f});'
                 f'tl.to("#nc{n}d",{{opacity:0,duration:.2}},{t + 0.3:.3f});'
                 f'tl.fromTo("#nc{n}n",{{scale:0}},{{scale:1,duration:.3,ease:"back.out(3)",immediateRender:false}},{t + 0.1:.3f});')
-    r.suono("click", t, 0.4)
-    r.suono_libreria("hyperframes/chime.mp3", t + 0.1, 0.25)
-    r.nascondi.append((da, a))
+    r.nascondi.append((da, a))   # silenzioso (19/12/2026)
 
 
 def sondaggio(r, e, faccia):

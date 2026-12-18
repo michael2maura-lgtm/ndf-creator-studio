@@ -32,7 +32,7 @@ CATALOGO = {
     "luce": {"nome": "Luce", "gruppo": "Parole forti", "per": "Un momento serio, una frase importante",
              "descrizione": "La stanza va al buio e fuori fuoco, resti tu nella luce e le parole importanti compaiono."},
     "commento": {"nome": "Commenta la parola", "gruppo": "Chiusura", "per": "Chiusura: commenta INFO",
-                 "descrizione": "Sotto il mento la parola si scrive come un commento, parte con il cuore e arriva la tua risposta."},
+                 "descrizione": "Sotto il mento sale il campo dei commenti: la parola si scrive, si preme invia, arriva il cuore e poi la tua risposta con il bottone nel tuo colore."},
     "numero": {"nome": "Numero gigante", "gruppo": "Numeri", "per": "Un numero importante",
                "descrizione": "Il numero che dici compare enorme sul petto, con una riga piccola sotto che cambia."},
     "etichette": {"nome": "Fermo con etichette", "gruppo": "Tu", "per": "Spiegare chi sei o cosa c'è in scena",

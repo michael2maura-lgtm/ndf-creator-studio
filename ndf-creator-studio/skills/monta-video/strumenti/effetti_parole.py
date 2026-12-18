@@ -237,7 +237,7 @@ def tasti(r, e, faccia):
     for i in range(q):
         t = td + i * 0.09
         T(f'tl.fromTo("#et{n}k{i}",{{opacity:1,y:-1500,rotation:{giri[i % 8]}}},{{y:0,rotation:{giri[i % 8] // 9},duration:.7,ease:"bounce.out",immediateRender:false}},{t:.3f});')
-        r.suono_libreria("hyperframes/key-press.mp3", t + 0.35, 0.45)
+        # silenzioso (19/12/2026): niente tasti che battono
     T(f'tl.to("[id^=et{n}k]",{{y:900,rotation:"+=40",duration:.45,ease:"power2.in",stagger:.04}},{a - 0.45:.3f});'
       f'tl.set("#et{n}",{{opacity:0}},{a:.3f});')
     r.nascondi.append((da, a))
