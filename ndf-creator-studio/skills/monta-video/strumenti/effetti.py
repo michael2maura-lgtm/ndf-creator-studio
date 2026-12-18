@@ -38,7 +38,7 @@ CATALOGO = {
     "etichette": {"nome": "Fermo con etichette", "gruppo": "Tu", "per": "Spiegare chi sei o cosa c'è in scena",
                   "descrizione": "L'immagine si ferma mentre continui a parlare e delle etichette numerate ti indicano."},
     "neon": {"nome": "Insegna al neon", "gruppo": "Parole forti", "per": "Una frase da ricordare",
-             "descrizione": "La frase, scritta a mano, si accende come un neon sul muro accanto a te e la stanza si abbassa."},
+             "descrizione": "La frase, scritta a mano, si accende come un neon nel tuo colore sul muro accanto a te e la stanza si abbassa."},
     "percorso": {"nome": "Percorso", "gruppo": "Elenchi", "per": "Un metodo, dei passaggi",
                  "descrizione": "Si passa a un fondo scuro: un titolo in corsivo e i passi che scendono uno sotto l'altro, uniti da una linea."},
     "numero_dietro": {"nome": "Numero dietro la testa", "gruppo": "Elenchi", "per": "Uno, due, tre: i punti di un elenco",

@@ -798,7 +798,6 @@ class Reel:
                         f'{testo}</div>')
             self.tl.append(f'tl.fromTo("#a{n}n{j}",{{opacity:1,clipPath:"inset(0 100% 0 0)"}},{{opacity:1,clipPath:"inset(0 0% 0 0)",'
                            f'duration:0.5,ease:"none",immediateRender:false}},{max(quando, t + 0.35):.3f});')
-            self.suono_libreria("mixkit/matita.mp3", max(quando, t + 0.35), 0.35)
         self.corpo.append(f'<div class="pagina" id="a{n}" style="background-color:{pagina}"><div class="raggi"></div>'
                           f'<img class="adesivo" id="a{n}s" src="assets/{nome}" style="left:{sx:.0f}px;top:{sy:.0f}px;'
                           f'width:{w:.0f}px;height:{h:.0f}px">{segni}{freccia}'
@@ -812,16 +811,12 @@ class Reel:
         if timbro:
             self.tl.append(f'tl.fromTo("#a{n}t",{{opacity:0,scale:2.2,rotation:-14}},{{opacity:1,scale:1,rotation:-8,duration:0.18,'
                            f'ease:"power4.in",immediateRender:false}},{t + 0.25:.3f});')
-            self.suono("impatto", t + 0.43, 0.35)
         self.tl.append(f'tl.set("#a{n}",{{opacity:1}},{t:.3f});'
                        f'tl.fromTo("#a{n}s",{{scale:1.25,rotation:-12}},{{scale:1,rotation:-4,duration:0.28,ease:"back.out(2)",immediateRender:false}},{t:.3f});')
-        self.flash(t, 0.6, "#FFFFFF")
-        self.suono_libreria("mixkit/scatto-foto.mp3", t - 0.05, 0.45)
-        self.suono("pop", t + 0.12, 0.45)
+        self.flash(t, 0.6, "#FFFFFF")   # silenzioso (Michael, 08/12/2026)
         if fine < self.D - 0.1:
             self.tl.append(f'tl.to("#a{n}s",{{y:-1500,rotation:-25,duration:0.35,ease:"power3.in"}},{fine - 0.35:.3f});'
                            f'tl.set("#a{n}",{{opacity:0}},{fine:.3f});')
-            self.suono("transizione", fine - 0.35, 0.35)
         self.nascondi.append((t, fine))
 
     def viso(self, faccia, t):
@@ -1274,10 +1269,11 @@ class Reel:
         All'inizio è spenta, poi si accende sfarfallando, la stanza si abbassa e il muro attorno prende la sua luce.
         Tu resti davanti (ritaglio): se muovi le mani passano sopra la scritta.
         e = {"da": quando compare spenta, "quando": quando si accende (facoltativo), "a": quando si spegne,
-        "testo": "più semplice" (2-3 parole: l'ultima va sulla seconda riga, sottolineata), "colore": "#FFD84A"}."""
+        "testo": "più semplice" (2-3 parole: l'ultima va sulla seconda riga, sottolineata), "colore": "#FFD84A" (facoltativo:
+        senza, il colore del brand; se lo stile non ne ha, giallo)}. Silenziosa (15/12/2026)."""
         da, a, testo = e["da"], e["a"], e["testo"].strip()
         quando = e.get("quando", da + 0.8)
-        col = e.get("colore", "#FFD84A")
+        col = e.get("colore")   # deciso più sotto: il colore del brand se si legge sul muro, sennò giallo
         shutil.copy2(os.path.join(STUDIO, "font", "IndieFlower.ttf"), os.path.join(self.assets, "IndieFlower.ttf"))
         sel = self.ritaglio(da, a)
         parole = testo.split()
@@ -1299,6 +1295,9 @@ class Reel:
             larg = lungo * dim * 0.46 + dim * 0.6
             x = (1080 - larg) / 2
             y = max(vera - dim * 1.25, 200)
+        if not col:   # il neon si legge sempre grazie al bagliore: il colore del brand, sennò giallo
+            c = self.stile.get("colori", {})
+            col = c.get("accento_luce") or c.get("accento") or "#FFD84A"
         def insegna(classe, stile=""):
             r2 = (f'<br><span class="ne-r2">{html.escape(righe[1])}<i class="ne-sott"></i></span>' if len(righe) > 1 else "")
             return f'<div class="{classe}"{stile}>{html.escape(righe[0])}{r2}</div>'
@@ -1318,8 +1317,7 @@ class Reel:
           f'tl.fromTo("#ne{n}a",{{opacity:0}},{{opacity:0.6,duration:0.5,immediateRender:false}},{quando + 0.1:.3f});'
           f'tl.fromTo(["#bg","{sel}"],{{filter:"brightness(1) saturate(1)"}},{{filter:"{stanza}",duration:0.55,ease:"power1.inOut",immediateRender:false}},{quando + 0.2:.3f});'
           f'tl.to(["#ne{n}","#ne{n}a"],{{opacity:0,duration:0.25}},{a - 0.25:.3f});'
-          f'tl.to(["#bg","{sel}"],{{filter:"brightness(1) saturate(1)",duration:0.25}},{a - 0.25:.3f});')
-        self.suono("glitch", quando, 0.25)
+          f'tl.to(["#bg","{sel}"],{{filter:"brightness(1) saturate(1)",duration:0.25}},{a - 0.25:.3f});')   # silenziosa
 
     def percorso(self, e):
         """Percorso su carta: taglio netto su un fondo verde scurissimo e il metodo si costruisce dall'alto in basso:
