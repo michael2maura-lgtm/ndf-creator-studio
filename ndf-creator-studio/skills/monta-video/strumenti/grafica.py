@@ -941,7 +941,6 @@ class Reel:
                 self.tl.append(f'tl.fromTo("#{i}",{{opacity:0,scale:1.08}},{{opacity:1,scale:1,duration:0.45,ease:"power2.out",immediateRender:false}},{t:.3f});')
             else:       # gli altri arrivano di taglio, con una piccola spinta
                 self.tl.append(f'tl.fromTo("#{i}",{{opacity:1,scale:1.06}},{{opacity:1,scale:1,duration:0.5,ease:"power2.out",immediateRender:false}},{t:.3f});')
-                self.suono_libreria("hyperframes/whoosh-short.mp3", t - 0.1, 0.15)
             if j + 1 < len(ids):
                 self.tl.append(f'tl.set("#{i}",{{opacity:0}},{fine + 0.04:.3f});')
             else:
@@ -957,10 +956,7 @@ class Reel:
                 self.corpo.append(f'<div class="sc-com" id="sco{m}x{j}" style="top:{min(max(y, 250), 1300)}px;transform:rotate({g}deg)">{html.escape(testo)}</div>')
                 self.tl.append(f'tl.fromTo("#sco{m}x{j}",{{opacity:0,scale:0.85,y:30}},{{opacity:1,scale:1,y:0,duration:0.3,ease:"back.out(1.7)",immediateRender:false}},{t:.3f});'
                                f'tl.to("#sco{m}x{j}",{{opacity:0,y:-20,duration:0.2,ease:"power2.in"}},{fine - 0.2:.3f});')
-                self.suono("pop", t, 0.25)
-        self.suono("transizione", da, 0.35)
-        self.suono("transizione", a - 0.4, 0.3)
-        self.nascondi.append((da, a))
+        self.nascondi.append((da, a))   # silenzioso (18/12/2026)
 
     def luce(self, e, faccia):
         """Luce: la stanza va quasi al buio e fuori fuoco, resti tu in un cerchio di luce, e fino a tre parole
@@ -2175,8 +2171,11 @@ class Reel:
         cart = os.path.dirname(self.reel)
         copertine = []
         for k, f in enumerate(e.get("immagini", [])[:7]):
-            src = trova(f) if not os.path.isabs(f) else f
-            if src and os.path.exists(src):
+            # come lo schermo: il file dato, nel lavoro, in DATI/immagini o DATI/clip (prima lo cercava tra i suoni e
+            # fermava tutto il montaggio, 18/12/2026)
+            src = next((q for q in (f, os.path.join(cart, f), os.path.join(DATI, "immagini", f), os.path.join(DATI, "clip", f))
+                        if os.path.isfile(q)), None)
+            if src:
                 dest = f"orbita-{k}.jpg"
                 subprocess.run([FFMPEG, "-v", "error", "-y", "-i", src, "-vf", "scale=300:534:force_original_aspect_ratio=increase,crop=300:534",
                                 "-frames:v", "1", os.path.join(self.assets, dest)], check=True)
@@ -2208,8 +2207,7 @@ class Reel:
         giri = e.get("giri", 1)
         self.tl.append(f'tl.set("{sel}",{{opacity:1}},{da:.3f});tl.set("{sel}",{{opacity:0}},{a:.3f});'
                        f'tl.set("#ob{n}",{{opacity:1}},{da:.3f});tl.set("#ob{n}",{{opacity:0}},{a:.3f});'
-                       f'orbita("#ob{n}",{cx:.0f},{cy:.0f},{da:.3f},{a:.3f},{giri});')
-        self.suono("transizione", da, 0.3)
+                       f'orbita("#ob{n}",{cx:.0f},{cy:.0f},{da:.3f},{a:.3f},{giri});')   # silenziosa (18/12/2026)
 
     def app(self, e, faccia):
         """Tu davanti allo schermo di un'app: scende dall'alto fino al petto, tu resti davanti (ritaglio) e lo schermo

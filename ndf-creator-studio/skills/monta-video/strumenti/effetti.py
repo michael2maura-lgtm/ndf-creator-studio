@@ -109,7 +109,7 @@ CATALOGO = {
     "fondo": {"nome": "Sfondo nuovo", "gruppo": "Tu", "per": "Un pezzo del video da far risaltare, un elenco, un cambio di tono",
               "descrizione": "Ti stacca dallo sfondo: diventi più piccolo in basso, con un bordino bianco, davanti a un fondo colorato."},
     "icona": {"nome": "Disegno che si muove", "gruppo": "Mostrare qualcosa", "per": "Una parola che si può disegnare: tempo, no, fatto, soldi",
-              "descrizione": "Accanto alla testa un disegno animato: l'orologio che gira, la X rossa, la spunta, i soldi che cadono."},
+              "descrizione": "Accanto alla testa un disegno fatto a mano che si disegna da solo e trema piano (l'orologio, la X, la spunta, i soldi), e attorno a te una riga bianca che trema."},
     "pila": {"nome": "Elenco che si costruisce", "gruppo": "Elenchi", "per": "Tre o quattro cose dette di fila",
              "descrizione": "Le parole entrano una sotto l'altra mentre le dici, a colori alternati; l'ultima su una targa."},
     "schermata": {"nome": "Schermata a colore", "gruppo": "Parole forti", "per": "Una frase secca, un no, un colpo",
@@ -246,6 +246,8 @@ NASCOSTI |= {"barra", "scontrino", "voto"}
 NASCOSTI |= {"classifica", "colpiti", "schede", "sondaggio"}
 # Effetti sulla scena: Muro di reel non ha un riferimento buono (Michael, 15/12/2026). Resta nel motore.
 NASCOSTI |= {"mosaico"}
+# Far vedere: senza un riferimento buono e quasi tutti con foto vere (Michael, 18/12/2026). Restano nel motore.
+NASCOSTI |= {"polaroid", "carosello", "caduta", "immagini"}
 
 # Pezzi di un modello, non effetti da scegliere: la pagina Effetti non li mostra e il motore li usa sempre quando
 # sono nello stile.json del modello. Il B-roll è di nuovo un effetto da scegliere (Michael, 2026-11-30); resta anche

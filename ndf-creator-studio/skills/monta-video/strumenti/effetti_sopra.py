@@ -17,7 +17,8 @@ Nel piano (tempi del video TAGLIATO):
      la persona staccata dallo sfondo (ritaglio.py, lento: mezzo minuto per secondo), più piccola in basso con un
      bordino bianco, davanti a un fondo nuovo; sopra resta mezzo schermo libero per le scritte (forte, pila).
      Su "carta" (chiaro) usa solo targhe, non parole giganti bianche.
- {"tipo": "icona", "da", "a", "icona": "orologio" | "x" | "spunta" | "soldi" | "cuore" | "fulmine", "lato": "destra" | "sinistra"}
+ {"tipo": "icona", "da", "a", "icona": "orologio" | "x" | "spunta" | "soldi" | "cuore" | "fulmine", "lato": "destra" | "sinistra",
+  "bordo": true (la riga bianca che trema attorno a te; false per toglierla)}
  {"tipo": "icona", "da", "a", "emoji": "🏠"}     la riserva quando non c'è un disegno animato adatto: un'emoji che salta fuori
      un disegno animato accanto alla testa che fa vedere la parola detta: l'orologio con le lancette che girano
      ("5 minuti", "tre ore"), la X rossa che si disegna ("non serve", "niente"), la spunta ("fatto"), i soldi che
@@ -273,13 +274,53 @@ def _emoji_png(r, emoji):
 _TRATTO = 'fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"'
 
 
+def _schizzo(punti, chiuso, rnd, scossa=3.2):
+    """Un tratto a mano: tra un punto e l'altro tanti passetti con un piccolo tremolio (ogni versione diversa)."""
+    pts = punti + punti[:1] if chiuso else punti
+    out = []
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        passi = max(int(((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5 / 9), 1)
+        for k in range(passi):
+            t = k / passi
+            out.append((x1 + (x2 - x1) * t + rnd.uniform(-scossa, scossa), y1 + (y2 - y1) * t + rnd.uniform(-scossa, scossa)))
+    out.append(out[0] if chiuso else (pts[-1][0] + rnd.uniform(-scossa, scossa), pts[-1][1] + rnd.uniform(-scossa, scossa)))
+    return "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in out)
+
+
+def _cerchio(cx, cy, raggio, n=28):
+    import math
+    return [(cx + raggio * math.cos(2 * math.pi * j / n), cy + raggio * math.sin(2 * math.pi * j / n)) for j in range(n)]
+
+
+def _disegno(k):
+    """I tratti di ogni disegno (in un riquadro 200x200): [(punti, chiuso, "fermo" | "lancetta")]."""
+    import math
+    if k == "orologio":
+        return ([(_cerchio(100, 100, 74), True, "fermo")]
+                + [([(100 + 60 * math.sin(math.radians(g)), 100 - 60 * math.cos(math.radians(g))),
+                     (100 + 70 * math.sin(math.radians(g)), 100 - 70 * math.cos(math.radians(g)))], False, "fermo") for g in range(0, 360, 90)]
+                + [([(100, 100), (100, 48)], False, "lancetta"), ([(100, 100), (132, 112)], False, "fermo")])
+    if k == "x":
+        return [(_cerchio(100, 100, 74), True, "fermo"), ([(66, 66), (134, 134)], False, "fermo"), ([(134, 66), (66, 134)], False, "fermo")]
+    if k == "soldi":
+        return [([(22, 58), (178, 58), (178, 142), (22, 142)], True, "fermo"), (_cerchio(100, 100, 26, 18), True, "fermo"),
+                ([(40, 76), (52, 76)], False, "fermo"), ([(148, 124), (160, 124)], False, "fermo")]
+    if k == "cuore":
+        pts = [(100 + 5.2 * 16 * math.sin(t) ** 3, 92 - 5.0 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)))
+               for t in [2 * math.pi * j / 32 for j in range(32)]]
+        return [(pts, True, "fermo")]
+    if k == "fulmine":
+        return [([(118, 14), (48, 112), (94, 112), (78, 186), (156, 84), (108, 84)], True, "fermo")]
+    return [(_cerchio(100, 100, 74), True, "fermo"), ([(60, 104), (88, 132), (144, 70)], False, "fermo")]   # spunta
+
+
 def icona(r, e, faccia):
-    """Disegni animati fatti da noi: ogni icona ha il suo movimento e il suo suono."""
+    """Disegno che si muove (rifatto il 18/12/2026): accanto alla testa un disegnino fatto a mano (orologio, X, spunta,
+    soldi, cuore, fulmine) che si disegna da solo e poi "bolle" (le linee tremano piano, come un cartone animato
+    disegnato a mano), e attorno a te una riga bianca che trema allo stesso modo. Colore del brand se si legge,
+    sennò bianco. Silenzioso. "emoji": la riserva, un'emoji che salta fuori."""
+    import random
     n, da, a = len(r.corpo), e["da"], e["a"]
-    c1, c2 = _colori(r)
-    su_fondo = any(x <= da < z for x, z in getattr(r, "su_fondo", []))
-    y = 640 if su_fondo else int(max(faccia["occhi"] - 120, 430))
-    x = 50 if e.get("lato") == "sinistra" else 740
     if e.get("emoji"):   # la riserva: qualsiasi cosa si dica c'è un'emoji; salta fuori, rimbalza e oscilla piano
         nome = _emoji_png(r, e["emoji"])
         if not nome:
@@ -290,48 +331,51 @@ def icona(r, e, faccia):
         r.tl.append(f'tl.fromTo("#ei{n}",{{opacity:0,scale:.2,rotation:-30,y:60}},{{opacity:1,scale:1,rotation:0,y:0,duration:.45,ease:"back.out(2.6)",immediateRender:false}},{da:.3f});'
                     f'tl.to("#ei{n}",{{rotation:8,duration:.35,repeat:{max(int((a - da - 0.6) / 0.35), 1)},yoyo:true,ease:"sine.inOut"}},{da + 0.45:.3f});'
                     f'tl.to("#ei{n}",{{opacity:0,scale:.5,duration:.2}},{a - 0.2:.3f});')
-        r.suono("pop", da, 0.25)
         return
     k = e.get("icona", "spunta")
-    ombra = "filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))"
+    lato = "sinistra" if e.get("lato") == "sinistra" else "destra"
+    cima = faccia["occhi"] - (faccia["mento"] - faccia["occhi"]) * 0.95
+    dim = 230
+    y = int(max(cima - 150, 230))
+    x = 30 if lato == "sinistra" else 1080 - dim - 30
+    c = r.stile.get("colori", {})
+    col = r.colore_leggibile(da + 0.3, (x, y, x + dim, y + dim), c.get("accento_luce") or c.get("accento") or "#FFFFFF",
+                             c.get("accento") or "#FFFFFF")
+    tratti = _disegno(k)
+    versioni = []
+    for v in range(3):   # tre versioni appena diverse: alternandole le linee "bollono"
+        rnd = random.Random(31 * n + v)
+        pezzi = []
+        for j, (punti, chiuso, ruolo) in enumerate(tratti):
+            d = _schizzo(punti, chiuso, rnd)
+            gira = f' class="ei{n}l"' if ruolo == "lancetta" else ""
+            pezzi.append(f'<path{gira} d="{d}" pathLength="1" fill="none" stroke="{col}" stroke-width="10" '
+                         f'stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray:1;stroke-dashoffset:1"/>')
+        versioni.append(f'<g id="ei{n}v{v}" style="opacity:{1 if v == 0 else 0}">{"".join(pezzi)}</g>')
+    r.corpo.append(f'<svg id="ei{n}" viewBox="0 0 200 200" width="{dim}" height="{dim}" style="position:absolute;left:{x}px;top:{y}px;'
+                   f'z-index:32;opacity:0;overflow:visible;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))">{"".join(versioni)}</svg>')
+    T = r.tl.append
+    T(f'tl.set("#ei{n}",{{opacity:1}},{da:.3f});'
+      f'tl.to("#ei{n} path",{{strokeDashoffset:0,duration:.45,stagger:.06,ease:"power1.inOut"}},{da:.3f});')
     if k == "orologio":
-        svg = (f'<circle cx="100" cy="100" r="84" fill="{c2}" stroke="#fff" stroke-width="10"/>'
-               + "".join(f'<path d="M100 26v14" stroke="#fff" stroke-width="7" stroke-linecap="round" transform="rotate({g} 100 100)"/>' for g in range(0, 360, 30))
-               + f'<path id="ei{n}m" d="M100 100V44" stroke="#fff" stroke-width="9" stroke-linecap="round"/>'
-               + f'<path id="ei{n}h" d="M100 100h34" stroke="#fff" stroke-width="11" stroke-linecap="round"/><circle cx="100" cy="100" r="9" fill="#fff"/>')
-        mov = (f'tl.fromTo("#ei{n}m",{{rotation:0}},{{rotation:1080,svgOrigin:"100 100",duration:{a - da:.2f},ease:"power2.out",immediateRender:false}},{da:.3f});'
-               f'tl.fromTo("#ei{n}h",{{rotation:0}},{{rotation:90,svgOrigin:"100 100",duration:{a - da:.2f},ease:"power2.out",immediateRender:false}},{da:.3f});')
-        suono = ("click", 0.2)   # un clic breve: la tastiera copriva la voce (Michael)
-    elif k == "x":
-        svg = (f'<circle cx="100" cy="100" r="84" fill="#E5322D" stroke="#fff" stroke-width="10"/>'
-               f'<path id="ei{n}a" d="M66 66L134 134" {_TRATTO} stroke-width="20" stroke-dasharray="100" stroke-dashoffset="100"/>'
-               f'<path id="ei{n}b" d="M134 66L66 134" {_TRATTO} stroke-width="20" stroke-dasharray="100" stroke-dashoffset="100"/>')
-        mov = (f'tl.to("#ei{n}a",{{strokeDashoffset:0,duration:.15}},{da + 0.15:.3f});tl.to("#ei{n}b",{{strokeDashoffset:0,duration:.15}},{da + 0.3:.3f});'
-               f'tl.fromTo("#ei{n}",{{x:0}},{{keyframes:[{{x:-14,duration:.05}},{{x:14,duration:.05}},{{x:-8,duration:.05}},{{x:0,duration:.05}}],immediateRender:false}},{da + 0.45:.3f});')
-        suono = ("glitch", 0.3)
-    elif k == "soldi":
-        svg = "".join(f'<g id="ei{n}s{j}"><rect x="{30 + j * 22}" y="40" width="96" height="54" rx="8" fill="#2E9E5B" stroke="#fff" stroke-width="6"/>'
-                      f'<circle cx="{78 + j * 22}" cy="67" r="13" fill="none" stroke="#fff" stroke-width="5"/></g>' for j in range(3))
-        mov = "".join(f'tl.fromTo("#ei{n}s{j}",{{y:-160,rotation:{-20 + j * 20},opacity:0}},{{y:{j * 30},rotation:{-8 + j * 8},opacity:1,duration:.4,ease:"bounce.out",immediateRender:false}},{da + j * 0.15:.3f});' for j in range(3))
-        suono = ("ding", 0.25)
-    elif k == "cuore":
-        svg = f'<path id="ei{n}c" d="M100 170C40 125 20 95 20 65a40 40 0 0 1 80-8a40 40 0 0 1 80 8c0 30-20 60-80 105z" fill="#E5322D" stroke="#fff" stroke-width="9"/>'
-        mov = f'tl.fromTo("#ei{n}c",{{scale:1}},{{scale:1.15,svgOrigin:"100 100",duration:.25,repeat:{max(int((a - da) / 0.25) - 2, 1)},yoyo:true,immediateRender:false}},{da + 0.3:.3f});'
-        suono = ("pop", 0.25)
-    elif k == "fulmine":
-        svg = f'<path d="M118 14L44 112h48l-14 74 78-104h-50z" fill="#FFD23F" stroke="#fff" stroke-width="9" stroke-linejoin="round"/>'
-        mov = f'tl.fromTo("#ei{n}",{{filter:"brightness(3)"}},{{filter:"brightness(1)",duration:.3,immediateRender:false}},{da + 0.1:.3f});'
-        suono = ("impatto", 0.3)
-    else:   # spunta
-        svg = (f'<circle cx="100" cy="100" r="84" fill="#2E9E5B" stroke="#fff" stroke-width="10"/>'
-               f'<path id="ei{n}a" d="M58 104l28 28 58-62" {_TRATTO} stroke-width="20" stroke-dasharray="140" stroke-dashoffset="140"/>')
-        mov = f'tl.to("#ei{n}a",{{strokeDashoffset:0,duration:.3,ease:"power2.out"}},{da + 0.15:.3f});'
-        suono = ("ding", 0.25)
-    r.corpo.append(f'<svg id="ei{n}" viewBox="0 0 200 200" width="290" height="290" style="position:absolute;left:{x}px;top:{y}px;z-index:32;opacity:0;{ombra}">{svg}</svg>')
-    r.tl.append(f'tl.fromTo("#ei{n}",{{opacity:0,scale:.3,rotation:-25}},{{opacity:1,scale:1,rotation:0,duration:.35,ease:"back.out(2.2)",immediateRender:false}},{da:.3f});'
-                + mov + f'tl.to("#ei{n}",{{opacity:0,scale:.6,duration:.2}},{a - 0.2:.3f});')
-    r.suono("pop", da, 0.2)
-    r.suono(suono[0], da + 0.15, suono[1])
+        T(f'tl.fromTo(".ei{n}l",{{rotation:0}},{{rotation:720,svgOrigin:"100 100",duration:{a - da:.2f},ease:"power1.out",immediateRender:false}},{da:.3f});')
+    # le linee bollono: ogni 0,12 s si vede un'altra versione
+    passo, t, v = 0.12, da + 0.5, 0
+    while t < a - 0.2:
+        T(f'tl.set("#ei{n}v{v}",{{opacity:0}},{t:.3f});tl.set("#ei{n}v{(v + 1) % 3}",{{opacity:1}},{t:.3f});')
+        v, t = (v + 1) % 3, t + passo
+    T(f'tl.to("#ei{n}",{{opacity:0,scale:.7,transformOrigin:"50% 50%",duration:.2}},{a - 0.2:.3f});')
+    # la riga bianca attorno a te: la persona ritagliata con un bordo, che trema anche lui
+    if e.get("bordo", True):
+        sel = r.ritaglio(da, a)
+        bordi = ["4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff",
+                 "5px 1px 0 #fff) drop-shadow(-3px -1px 0 #fff) drop-shadow(1px 5px 0 #fff) drop-shadow(-1px -3px 0 #fff",
+                 "3px -1px 0 #fff) drop-shadow(-5px 1px 0 #fff) drop-shadow(-1px 3px 0 #fff) drop-shadow(1px -5px 0 #fff"]
+        T(f'tl.set("{sel}",{{opacity:1,filter:"drop-shadow({bordi[0]})"}},{da:.3f});tl.set("{sel}",{{opacity:0,filter:"none"}},{a:.3f});')
+        t, v = da + 0.12, 1
+        while t < a - 0.05:
+            T(f'tl.set("{sel}",{{filter:"drop-shadow({bordi[v]})"}},{t:.3f});')
+            v, t = (v + 1) % 3, t + 0.12
 
 
 TIPI = {"forte": forte, "pila": pila, "schermata": schermata, "fondo": fondo, "icona": icona, "numeri": numeri}
