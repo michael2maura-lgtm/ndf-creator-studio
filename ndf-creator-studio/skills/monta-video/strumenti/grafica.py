@@ -893,7 +893,8 @@ class Reel:
     def schermo(self, e, faccia):
         """Schermo dietro di te: diventi piccolo in basso e dietro di te, a tutto schermo, c'è la cosa di cui parli
         (un video o una foto). e = {"da", "a", "file": video o foto (in DATI/clip, DATI/immagini o del lavoro),
-        "lato": "destra" | "sinistra" | "centro"}.
+        "lato": "centro" (di serie) | "sinistra" | "destra"}. Il fondo è sfumato nei colori del brand, la cosa sta
+        in una finestra in alto e tu davanti, grande e ritagliato.
         Più sfondi che cambiano seguendo le parole (ogni 1-2 s, come si fa nei reel di racconto):
         "file": [["sfilata.mp4", 9.75], ["foto.jpg", 11.2], ...] (il secondo è quando entra; il primo entra a "da").
         Commenti della gente che compaiono sopra: "commenti": [["Testo del commento", secondo, y facoltativa], ...]
@@ -914,37 +915,125 @@ class Reel:
             return
         trovati.sort(key=lambda v: v[1])
         trovati[0] = (trovati[0][0], da)
+        # Rifatto il 19/12/2026 con le stesse regole del riferimento che piace a Michael (codice nostro):
+        # tu diventi piccolo in basso (la testa larga ~232 px, la testa a y ~1065), ritagliato, con un'ombra morbida;
+        # dietro, la cosa di cui parli: a tutto schermo se è verticale, in una carta con gli angoli tondi su un fondo
+        # scuro se è larga (schermate). Entrata in 8 fotogrammi (tu che rimpicciolisci, il fondo da sfocato a nitido),
+        # spinta lenta sulla cosa, cambio di colpo con un piccolo sobbalzo, uscita al contrario. Le parole che dici
+        # vanno sulla riga sopra la tua testa. Silenzioso.
+        W, H, T8 = 1080, 1920, 8 / 30
         n0 = len(self.camera)
+        # la posa: quanto rimpicciolire e dove mettere la persona
+        top = faccia["occhi"] - (faccia["mento"] - faccia["occhi"]) * 0.95
+        chin, base = faccia["mento"], 1920
+        head_w = max(faccia["destra"] - faccia["sinistra"], 200) * 0.78   # la faccia misurata è più larga della testa
+        head_cx = (faccia["destra"] + faccia["sinistra"]) / 2
+        s_look = 232 / head_w
+        s_need = (H + 8 - 1450) / max(1.0, base - chin)    # il bordo tagliato del corpo resta sotto lo schermo
+        sc = max(s_look, s_need)
+        y = min(max(1065 - sc * top, H + 8 - sc * base), 1450 - sc * chin)
+        if y + sc * top < 780:   # inquadratura stretta: la testa non sale oltre 780, si accetta il mento un po' più giù
+            sc = (H + 8 - 780) / max(base - top, 1)
+            y = 780 - sc * top
+        head_line = y + sc * top
+        cx = {"sinistra": 345, "destra": 735}.get(e.get("lato"), 540)
+        x = cx - sc * head_cx
+        cap_top = round(head_line - 118)
+        # le cose dietro
+        strati = []
         ids = []
         for j, (p, t) in enumerate(trovati):
             fine = trovati[j + 1][1] if j + 1 < len(trovati) else a
             i = f"sc{n0}x{j}"
             dest = f"schermo-{n0}-{j}{os.path.splitext(p)[1]}"
             shutil.copy2(p, os.path.join(self.assets, dest))
-            if p.lower().endswith((".mp4", ".mov", ".webm")):
-                dentro = (f'<video id="{i}" class="schermo" src="assets/{dest}" muted playsinline data-start="{t:.3f}" '
-                          f'data-media-start="0" data-duration="{fine - t:.3f}"></video>')
+            video = p.lower().endswith((".mp4", ".mov", ".webm", ".m4v"))
+            try:
+                if video:
+                    m = re.search(r"(\d{2,5})x(\d{2,5})", subprocess.run([FFMPEG, "-hide_banner", "-i", p], capture_output=True, text=True).stderr)
+                    sw, sh = (int(m.group(1)), int(m.group(2))) if m else (9, 16)
+                else:
+                    from PIL import Image
+                    sw, sh = Image.open(p).size
+            except Exception:
+                sw, sh = 9, 16
+            carta = e.get("modo", "auto") == "carta" or (e.get("modo", "auto") == "auto" and sw / sh > 0.8)
+            media_stile = "display:block;width:100%;height:100%;object-fit:cover"
+            media = (f'<video src="assets/{dest}" muted playsinline style="{media_stile}" data-start="{t:.3f}" data-media-start="0" '
+                     f'data-duration="{fine - t:.3f}"></video>' if video else f'<img src="assets/{dest}" style="{media_stile}">')
+            if carta:
+                ctop, zw = 240, W - 120
+                zh = cap_top - 34 - ctop
+                cw = min(zw, zh * sw / sh)
+                ch = cw * sh / sw
+                l, tt = (W - cw) / 2, ctop + (zh - ch) / 2
+                dentro = (f'<div style="position:absolute;inset:0;background:linear-gradient(160deg,#262a31 0%,#16181d 55%,#0d0e11 100%)"></div>'
+                          f'<div id="{i}p" style="position:absolute;inset:0;transform-origin:50% 40%">'
+                          f'<div id="{i}c" style="position:absolute;left:{l:.0f}px;top:{tt:.0f}px;width:{cw:.0f}px;height:{ch:.0f}px;border-radius:30px;'
+                          f'overflow:hidden;background:#15171b;transform-origin:50% 40%;box-shadow:0 40px 90px rgba(0,0,0,.55),0 6px 22px rgba(0,0,0,.35)">'
+                          f'{media}</div></div>')
+                spinta = 1 + 0.07 * 0.45
             else:
-                dentro = f'<img id="{i}" class="schermo" src="assets/{dest}">'
-            self.camera.insert(0, dentro)
-            ids.append((i, t, fine))
+                dentro = f'<div id="{i}p" style="position:absolute;inset:0;transform-origin:50% 40%">{media}</div>'
+                spinta = 1.07
+            strati.append(f'<div id="{i}" style="position:absolute;inset:0;overflow:hidden;background:#000;opacity:{1 if j == 0 else 0}">{dentro}</div>')
+            ids.append((i, t, fine, carta, spinta))
+        self.camera.insert(0, f'<div id="sc{n0}g" style="position:absolute;inset:0;z-index:2;opacity:0;transform-origin:50% 45%;background:#000">{"".join(strati)}</div>')
         sel = self.ritaglio(da - 0.1, a + 0.1)
-        taglio = min(faccia["mento"] + 380, 1919)  # la persona finisce con un taglio dritto, appoggiata al bordo
-        x = {"sinistra": 300, "centro": 540}.get(e.get("lato"), 780)
-        k = 0.56
-        self.tl.append(f'tl.set("{sel}",{{opacity:1,clipPath:"inset(0 0 {1920 - taglio:.0f}px 0)",transformOrigin:"540px {taglio:.0f}px"}},{da:.3f});'
-                       f'tl.to("{sel}",{{scale:{k},x:{x - 540},y:{1920 - taglio},duration:0.45,ease:"power3.inOut"}},{da:.3f});'
-                       f'tl.to("{sel}",{{scale:1,x:0,y:0,duration:0.4,ease:"power3.inOut"}},{a - 0.4:.3f});'
-                       f'tl.set("{sel}",{{opacity:0}},{a:.3f});')
-        for j, (i, t, fine) in enumerate(ids):
-            if j == 0:  # il primo sfondo entra morbido insieme a te che rimpicciolisci
-                self.tl.append(f'tl.fromTo("#{i}",{{opacity:0,scale:1.08}},{{opacity:1,scale:1,duration:0.45,ease:"power2.out",immediateRender:false}},{t:.3f});')
-            else:       # gli altri arrivano di taglio, con una piccola spinta
-                self.tl.append(f'tl.fromTo("#{i}",{{opacity:1,scale:1.06}},{{opacity:1,scale:1,duration:0.5,ease:"power2.out",immediateRender:false}},{t:.3f});')
-            if j + 1 < len(ids):
-                self.tl.append(f'tl.set("#{i}",{{opacity:0}},{fine + 0.04:.3f});')
-            else:
-                self.tl.append(f'tl.to("#{i}",{{opacity:0,duration:0.4}},{a - 0.4:.3f});')
+        T = self.tl.append
+        posa = f"x:{x:.1f},y:{y:.1f},scale:{sc:.4f}"
+        T(f'tl.set("{sel}",{{opacity:1,transformOrigin:"0 0",filter:"drop-shadow(0 10px 34px rgba(0,0,0,.35))"}},{da:.3f});'
+          f'tl.fromTo("{sel}",{{x:0,y:0,scale:1}},{{{posa},duration:{T8:.4f},ease:"power3.out",immediateRender:false}},{da:.3f});'
+          f'tl.set("#sc{n0}g",{{opacity:1}},{da:.3f});'
+          f'tl.fromTo("#sc{n0}g",{{scale:1.12,filter:"blur(14px)"}},{{scale:1,filter:"blur(0px)",duration:{T8:.4f},ease:"power2.out",immediateRender:false}},{da:.3f});'
+          f'tl.set("#sc{n0}g",{{filter:"none"}},{da + T8 + 0.01:.3f});'
+          f'tl.fromTo("{sel}",{{{posa}}},{{x:0,y:0,scale:1,duration:{T8:.4f},ease:"power3.in",immediateRender:false}},{a - T8:.3f});'
+          f'tl.fromTo("#sc{n0}g",{{scale:1,filter:"blur(0px)"}},{{scale:1.12,filter:"blur(14px)",duration:{T8:.4f},ease:"power2.in",immediateRender:false}},{a - T8:.3f});'
+          f'tl.set("#sc{n0}g",{{opacity:0}},{a:.3f});tl.set("{sel}",{{opacity:0,filter:"none"}},{a:.3f});')
+        for j, (i, t, fine, carta, spinta) in enumerate(ids):
+            if j:   # cambio di colpo, con un piccolo sobbalzo di tutto
+                T(f'tl.set("#{i}",{{opacity:1}},{t:.3f});'
+                  f'tl.fromTo("#sc{n0}g",{{scale:1.045}},{{scale:1,duration:.3,ease:"power2.out",immediateRender:false}},{t:.3f});')
+            if carta:
+                T(f'tl.fromTo("#{i}c",{{y:46,scale:.95}},{{y:0,scale:1,duration:.36,ease:"power3.out",immediateRender:false}},{t:.3f});')
+            T(f'tl.fromTo("#{i}p",{{scale:1}},{{scale:{spinta:.4f},duration:{fine - t:.3f},ease:"none",immediateRender:false}},{t:.3f});')
+        # le parole che dici, sulla riga sopra la testa (i sottotitoli normali qui si tolgono: andrebbero sulla faccia)
+        try:
+            parole = [w for w in json.load(open(os.path.join(cart, "parole.json")))
+                      if da + T8 <= float(w["da"]) < a - T8 - 0.1]
+        except Exception:
+            parole = []
+        if parole:
+            self.font_extra("InterTight.ttf")
+            righe, cur = [], []
+            for w in parole:
+                if cur and (len(cur) >= 3 or cur[-1]["testo"].rstrip()[-1:] in ".,!?" or float(w["da"]) - float(cur[-1]["da"]) > 0.66):
+                    righe.append(cur)
+                    cur = []
+                cur.append(w)
+            if cur:
+                righe.append(cur)
+            m = len(self.corpo)
+            for g, riga in enumerate(righe):
+                testo = [html.escape(w["testo"].lower().strip(' .,!?;:"()')) for w in riga]
+                dim = min(76, int((W - 70) / (len(" ".join(testo)) * 0.47 + 1)))
+                t0 = float(riga[0]["da"]) - 0.03
+                fine = min(float(riga[-1]["da"]) + 1.0, a - T8 + 0.07,
+                           float(righe[g + 1][0]["da"]) - 0.03 if g + 1 < len(righe) else a)
+                # sopra una cosa a tutto schermo (spesso chiara) le parole vanno su una targhetta scura, sennò non si leggono
+                su_pieno = not next((c for (_, ti, fi, c, _) in ids if ti <= t0 + 0.03 < fi), True)
+                targa = "background:#0d0d10;padding:10px 16px 16px;margin:0 -10px;border-radius:20px;" if su_pieno else ""
+                spans = " ".join(f'<span id="scw{m}_{g}_{k}" style="display:inline-block;opacity:0;transform-origin:50% 60%;{targa}">{t}</span>'
+                                 for k, t in enumerate(testo))
+                self.corpo.append(f'<div id="scr{m}_{g}" style="position:absolute;left:35px;right:35px;top:{cap_top}px;z-index:30;text-align:center;'
+                                  f"font-family:'Inter Tight';font-weight:800;letter-spacing:-.04em;line-height:1;font-size:{dim}px;color:#fff;"
+                                  f'white-space:nowrap;text-shadow:0 4px 22px rgba(0,0,0,.8),0 1px 4px rgba(0,0,0,.7);opacity:0">{spans}</div>')
+                T(f'tl.set("#scr{m}_{g}",{{opacity:1}},{t0:.3f});tl.set("#scr{m}_{g}",{{opacity:0}},{fine:.3f});')
+                ultimo = t0
+                for k, w in enumerate(riga):
+                    ultimo = max(float(w["da"]) - 0.03, ultimo + (0.04 if k else 0))
+                    T(f'tl.fromTo("#scw{m}_{g}_{k}",{{opacity:0,scale:1.22,filter:"blur(12px)"}},{{opacity:1,scale:1,filter:"blur(0px)",'
+                      f'duration:.17,ease:"power3.out",immediateRender:false}},{ultimo:.3f});')
         com = sorted(([str(c[0]), float(c[1]), int(c[2]) if len(c) > 2 else 330] for c in e.get("commenti", [])
                       if da <= float(c[1]) < a - 0.5), key=lambda c: c[1])
         if com:

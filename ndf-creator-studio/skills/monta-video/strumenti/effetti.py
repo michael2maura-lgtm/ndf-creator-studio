@@ -28,7 +28,7 @@ CATALOGO = {
     "zoom": {"nome": "Zoom sul viso", "gruppo": "Tu", "per": "Ganci, parole forti, tenere l'attenzione",
              "descrizione": "Zoom che mirano al tuo viso: uno lento che entra, uno di scatto con la scia, uno che torna indietro."},
     "schermo": {"nome": "Sfondo dietro di me", "gruppo": "Mostrare qualcosa", "per": "Mostrare quello di cui parli",
-                "descrizione": "Diventi piccolo in basso e dietro di te, a tutto schermo, passano i video e le foto di cui parli, uno dopo l'altro; sopra possono comparire i commenti della gente."},
+                "descrizione": "La stanza sparisce e diventi piccolo in basso, ritagliato: dietro di te la cosa di cui parli, a tutto schermo o in una carta con gli angoli tondi su un fondo scuro, e le tue parole sopra la testa."},
     "luce": {"nome": "Luce", "gruppo": "Parole forti", "per": "Un momento serio, una frase importante",
              "descrizione": "La stanza va al buio e fuori fuoco, resti tu nella luce e le parole importanti compaiono."},
     "commento": {"nome": "Commenta la parola", "gruppo": "Chiusura", "per": "Chiusura: commenta INFO",
