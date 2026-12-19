@@ -124,7 +124,7 @@ textarea{min-height:110px;resize:vertical}
 .schede a{padding:9px 16px;text-decoration:none;font-weight:700;font-size:14px;color:var(--cr)}
 .schede a.qui{background:var(--acc);color:var(--ink)}
 .riass{flex:1;min-width:0}
-.riass .mono{display:block;margin-bottom:2px}
+.riass .mono{display:block;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .riass .cosa{font-family:"Bebas Neue",sans-serif;font-size:24px;letter-spacing:.03em;color:var(--cr);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
 .grande{background:var(--acc);color:var(--ink);border:0;border-radius:8px;padding:12px 34px;font-family:"Bebas Neue",sans-serif;font-size:30px;letter-spacing:.04em;box-shadow:0 10px 30px -8px rgba(232,101,48,.7)}
 .grande:hover{background:var(--acc2)}
@@ -193,7 +193,7 @@ a.bt{display:inline-block;text-decoration:none}
 
 <div class="barra"><div class="in">
  <div class="schede" id="schede"><a href="/#pronti" data-vista="pronti">Stili pronti</a><a href="/#formati" data-vista="crea">Formati</a><a href="/vsl">VSL</a></div>
- <div class="riass"><span class="mono">Hai scelto</span><div class="cosa" id="riass"></div></div>
+ <div class="riass"><span class="mono" id="avanz">Hai scelto</span><div class="cosa" id="riass"></div></div>
  <button class="grande" id="salva">Salva le mie scelte</button>
 </div></div>
 <div class="avviso" id="avviso"></div>
@@ -564,7 +564,7 @@ function disegna() {
       : PASSO[2]() + PASSO[3]() + PASSO[4]() + PASSO[10]() + (S.stile === "pulito" || !S.stile ? PASSO[8]() : "") + PASSO[5]() + PASSO[6]() + PASSO[7]() + PASSO[9]();
   }
   $("#passi").innerHTML = html;
-  disegnaReparti(); disegnaSlot(); riassunto(); disegnaSopra(); stringi();
+  disegnaReparti(); disegnaSlot(); riassunto(); disegnaSopra(); stringi(); avanzamento();
 }
 function disegnaReparti() {
   $("#reparti").innerHTML = Object.entries(REPARTI).map(([k, r]) => `<button class="rp ${vista === k ? "vista" : ""}" data-vista="${k}">
@@ -625,6 +625,7 @@ function metti(chiave, v) { const [a, b] = chiave.split("."); if (b) S[a][b] = v
 document.addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t) return;
   const ps = t.closest("#passi .passo"); if (ps && ps.dataset.n !== "1" && scarno) { scarno = false; disegnaSopra(); }   // toccato un passo: il telefono mostra le scelte
+  if (ps && SCELTE.some(k => k in t.dataset)) accompagna(t);   // scelto: la pagina ti porta piano alla cosa dopo
   if (t.classList.contains("testa")) { const n = +t.closest(".passo").dataset.n, prima = aperto; aperto = n; disegna();
     const sm = S.stile && stileDi(S.stile); if (sm && sm.telefono && (prima === 3) !== (aperto === 3)) base();   // entra o esce dal passo 3: cambia il video
     return; }
@@ -651,6 +652,36 @@ document.addEventListener("click", e => {
   if (t.dataset.chi) { S.chiusura = t.dataset.chi; disegna(); base(); return; }
   if (t.dataset.dur) { S.durata = +t.dataset.dur; disegna(); return; }
 });
+// la pagina ti accompagna (Michael, 19/12/2026, come la pagina di riferimento ma con i passi sempre aperti):
+// dopo una scelta scorre piano alla scelta dopo; se il passo è finito, al passo dopo. Si può sempre tornare su.
+const SCELTE = ["set", "look", "sott", "gancio", "mio", "crea", "chi", "dur", "mus", "vel"];
+const chiaveDi = b => { const k = SCELTE.find(a => a in b.dataset); return k ? (k === "set" ? "set:" + b.dataset.set : k === "mio" ? "crea" : k) : null; };   // formato o «Crea il tuo»: la stessa scelta
+const gruppi = () => [...document.querySelectorAll("#passi .passo.aperto :is(.carte, .fonts, .riga)")]
+  .filter(g => g.offsetParent && !g.parentElement.closest(".riga")).map(g => {
+    const b = g.querySelector(SCELTE.map(k => "[data-" + k + "]").join(",")); return {g, k: b ? chiaveDi(b) : null}; }).filter(x => x.k);
+function accompagna(t) {
+  const n = t.closest(".passo").dataset.n, k = chiaveDi(t);
+  setTimeout(() => {   // dopo che la pagina si è ridisegnata
+    const G = gruppi(), i = G.findIndex(x => x.k === k && x.g.closest(".passo").dataset.n === n);
+    if (i < 0) return;
+    const dopo = G.slice(i + 1).find(x => x.k !== k);
+    let el = dopo ? dopo.g : null;
+    if (el && el.closest(".passo").dataset.n !== n) el = el.closest(".passo");   // passo finito: al passo dopo, dall'inizio
+    if (!dopo) { const tutti = [...document.querySelectorAll("#passi .passo.aperto")], j = tutti.findIndex(p => p.dataset.n === n); el = tutti[j + 1]; }
+    if (!el) return;
+    const y = el.getBoundingClientRect().top;
+    if (y > innerHeight * 0.18 && y < innerHeight * 0.45) return;   // è già lì davanti: niente salti
+    scrollTo({top: y + scrollY - 90, behavior: "smooth"});
+  }, 450);
+}
+function avanzamento() {   // «Passo 3 di 9» nella barra in basso
+  const P = [...document.querySelectorAll("#passi .passo.aperto")], a = $("#avanz"); if (!a) return;
+  if (P.length < 2) { a.textContent = "Hai scelto"; return; }
+  let q = P[0]; for (const p of P) if (p.getBoundingClientRect().top <= innerHeight * 0.4) q = p;
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 8) q = P[P.length - 1];   // in fondo: l'ultimo passo
+  a.textContent = `Passo ${P.indexOf(q) + 1} di ${P.length} · Hai scelto`;
+}
+addEventListener("scroll", avanzamento, {passive: true});
 function mostraGancio(k) {   // la sua anteprima sul telefono; «Lo sceglie lo studio» e «Niente»: il video di partenza
   const x = (D.ganci || []).find(g => g.k === k);
   if (x && x.anteprima) telefono("/file/gancio-" + k, "video", "Il gancio: " + x.nome, false, false, true); else base();
